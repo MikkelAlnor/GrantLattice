@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<title>Udlandsophold & ph.d.-midler</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--soft:#f8fafc;
+--brand:#0b2545;--accent:#2563eb;--red:#dc2626;--orange:#ea580c;--amber:#d97706;--green:#16a34a;
+--r:14px;--shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.06)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.mut{color:var(--mut)}
+/* hero */
+.hero{background:radial-gradient(900px 380px at 88% -20%,rgba(96,165,250,.45),transparent 60%),radial-gradient(700px 300px at 0% 120%,rgba(45,212,191,.18),transparent 60%),linear-gradient(135deg,#071a33,#0b2545 50%,#16427a);color:#fff;padding:38px 0 92px}
+.hero .top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700;color:#93c5fd}
+.hero h1{margin:8px 0 8px;font-size:34px;letter-spacing:-.025em;line-height:1.1}
+.hero p{margin:0;color:#cbd5e1;max-width:620px}
+.pills{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:12px;color:#e2e8f0;white-space:nowrap}
+.pill b{color:#fff}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:-58px;position:relative}
+.kpi{background:var(--card);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);border:1px solid var(--line);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,23,42,.12)}
+.kpi .bar{height:4px;width:30px;border-radius:4px;margin-bottom:12px}
+.kpi .n{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.kpi .l{color:var(--mut);font-size:12px;font-weight:500;margin-top:6px}
+section{margin-top:30px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.sh h2{margin:0;font-size:18px;letter-spacing:-.015em}
+.sh .mut{font-size:12px}
+/* profile */
+.profile{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--ink2);box-shadow:var(--shadow)}
+.profile .h{font-weight:800;color:var(--ink);font-size:12px;display:flex;align-items:center;gap:6px}
+.profile .f{display:flex;gap:5px;max-width:420px}.profile .f span{color:var(--mut)}
+.profile .f b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile .hint{margin-left:auto;color:var(--mut);font-style:italic}
+/* upcoming */
+.upcoming{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}
+.uc{scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 14px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;transition:transform .12s}
+.uc:hover{transform:translateY(-2px)}
+.uc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.uc .when{display:flex;align-items:baseline;gap:6px}
+.uc .d{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.uc .m{font-size:11px;text-transform:uppercase;color:var(--mut);font-weight:700;letter-spacing:.05em}
+.uc .cd{margin-left:auto;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+.uc .f{font-weight:700;margin-top:8px;font-size:13px}
+.uc .p{color:var(--ink2);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.uc .a{font-size:12px;color:var(--mut);margin-top:8px;display:flex;justify-content:space-between}
+.uc .a b{color:var(--ink)}
+/* timeline */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+#tl svg{display:block;width:100%}
+#tl text{font-size:11px;fill:var(--mut)}
+#tl circle{cursor:pointer;transition:r .1s}
+#tl circle:hover{stroke-width:3}
+/* network */
+#net{padding:0;overflow:hidden;position:relative}
+#netSvg{display:block;width:100%;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#fff 0%,#f8fafc 70%,#f1f5f9 100%)}
+#netSvg circle{cursor:pointer;transition:opacity .15s}
+#netSvg line{transition:opacity .15s}
+#netSvg text{font-size:11px;font-weight:600;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;transition:opacity .15s}
+#netSvg text.big{font-size:13px;font-weight:800}
+#netSvg .dim{opacity:.1}
+.netlg{position:absolute;left:12px;bottom:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--ink2);background:rgba(255,255,255,.9);padding:6px 10px;border-radius:8px;border:1px solid var(--line);max-width:calc(100% - 24px)}
+.netlg i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.netinfo{position:absolute;right:12px;top:10px;font-size:11px;color:var(--mut);background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px}
+/* toolbar */
+.toolbar{position:sticky;top:0;z-index:5;background:rgba(244,246,251,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:14px 0 12px;margin-top:30px;border-bottom:1px solid var(--line)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 240px;position:relative}
+.search input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.45}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;font:inherit;font-size:12px;font-weight:500;padding:6px 10px;border-radius:7px;cursor:pointer;color:var(--ink2)}
+.seg button.on{background:var(--brand);color:#fff}
+select{font:inherit;font-size:12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink2)}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer;user-select:none}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.cat{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px 5px 9px;font-size:12px;font-weight:500;cursor:pointer;user-select:none;transition:opacity .12s}
+.cat i{width:10px;height:10px;border-radius:50%;background:var(--c);border:2px solid var(--c)}
+.cat b{font-weight:700;color:var(--mut);font-size:11px}
+.cat.off{opacity:.5}.cat.off i{background:transparent}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:0}
+/* legend */
+details.legend{margin-top:16px}
+details.legend summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);list-style:none}
+details.legend summary::-webkit-details-marker{display:none}
+.lg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.lg div{background:#fff;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--ink2)}
+.lg b{display:block;color:var(--c);font-size:13px;margin-bottom:2px}
+.badges{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--ink2)}
+/* list */
+.group{margin-top:22px}
+.gh{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.gh span{font-weight:500;color:var(--mut);font-size:12px}
+.gh:after{content:"";flex:1;height:1px;background:var(--line)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;transition:box-shadow .12s,border-color .12s;position:relative}
+.item:hover{box-shadow:var(--shadow);border-color:#cbd5e1}
+.item.flash{animation:flash 1.8s}
+@keyframes flash{0%,40%{box-shadow:0 0 0 4px rgba(250,204,21,.6)}100%{box-shadow:none}}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) 170px 104px 96px;gap:18px;align-items:center;padding:12px 14px;cursor:pointer}
+.date{text-align:center;border-radius:10px;padding:6px 0 5px;background:var(--soft);border:1px solid var(--line)}
+.date .dd{font-size:21px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.date .mm{font-size:10px;text-transform:uppercase;font-weight:700;color:var(--mut);letter-spacing:.06em}
+.date .yy{font-size:10px;color:var(--mut)}
+.date.u1{background:#fef2f2;border-color:#fecaca}.date.u1 .dd{color:var(--red)}
+.date.u2{background:#fff7ed;border-color:#fed7aa}.date.u2 .dd{color:var(--orange)}
+.date.none .dd{font-size:16px;color:#94a3b8}
+.ttl .f{font-weight:700;font-size:14px}
+.ttl .p{color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.tag{font-size:11px;font-weight:600;padding:1px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 28%,#fff)}
+.b-new,.b-chg,.b-unv{font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:6px}
+.b-new{background:#dcfce7;color:#15803d}.b-chg{background:#fef3c7;color:#b45309}.b-unv{background:#f1f5f9;color:var(--mut);font-weight:600;letter-spacing:0}
+.cd{font-size:11px;font-weight:700}
+.dest{font-size:11px;font-weight:600;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;padding:1px 8px;border-radius:999px}
+.k .l{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:700}
+.k .v{font-weight:700;font-size:14px}
+.k .s{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k.added .v{font-size:12px;color:var(--ink2)}
+.act{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.go{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:12px;font-weight:700;color:#fff;background:var(--brand);padding:6px 11px;border-radius:8px;transition:background .12s}
+.go:hover{background:var(--accent)}
+.chev{transition:transform .15s;color:#94a3b8;flex:none}
+.item.open .chev{transform:rotate(180deg)}
+.det{display:none;padding:2px 14px 16px 96px;color:var(--ink2);font-size:13px}
+.item.open .det{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.det h4{margin:0 0 2px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.det p{margin:0}.det a{color:var(--accent)}
+.empty{text-align:center;padding:48px;color:var(--mut);background:#fff;border:1px dashed var(--line);border-radius:var(--r);margin-top:20px}
+.tip{position:fixed;pointer-events:none;background:#0f172a;color:#fff;padding:8px 11px;border-radius:8px;font-size:12px;display:none;max-width:300px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tip .t{color:#94a3b8}
+footer{margin:48px 0 32px;color:var(--mut);font-size:12px;text-align:center;line-height:1.7}
+@media(max-width:1020px){.kpis{grid-template-columns:repeat(3,1fr)}.row{grid-template-columns:60px minmax(0,1fr) 130px}.added,.act{display:none}.lg{grid-template-columns:1fr 1fr}.det{padding-left:14px}.item.open .det{grid-template-columns:1fr}.pills{align-items:flex-start}}
+@media(max-width:640px){.wrap{padding:0 16px}.kpis{grid-template-columns:1fr 1fr}.row{grid-template-columns:56px minmax(0,1fr)}.amt{display:none}.lg{grid-template-columns:1fr}.hero h1{font-size:26px}}
+@media print{.toolbar,.pills,#tlSec,#netSec,#upSec,details.legend{display:none}.item .det{display:grid!important}.hero{padding:20px 0}.kpis{margin-top:10px}}
+</style></head><body>
+
+<header class="hero"><div class="wrap"><div class="top">
+  <div><div class="eyebrow" id="eyebrow"></div>
+  <h1 id="ttl"></h1>
+  <p id="sub"></p></div>
+  <div class="pills" id="pills"></div>
+</div></div></header>
+
+<main class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <div class="profile" id="profile"></div>
+
+  <section id="upSec"><div class="sh"><h2>Næste frister</h2><span class="mut">Klik på et kort for detaljer →</span></div><div class="upcoming" id="up"></div></section>
+
+  <section id="tlSec"><div class="sh"><h2>Frister de næste 12 måneder</h2><span class="mut">Én prik = ét opslag · størrelse = maks. beløb · følger filtrene nedenfor</span></div><div class="panel" id="tl"></div></section>
+
+  <section id="netSec"><div class="sh"><h2>Netværk</h2><div class="seg" id="netMode"><button data-m="fond" class="on">Efter fond</button><button data-m="cat">Efter kategori</button><button data-m="dest">Efter destination</button><button data-m="fondkat">Fond ↔ kategori</button></div></div>
+  <div class="panel" id="net"><svg id="netSvg"></svg><div class="netinfo" id="netInfo"></div><div class="netlg" id="netLg"></div></div></section>
+
+  <div class="toolbar" id="listTop"><div class="tb">
+    <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Søg i fond, program, land, fagområde …"></div>
+    <div class="seg" id="hz"></div>
+    <select id="sort"><option value="deadline">Sortér: frist</option><option value="added">Sortér: senest tilføjet</option><option value="amount">Sortér: højeste beløb</option><option value="fond">Sortér: fond A–Å</option></select>
+    <label class="tog"><input type="checkbox" id="onlynew"> Kun nye/ændrede</label>
+    <label class="tog"><input type="checkbox" id="verified"> Kun verificerede</label>
+  </div><div class="cats" id="cats"></div></div>
+
+  <details class="legend"><summary>ⓘ Hvad betyder kategorierne og mærkerne?</summary>
+    <div class="lg" id="lg"></div>
+    <div class="badges">
+      <span><span class="b-new">NY</span> kom med i seneste ugentlige scanning</span>
+      <span><span class="b-chg">ÆNDRET FRIST</span> fristen er ny eller flyttet siden sidst</span>
+      <span><span class="b-unv">uverificeret</span> oplysningen stammer fra en sekundær kilde</span>
+      <span><b style="color:var(--red)">Rød</b> / <b style="color:var(--orange)">orange</b> dato = frist inden for 14 / 30 dage</span>
+      <span><b>Tilføjet</b> = dato hvor opslaget første gang kom på listen</span>
+    </div>
+  </details>
+
+  <div class="sh" style="margin-top:22px"><h2>Alle opslag</h2><span class="mut"><span id="cnt"></span> · <button class="linkbtn" id="csv">Eksportér udvalg (CSV)</button> · <button class="linkbtn" id="reset">Nulstil filtre</button></span></div>
+  <div id="list"></div>
+
+  <footer>Data indsamlet af research-agenter i OpenCode og opdateret hver mandag kl. 07.<br>
+  Beløb i DKK er omregnet (EUR×7,46 · USD×6,9 · GBP×8,6 · CHF×7,9). Kontrollér altid frist, beløb og krav på fondens officielle side før ansøgning.</footer>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA=/*DATA*/[];const META=/*META*/{};
+const D=s=>s?new Date(String(s).slice(0,10)+"T00:00:00"):null;
+const TODAY=D("{{TODAY}}");
+const PJ=META.projekt;
+const CATS=PJ.kategorier.map(c=>c[0]),COL=Object.fromEntries(PJ.kategorier.map(c=>[c[0],c[1]])),DESC=Object.fromEntries(PJ.kategorier.map(c=>[c[0],c[2]]));
+const RCOL="#0f766e";
+document.title=PJ.titel;
+DATA.forEach((r,i)=>{r._i=i;r._d=D(r.deadline);r._days=r._d?Math.round((r._d-TODAY)/864e5):null;r.fond=r.fond||"";r.program=r.program||""});
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtD=(d,o)=>{d=d instanceof Date?d:D(d);return d?d.toLocaleDateString("da-DK",o||{day:"numeric",month:"short",year:"numeric"}):"–"};
+const mon=d=>d.toLocaleDateString("da-DK",{month:"short"}).replace(".","");
+const fmtK=v=>v==null?null:v>=1e6?(v/1e6).toLocaleString("da-DK",{maximumFractionDigits:v<1e7?1:0})+" mio. kr.":Math.round(v).toLocaleString("da-DK")+" kr.";
+const cdText=n=>n===0?"i dag":n===1?"i morgen":`om ${n} dage`;
+const cdCol=n=>n<=14?"var(--red)":n<=30?"var(--orange)":"var(--mut)";
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
+const dt=(h,v)=>v?`<div><h4>${h}</h4><p>${esc(v)}</p></div>`:"";
+const CHEV='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
+
+const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",onlynew:false,verified:false});
+let S=S0(),CUR=[];
+const HZ=[["all","Alle"],["30","30 dage"],["90","3 mdr."],["180","6 mdr."],["365","12 mdr."],["none","Uden frist"]];
+
+function match(r,ignoreCat){
+  if(!ignoreCat&&!S.cats.has(r.kategori))return false;
+  if(S.onlynew&&!r.status)return false;
+  if(S.verified&&!r.kilde_verificeret)return false;
+  if(S.hz==="none"&&r._d)return false;
+  if(S.hz!=="all"&&S.hz!=="none"&&(r._days==null||r._days>+S.hz))return false;
+  if(S.q){const h=[r.fond,r.program,r.fagomraade,r.maalgruppe,r.beskrivelse,r.kategori,r.destination,r.region].join(" ").toLowerCase();if(!S.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
+  return true}
+
+function header(){
+  const next=new Date(TODAY);next.setDate(TODAY.getDate()+((8-TODAY.getDay())%7||7));
+  const ran=META.sidste_scan;
+  $("#pills").innerHTML=
+   `<span class="pill"><span class="dot" style="background:${ran?"#4ade80":"#94a3b8"}"></span>Seneste scanning: <b>${ran?fmtD(ran):"ikke kørt endnu"}</b></span>`+
+   `<span class="pill">Næste scanning: <b>mandag ${fmtD(next,{day:"numeric",month:"short"})} kl. 07</b></span>`;
+  const V=META.varsel||30;const n30=DATA.filter(r=>r._days!=null&&r._days<=V).length,n90=DATA.filter(r=>r._days!=null&&r._days<=90).length;
+  const K=[[n30,`Frist inden for ${V} dage`,"var(--red)",String(V)],[n90,"Frist inden for 3 mdr.","var(--amber)","90"],
+   [DATA.filter(r=>r.status).length,"Nye / ændrede siden sidst","var(--green)","new"],[DATA.length,"Opslag i alt","var(--accent)","all"],
+   [new Set(DATA.map(r=>r.fond)).size,"Forskellige fonde","#94a3b8","all"]];
+  $("#kpis").innerHTML=K.map(([n,l,c,a])=>`<div class="kpi" data-a="${a}" title="Klik for at filtrere"><div class="bar" style="background:${c}"></div><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  const up=DATA.filter(r=>r._d).sort((a,b)=>a._d-b._d).slice(0,10);
+  $("#up").innerHTML=up.map(r=>{const t=r._days<=14?["#fee2e2","#b91c1c"]:r._days<=30?["#ffedd5","#c2410c"]:["#f1f5f9","#475569"];
+   return `<div class="uc" data-i="${r._i}" style="--c:${COL[r.kategori]}"><div class="when"><span class="d">${r._d.getDate()}</span><span class="m">${mon(r._d)} ${r._d.getFullYear()}</span><span class="cd" style="background:${t[0]};color:${t[1]}">${cdText(r._days)}</span></div>
+   <div class="f">${esc(r.fond)}</div><div class="p">${esc(r.program)}</div><div class="a"><span style="color:${COL[r.kategori]};font-weight:600">${r.kategori}</span><b>${fmtK(r.beloeb_max_dkk)||""}</b></div></div>`}).join("");
+  $("#eyebrow").textContent=PJ.eyebrow;$("#ttl").textContent=PJ.titel;$("#sub").textContent=PJ.undertitel;
+  $("#profile").innerHTML=`<span class="h">🔎 Søgeprofil</span>`+(META.profil||[]).filter(([l,v])=>v&&!v.startsWith("(ingen")).map(([l,v])=>`<span class="f" title="${esc(v)}"><span>${l}:</span><b>${esc(v)}</b></span>`).join("")+
+   `<span class="hint">${esc(PJ.hint)}</span>`;
+  $("#lg").innerHTML=CATS.map(c=>`<div style="--c:${COL[c]}"><b>${c}</b>${DESC[c]}</div>`).join("");
+  $("#hz").innerHTML=HZ.map(([v,l])=>`<button data-h="${v}">${l}</button>`).join("");
+}
+
+function timeline(rows){
+  const el=$("#tl"),W=Math.max(640,el.clientWidth-36),L=132,R=14,T=26,LH=40,H=T+CATS.length*LH+22;
+  const end=new Date(TODAY);end.setFullYear(end.getFullYear()+1);
+  const x=d=>L+(d-TODAY)/(end-TODAY)*(W-L-R);
+  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}">`;
+  CATS.forEach((c,i)=>{const y=T+i*LH;s+=`<rect x="${L-6}" y="${y+3}" width="${W-L-R+12}" height="${LH-6}" rx="9" fill="${i%2?"#f8fafc":"#f1f5f9"}"/><text x="0" y="${y+LH/2+4}" style="fill:${COL[c]};font-weight:700;font-size:12px">${c}</text>`});
+  for(let m=1;m<=12;m++){const d=new Date(TODAY.getFullYear(),TODAY.getMonth()+m,1);if(d>end)break;const xx=x(d);
+    s+=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${H-18}" stroke="#e2e8f0" stroke-dasharray="3 3"/><text x="${xx}" y="${H-4}" text-anchor="middle">${mon(d)}${d.getMonth()===0?" "+String(d.getFullYear()).slice(2):""}</text>`}
+  s+=`<line x1="${L}" x2="${L}" y1="${T-8}" y2="${H-18}" stroke="#0b2545" stroke-width="2"/><text x="${L}" y="${T-12}" text-anchor="middle" style="fill:#0b2545;font-weight:700">I dag</text>`;
+  const seen={};
+  rows.filter(r=>r._d&&r._d<=end).sort((a,b)=>(b.beloeb_max_dkk||0)-(a.beloeb_max_dkk||0)).forEach(r=>{
+    const i=CATS.indexOf(r.kategori),k=(seen[i+r.deadline]=(seen[i+r.deadline]||0)+1),off=[0,-9,9,-14,14,-4,4][(k-1)%7];
+    const v=r.beloeb_max_dkk,rad=v?Math.max(4,Math.min(15,3+2.7*Math.log10(v/1e4+1))):5,c=COL[r.kategori];
+    s+=`<circle data-i="${r._i}" cx="${x(r._d)}" cy="${T+i*LH+LH/2+off}" r="${rad}" fill="${v?c:"#fff"}" fill-opacity="${v?.35:1}" stroke="${c}" stroke-width="1.6"/>`});
+  el.innerHTML=s+"</svg>";
+}
+
+function cats(){
+  const cnt={};CATS.forEach(c=>cnt[c]=0);DATA.forEach(r=>{if(match(r,true))cnt[r.kategori]++});
+  $("#cats").innerHTML=CATS.map(c=>`<span class="cat ${S.cats.has(c)?"":"off"}" data-c="${c}" style="--c:${COL[c]}" title="${esc(DESC[c])}"><i></i>${c} <b>${cnt[c]}</b></span>`).join("")+
+   (S.cats.size<CATS.length?` <button class="linkbtn" data-all>Vis alle kategorier</button>`:` <span class="mut" style="font-size:11px">Klik på en kategori for kun at se den</span>`);
+}
+
+function rowHTML(r){
+  const d=r._d,n=r._days,u=!d?"none":n<=14?"u1":n<=30?"u2":"";
+  const date=d?`<div class="date ${u}"><div class="mm">${mon(d)}</div><div class="dd">${d.getDate()}</div><div class="yy">${d.getFullYear()}</div></div>`:`<div class="date none"><div class="dd">?</div><div class="mm">ingen frist</div></div>`;
+  const badges=(r.status==="ny"?'<span class="b-new">NY</span>':r.status?`<span class="b-chg" title="Tidligere frist: ${esc(r.tidligere_frist||"ingen")}">ÆNDRET FRIST</span>`:"")+
+    (r.kilde_verificeret?"":'<span class="b-unv" title="Oplysningen stammer fra en sekundær kilde">uverificeret</span>')+
+    (n!=null?`<span class="cd" style="color:${cdCol(n)}">${cdText(n)}</span>`:"");
+  const amt=fmtK(r.beloeb_max_dkk);
+  const fristDet=[d?cap(fmtD(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"})):"",r.deadline_note,r.tidligere_frist?"Tidligere frist: "+r.tidligere_frist:""].filter(Boolean).join(" · ");
+  return `<div class="item" id="it${r._i}" style="--c:${COL[r.kategori]}"><div class="row">${date}
+   <div class="ttl"><div class="f">${esc(r.fond)}</div><div class="p" title="${esc(r.program)}">${esc(r.program)}</div><div class="tags"><span class="tag" title="${esc(DESC[r.kategori])}">${r.kategori}</span>${r.region&&r.region!=="Uspecificeret"?`<span class="dest" title="${esc(r.destination)}">🌍 ${esc(r.region)}</span>`:""}${badges}</div></div>
+   <div class="k amt"><div class="l">Maks. beløb</div><div class="v">${amt||'<span class="mut" style="font-weight:500;font-size:12px">se opslag</span>'}</div><div class="s" title="${esc(r.varighed)}">${esc(r.varighed)}</div></div>
+   <div class="k added"><div class="l">Tilføjet</div><div class="v">${fmtD(r.tilfoejet)}</div></div>
+   <div class="act">${r.link?`<a class="go" href="${esc(r.link)}" target="_blank" rel="noopener">Åbn ↗</a>`:""}${CHEV}</div></div>
+   <div class="det">${dt("Målgruppe",r.maalgruppe)}${dt("Beskrivelse",r.beskrivelse)}${dt("Beløb",r.beloeb_tekst)}${dt("Frist",fristDet)}${dt("Destination",r.destination)}${dt("Fagområde",r.fagomraade)}${dt("Varighed",r.varighed)}
+    <div><h4>Kilde · tilføjet ${fmtD(r.tilfoejet)}</h4><p>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(host(r.link))}</a>`:"–"} · ${r.kilde_verificeret?"verificeret på officiel side":"ikke verificeret på officiel side"}</p></div></div></div>`;
+}
+
+const SORT={deadline:(a,b)=>(a._d==null)-(b._d==null)||(a._d-b._d)||a.fond.localeCompare(b.fond,"da"),
+  added:(a,b)=>(b.tilfoejet||"").localeCompare(a.tilfoejet||"")||(a._d==null)-(b._d==null)||(a._d-b._d),
+  amount:(a,b)=>(b.beloeb_max_dkk??-1)-(a.beloeb_max_dkk??-1),
+  fond:(a,b)=>a.fond.localeCompare(b.fond,"da")||a.program.localeCompare(b.program,"da")};
+
+function list(rows){
+  const groups=[];let cur=null;
+  rows.forEach(r=>{const g=S.sort==="deadline"?(r._d?cap(fmtD(r._d,{month:"long",year:"numeric"})):"Frist ikke offentliggjort eller løbende ansøgning"):
+    S.sort==="added"?"Tilføjet "+fmtD(r.tilfoejet,{day:"numeric",month:"long",year:"numeric"}):"";
+    if(!cur||cur.g!==g){cur={g,items:[]};groups.push(cur)}cur.items.push(r)});
+  $("#list").innerHTML=rows.length?groups.map(G=>`<div class="group">${G.g?`<div class="gh">${esc(G.g)} <span>${G.items.length} opslag</span></div>`:""}${G.items.map(rowHTML).join("")}</div>`).join("")
+   :`<div class="empty">Ingen opslag matcher filtrene.<br><br><button class="linkbtn" data-reset>Nulstil filtre</button></div>`;
+}
+
+function syncUI(){$("#q").value=S.q;$("#sort").value=S.sort;$("#onlynew").checked=S.onlynew;$("#verified").checked=S.verified;
+  document.querySelectorAll("#hz button").forEach(b=>b.classList.toggle("on",b.dataset.h===S.hz))}
+function render(){CUR=DATA.filter(r=>match(r)).sort(SORT[S.sort]);syncUI();cats();timeline(CUR);network(CUR);list(CUR);
+  $("#cnt").textContent=`Viser ${CUR.length} af ${DATA.length}`}
+function reset(){S=S0();render()}
+function jump(i){const r=DATA[i];if(!match(r))S=S0();render();const el=$("#it"+i);el.classList.add("open","flash");
+  el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>el.classList.remove("flash"),1900)}
+
+// events
+$("#q").addEventListener("input",e=>{S.q=e.target.value.trim();render()});
+$("#sort").onchange=e=>{S.sort=e.target.value;render()};
+$("#onlynew").onchange=e=>{S.onlynew=e.target.checked;render()};
+$("#verified").onchange=e=>{S.verified=e.target.checked;render()};
+$("#reset").onclick=reset;
+$("#hz").onclick=e=>{const b=e.target.closest("button");if(b){S.hz=b.dataset.h;render()}};
+$("#cats").onclick=e=>{if(e.target.closest("[data-all]")){S.cats=new Set(CATS);return render()}const c=e.target.closest(".cat")?.dataset.c;if(!c)return;
+  if(S.cats.size===CATS.length)S.cats=new Set([c]);else S.cats.has(c)?S.cats.delete(c):S.cats.add(c);if(!S.cats.size)S.cats=new Set(CATS);render()};
+$("#kpis").onclick=e=>{const k=e.target.closest(".kpi");if(!k)return;S=S0();const a=k.dataset.a;if(a!=="new"&&a!=="all")S.hz=a;if(a==="new")S.onlynew=true;render();$("#listTop").scrollIntoView({behavior:"smooth"})};
+$("#up").onclick=e=>{const c=e.target.closest(".uc");if(c)jump(+c.dataset.i)};
+$("#list").onclick=e=>{if(e.target.closest("a"))return;if(e.target.closest("[data-reset]"))return reset();const row=e.target.closest(".row");if(row)row.parentElement.classList.toggle("open")};
+const tip=$("#tip");
+$("#tl").addEventListener("mousemove",e=>{const c=e.target.closest("circle");if(!c){tip.style.display="none";return}const r=DATA[+c.dataset.i];
+  tip.innerHTML=`<b>${esc(r.fond)}</b><br>${esc(r.program)}<br><span class="t">${fmtD(r._d)} · ${cdText(r._days)}${r.beloeb_max_dkk?" · "+fmtK(r.beloeb_max_dkk):""}</span>`;
+  tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-320)+"px";tip.style.top=e.clientY+14+"px"});
+$("#tl").addEventListener("mouseleave",()=>tip.style.display="none");
+$("#tl").addEventListener("click",e=>{const c=e.target.closest("circle");if(c){tip.style.display="none";jump(+c.dataset.i)}});
+$("#csv").onclick=()=>{const F=["deadline","fond","program","kategori","destination","beloeb_tekst","beloeb_max_dkk","varighed","maalgruppe","tilfoejet","status","link"];
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const t="\ufeff"+[F.join(";"),...CUR.map(r=>F.map(f=>q(r[f])).join(";"))].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="fondsudvalg.csv";a.click()};
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{timeline(CUR);network(CUR)},150)});
+
+// ---------- netværksgraf ----------
+let NM="fond",NET={raf:0};const NP={hh:80,hl:15,ll:6,gx:.04,gy:.07,k:.06,kl:.25,hub:60,hubFK:100};const POS=new Map();
+function network(rows){
+  cancelAnimationFrame(NET.raf);
+  const el=$("#net"),svg=$("#netSvg"),W=Math.max(320,el.clientWidth),H=W<700?520:Math.round(Math.min(660,Math.max(480,W*.5)));
+  const V=META.varsel||30,nodes=[],links=[],idx={},lm={};
+  const hub=(id,label,type,color)=>{if(!(id in idx)){idx[id]=nodes.length;nodes.push({id,label,type,color,n:0})}return nodes[idx[id]]};
+  rows.forEach(r=>{
+    const F=()=>hub("f:"+r.fond,r.fond,"fond","#0b2545"),C=()=>hub("c:"+r.kategori,r.kategori,"cat",COL[r.kategori]);
+    if(NM==="fondkat"){const a=F(),b=C();a.n++;b.n++;const k=a.id+"|"+b.id;if(!lm[k]){lm[k]={s:a,t:b,w:0,color:COL[r.kategori]};links.push(lm[k])}lm[k].w++;return}
+    const h=NM==="fond"?F():NM==="dest"?hub("d:"+r.region,r.region,"dest",RCOL):C();h.n++;const o={id:"o"+r._i,type:"opslag",r,color:COL[r.kategori],label:r.program};nodes.push(o);
+    links.push({s:h,t:o,w:1,color:NM==="cat"?COL[r.kategori]:"#94a3b8"})});
+  const fondCount=nodes.filter(n=>n.type==="fond").length;
+  $("#netInfo").textContent=rows.length?(()=>{const f=new Set(rows.map(r=>r.fond)).size;return `${rows.length} opslag · ${f} ${f===1?"fond":"fonde"}`})():"";
+  $("#netLg").innerHTML=NM==="fondkat"
+    ?`<span><i style="background:#0b2545"></i>Fond (størrelse = antal opslag)</span><span><i style="background:linear-gradient(90deg,${CATS.map(c=>COL[c]).join(",")})"></i>Kategori</span><span>Stregens tykkelse = antal opslag</span><span class="mut">Klik for at filtrere · træk for at flytte</span>`
+    :`<span><i style="background:${NM==="fond"?"#0b2545":NM==="dest"?RCOL:"linear-gradient(90deg,"+CATS.map(c=>COL[c]).join(",")+")"}"></i>${NM==="fond"?"Fond":NM==="dest"?"Destination/region":"Kategori"}</span><span><i style="background:#94a3b8"></i>Opslag (farve = kategori, størrelse = beløb)</span><span><i style="background:#fff;border:2px solid var(--red)"></i>Frist inden for ${V} dage</span><span class="mut">Klik på et opslag for detaljer · klik på ${NM==="fond"?"en fond":NM==="dest"?"en region":"en kategori"} for at filtrere · træk for at flytte</span>`;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);
+  if(!rows.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" style="fill:var(--mut)">Ingen opslag matcher filtrene</text>`;return}
+  const cx=W/2,cy=H/2;
+  nodes.forEach(n=>{n.rad=n.type==="opslag"?(n.r.beloeb_max_dkk?Math.max(3.5,Math.min(9,2+1.6*Math.log10(n.r.beloeb_max_dkk/1e4+1))):3.5)
+      :n.type==="cat"||n.type==="dest"?13+2.2*Math.sqrt(n.n):(NM==="fondkat"?5:5)+2.6*Math.sqrt(n.n);
+    n.nb=new Set([n]);n.vx=n.vy=0;if(n.type==="cat"){const k=CATS.indexOf(n.label),a=-Math.PI/2+k*2*Math.PI/CATS.length,R=NM==="fondkat"?.36:.3;n.ax=cx+Math.cos(a)*W*R*.85;n.ay=cy+Math.sin(a)*H*R*1.05}
+    const p=POS.get(NM+n.id);
+    if(p){n.x=p.x;n.y=p.y}else if(n.ax!=null){n.fresh=1;n.x=n.ax;n.y=n.ay}else{n.fresh=1;const a=Math.random()*6.283,d=Math.random()*Math.min(W,H)*.38;n.x=cx+Math.cos(a)*d*W/H;n.y=cy+Math.sin(a)*d}});
+  links.forEach(l=>{l.s.nb.add(l.t);l.t.nb.add(l.s);if(l.t.fresh&&l.t.type==="opslag"){l.t.x=l.s.x+(Math.random()-.5)*30;l.t.y=l.s.y+(Math.random()-.5)*30}});
+  const lw=l=>NM==="fondkat"?1+1.5*Math.sqrt(l.w):1.2;
+  const lbl=n=>n.type==="cat"||n.type==="dest"||(n.type==="fond"&&n.n>=3);
+  svg.innerHTML=`<g>${links.map(l=>`<line stroke="${l.color}" stroke-opacity="${NM==="fondkat"?.5:.45}" stroke-width="${lw(l)}" stroke-linecap="round"/>`).join("")}</g><g>${nodes.map((n,i)=>{
+      if(n.type==="opslag"){const u=n.r._days!=null&&n.r._days<=V;return `<circle data-n="${i}" r="${n.rad}" fill="${n.color}" fill-opacity="${n.r.beloeb_max_dkk?.85:.35}" stroke="${u?"#dc2626":"#fff"}" stroke-width="${u?2.2:1}"/>`}
+      return `<circle data-n="${i}" r="${n.rad}" fill="${n.color}" stroke="#fff" stroke-width="${n.type==="cat"||n.type==="dest"?3:2}" style="filter:drop-shadow(0 2px 3px rgba(15,23,42,.25))"/>`}).join("")}</g>
+    <g>${nodes.map((n,i)=>lbl(n)?`<text data-t="${i}" text-anchor="middle" class="${n.type==="cat"||n.type==="dest"?"big":""}">${esc(n.label.length>30?n.label.slice(0,29)+"…":n.label)}${n.type==="cat"||n.type==="dest"?" ("+n.n+")":""}</text>`:"").join("")}</g>`;
+  const LE=[...svg.querySelectorAll("line")],CE=[...svg.querySelectorAll("circle")],TE={};svg.querySelectorAll("text").forEach(t=>TE[t.dataset.t]=t);
+  const N=nodes.length;let alpha=1;
+  function step(){
+    for(let i=0;i<N;i++){const a=nodes[i];for(let j=i+1;j<N;j++){const b=nodes[j];let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+      if(d2<.25){dx=Math.random()-.5;dy=Math.random()-.5;d2=.5}const d=Math.sqrt(d2),ho=a.type!=="opslag",hb=b.type!=="opslag";
+      let f=(ho&&hb?NP.hh:ho||hb?NP.hl:NP.ll)/d2;const min=a.rad+b.rad+3;if(d<min)f+=(min-d)*.5/d;
+      a.vx-=dx*f;a.vy-=dy*f;b.vx+=dx*f;b.vy+=dy*f}}
+    links.forEach(l=>{const s=l.s,t=l.t,dx=t.x-s.x,dy=t.y-s.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+      const L=t.type==="opslag"?s.rad+t.rad+(NM==="cat"||NM==="dest"?6:12):(NM==="fondkat"?NP.hubFK:NP.hub)-Math.min(40,l.w*5),f=(d-L)/d*(t.type==="opslag"?NP.kl:NP.k);
+      s.vx+=dx*f;s.vy+=dy*f;t.vx-=dx*f;t.vy-=dy*f});
+    nodes.forEach(n=>{if(n.ax!=null){n.vx+=(n.ax-n.x)*.12;n.vy+=(n.ay-n.y)*.12}else{const g=n.type==="opslag"?.5:1;n.vx+=(cx-n.x)*NP.gx*g;n.vy+=(cy-n.y)*NP.gy*g}
+      if(n.fixed){n.vx=n.vy=0;return}n.vx*=.6;n.vy*=.6;const sp=Math.hypot(n.vx,n.vy);if(sp>25){n.vx*=25/sp;n.vy*=25/sp}
+      n.x=Math.max(n.rad+2,Math.min(W-n.rad-2,n.x+n.vx*alpha));n.y=Math.max(n.rad+2,Math.min(H-n.rad-16,n.y+n.vy*alpha))});
+    alpha*=.985}
+  function draw(){links.forEach((l,i)=>{const e=LE[i];e.setAttribute("x1",l.s.x);e.setAttribute("y1",l.s.y);e.setAttribute("x2",l.t.x);e.setAttribute("y2",l.t.y)});
+    nodes.forEach((n,i)=>{CE[i].setAttribute("cx",n.x);CE[i].setAttribute("cy",n.y);const t=TE[i];if(t){t.setAttribute("x",n.x);t.setAttribute("y",n.y+n.rad+(n.type==="cat"?15:12))}POS.set(NM+n.id,{x:n.x,y:n.y})})}
+  function loop(){step();draw();if(alpha>.02)NET.raf=requestAnimationFrame(loop)}
+  const fresh=nodes.some(n=>n.fresh);for(let k=0;k<(fresh?140:20);k++)step();alpha=fresh?alpha:.25;draw();NET.raf=requestAnimationFrame(loop);
+  NET.reheat=()=>{if(alpha<=.02){alpha=.3;cancelAnimationFrame(NET.raf);NET.raf=requestAnimationFrame(loop)}else alpha=Math.max(alpha,.3)};
+  // interaktion
+  const pt=e=>{const b=svg.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]};
+  let drag=null,moved=0;
+  const hi=n=>{CE.forEach((c,i)=>c.classList.toggle("dim",!!n&&!n.nb.has(nodes[i])));LE.forEach((e,i)=>e.classList.toggle("dim",!!n&&links[i].s!==n&&links[i].t!==n));
+    Object.entries(TE).forEach(([i,t])=>t.classList.toggle("dim",!!n&&!n.nb.has(nodes[i])))};
+  svg.onpointerdown=e=>{const c=e.target.closest("circle");if(!c)return;drag=nodes[+c.dataset.n];moved=0;drag.fixed=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}};
+  svg.onpointermove=e=>{if(drag){const [x,y]=pt(e);moved+=Math.abs(x-drag.x)+Math.abs(y-drag.y);drag.x=x;drag.y=y;tip.style.display="none";NET.reheat();return}
+    const c=e.target.closest("circle");if(!c){hi(null);tip.style.display="none";return}const n=nodes[+c.dataset.n];hi(n);
+    tip.innerHTML=n.type==="opslag"?`<b>${esc(n.r.fond)}</b><br>${esc(n.r.program)}<br><span class="t">${n.r._d?fmtD(n.r._d)+" · "+cdText(n.r._days):"ingen kendt frist"}${n.r.beloeb_max_dkk?" · "+fmtK(n.r.beloeb_max_dkk):""}</span>`
+      :`<b>${esc(n.label)}</b><br><span class="t">${n.n} opslag${n.type==="cat"?"":" · "+[...n.nb].filter(x=>x!==n&&x.type==="cat").map(x=>x.label).join(", ")} · klik for at filtrere</span>`;
+    tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-320)+"px";tip.style.top=e.clientY+14+"px"};
+  svg.onpointerup=e=>{if(!drag)return;const n=drag;n.fixed=false;drag=null;if(moved>4)return;tip.style.display="none";
+    if(n.type==="opslag")return jump(n.r._i);
+    if(n.type==="fond"||n.type==="dest")S.q=n.type==="dest"?n.region||n.label:n.label;else S.cats=new Set([n.label]);render();$("#listTop").scrollIntoView({behavior:"smooth"})};
+  svg.onpointerleave=()=>{if(!drag){hi(null);tip.style.display="none"}};
+}
+$("#netMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;NM=b.dataset.m;document.querySelectorAll("#netMode button").forEach(x=>x.classList.toggle("on",x===b));network(CUR)};
+
+header();render();
+</script></body></html>

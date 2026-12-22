@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Grants for PhD research stays abroad – setup instructions</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;font:16px/1.6 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:#f6f7f9;color:#1c2533}
+header{background:linear-gradient(135deg,#071a33,#0b2545 50%,#16427a);color:#fff;padding:24px 32px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.85}
+main{max-width:780px;margin:24px auto;padding:0 20px}
+section{background:#fff;border:1px solid #e3e7ec;border-radius:10px;padding:18px 24px;margin-bottom:18px}
+h2{font-size:18px;margin:0 0 10px;color:#0b2545}
+ol{padding-left:22px;margin:0}li{margin:8px 0}
+.cmd{display:flex;gap:8px;align-items:center;background:#0d1117;color:#e6edf3;border-radius:8px;padding:12px 14px;font:14px ui-monospace,Menlo,monospace;margin:8px 0}
+.cmd span{flex:1}button{border:0;border-radius:6px;padding:6px 12px;background:#2563eb;color:#fff;cursor:pointer}
+.note{border-left:4px solid #bf8700;background:#fff8e6;padding:10px 14px;border-radius:4px;margin-top:10px}
+.warn{border-left:4px solid #cf222e;background:#ffebe9;padding:10px 14px;border-radius:4px;margin-top:10px}
+table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-bottom:1px solid #e3e7ec;vertical-align:top}td:first-child{font-weight:600;white-space:nowrap}
+code{background:#eef1f4;padding:1px 5px;border-radius:4px}
+</style></head><body>
+<header><h1>Grants for PhD research stays abroad – setup instructions</h1>
+<p>Grants for PhD students: research stays abroad, conferences, courses and PhD projects. Weekly automatic update in OpenCode.</p></header>
+<main>
+
+<section><h2>1. What this tool does</h2>
+<p>This tool finds grants that PhD students can apply for. The grants are for:</p>
+<ul><li>Research stays abroad.</li><li>Conferences and travel.</li><li>Courses and summer schools.</li><li>PhD scholarships and project costs.</li></ul>
+<p>Each Monday at 07:00, the tool searches for new grants. Then it gives you a short report. The report shows:</p>
+<ul><li>New grants.</li><li>Changed deadlines.</li><li>Deadlines in the next 30 days.</li></ul>
+</section>
+
+<section><h2>2. Before you start</h2>
+<p>Make sure that you have these items:</p>
+<ul><li>The file <code>phd-udlandsophold.zip</code>.</li>
+<li>The OpenCode desktop app. Get it from <a href="https://opencode.ai" target="_blank">opencode.ai</a>.</li>
+<li>An AI model in OpenCode that can search the web.</li></ul>
+<div class="warn"><b>CAUTION:</b> Use OpenCode, not Claude Code. The weekly automatic update works only in OpenCode.</div>
+</section>
+
+<section><h2>3. Set up the tool (one time, approximately 5 minutes)</h2>
+<ol>
+<li>Find the file <code>phd-udlandsophold.zip</code>.</li>
+<li>Double-click the file. A folder with the name <code>phd-udlandsophold</code> opens.</li>
+<li>Move the folder to your home folder or your Documents folder.</li>
+<li>Start the OpenCode app.</li>
+<li>Click <b>Open project</b>.</li>
+<li>Select the folder <code>phd-udlandsophold</code>.</li>
+<li>Start a new session.</li>
+<li>Copy this command into the session. Then push Enter:
+<div class="cmd"><span id="c1">Read OPSAETNING.md and set up the weekly scan.</span><button onclick="cp('c1',this)">Copy</button></div></li>
+<li>Answer the questions about your field, your planned stay abroad and the grant types that you want. You can also skip the questions.</li>
+<li>Wait until OpenCode tells you the date of the next scan.</li>
+<li>If OpenCode asks for permission, click <b>Allow</b>.</li>
+</ol>
+<div class="note"><b>NOTE:</b> Keep this session. The weekly report comes into this session.</div>
+</section>
+
+<section><h2>4. Do a test (optional)</h2>
+<ol><li>Copy this command into the same session. Then push Enter:
+<div class="cmd"><span id="c2">Run the weekly scan as described in UGENTLIG_SCAN.md.</span><button onclick="cp('c2',this)">Copy</button></div></li>
+<li>Wait. The scan can take 10–20 minutes.</li>
+<li>Read the report in the session.</li></ol>
+</section>
+
+<section><h2>5. Use the tool each week</h2>
+<table>
+<tr><td>See all grants</td><td>Open <code>fondsoversigt.html</code> in the folder. It opens in your web browser.</td></tr>
+<tr><td>Find grants for one country</td><td>In the dashboard, type the country in the search field. Or use the network graph "Efter destination".</td></tr>
+<tr><td>See the report</td><td>Open the OpenCode session. Or open the folder <code>rapporter</code>.</td></tr>
+<tr><td>Stop the scan</td><td>Write in the session: <i>"Pause the weekly scan."</i></td></tr>
+<tr><td>Start the scan again</td><td>Write in the session: <i>"Resume the weekly scan."</i></td></tr>
+</table>
+<div class="note"><b>NOTE:</b> The computer and OpenCode must be on Monday morning. If they are off, the scan starts the next time you start OpenCode.</div>
+<div class="warn"><b>CAUTION:</b> Always check the deadline, the amount and the requirements on the official grant website before you apply. Many travel grants must be applied for before you travel.</div>
+</section>
+
+<section><h2>6. Change what the scan searches for</h2>
+<p>You do not have to edit files. Tell OpenCode what you want in normal words.</p>
+<ol>
+<li>Open the OpenCode session.</li>
+<li>Write what you want to change. Use your own words. Examples:
+<div class="cmd"><span id="c3">I will go to the USA for 4 months in autumn 2027. Find grants for this stay.</span><button onclick="cp('c3',this)">Copy</button></div>
+<div class="cmd"><span id="c4">Search only for conference and course grants.</span><button onclick="cp('c4',this)">Copy</button></div>
+<div class="cmd"><span id="c5">Search wider. Also find new foundations that are not on the list.</span><button onclick="cp('c5',this)">Copy</button></div>
+<div class="cmd"><span id="c6">Warn me 60 days before a deadline.</span><button onclick="cp('c6',this)">Copy</button></div></li>
+<li>Read the change that OpenCode shows you.</li>
+<li>If you want new results now, write: <i>"Run the scan now."</i></li>
+</ol>
+<div class="note"><b>NOTE:</b> The change starts at the next scan. The current search settings are in the file <code>indstillinger.md</code> and at the top of the dashboard.</div>
+</section>
+
+</main>
+<script>function cp(id,b){navigator.clipboard.writeText(document.getElementById(id).textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1500)}</script>
+</body></html>
