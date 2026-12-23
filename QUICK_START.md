@@ -5,7 +5,7 @@ GrantLattice lists grants for PhD research stays abroad, conferences, courses an
 - `START_HERE.html`: Short guide. Open it in your browser.
 - `dashboard.html`: Interactive dashboard with light/dark mode, deadlines, a timeline, a network graph, filters and search. Group the network by foundation, category or destination.
 - **Listing updates:** `NEW` and `CHANGED DEADLINE` badges show what the latest scan changed. Use **New/changed only** to see only these.
-- **Your shortlist:** Open a listing and mark it Interested, Applied or Skip. The marks are saved in your browser.
+- **Your shortlist:** Click ☆ on a listing to mark it Interested, or open a listing and mark it Interested, Applied or Skip. The marks are saved in your browser.
 - **Exports:** Export the filtered list to CSV, or to a calendar file (`.ics`) with a reminder 7 days before each deadline.
 - `grants.csv`: The same data for Excel.
 - `settings.local.md`: Your private search profile (research fields, planned stay, destinations, grant types, search scope and notifications). Git ignores it. `settings.md` has the shared defaults. Tell OpenCode what to change.
