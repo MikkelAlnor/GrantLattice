@@ -24,7 +24,7 @@ GrantSeeker collects grants that PhD students can apply for and shows them in an
 ## Quick start
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"15px","lineColor":"#94a3b8","edgeLabelBackground":"#ffffff","primaryTextColor":"#172554"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":36,"padding":18,"htmlLabels":true}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"15px","lineColor":"#334155","edgeLabelBackground":"#ffffff","primaryTextColor":"#172554"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":36,"padding":18,"htmlLabels":true}}}%%
 flowchart LR
     subgraph T["1. Download – option A: 💻 Terminal"]
         A1t["<div style='width:310px;height:120px;text-align:left;font-family:Arial,sans-serif;line-height:1.6'>⌨️ <b>Type in terminal:</b><br/><br/><code>git clone https://github.com/<br/>MikkelAlnor/GrantSeeker.git<br/>~/GrantSeeker</code></div>"]
@@ -50,18 +50,18 @@ flowchart LR
     B2 -. scheduled .-> E --> R
     E -. rebuilds .-> C
 
-    classDef step fill:#ffffff,stroke:#c7d2fe,stroke-width:1.5px,color:#1e293b,rx:12,ry:12
-    classDef auto fill:#ecfdf5,stroke:#a7f3d0,stroke-width:1.5px,color:#065f46,rx:12,ry:12
-    classDef type fill:#172554,stroke:#818cf8,stroke-width:1.5px,color:#f8fafc,rx:12,ry:12
+    classDef step fill:#ffffff,stroke:#1e40af,stroke-width:2px,color:#0f172a,rx:12,ry:12
+    classDef auto fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#052e16,rx:12,ry:12
+    classDef type fill:#020617,stroke:#22c55e,stroke-width:2.5px,color:#ffffff,rx:12,ry:12
     class A2,B1,C step
     class A1t,B2,D type
     style D stroke-dasharray:5 4
     class E,R auto
-    style T fill:#f8fafc,stroke:#e2e8f0,color:#475569,rx:18,ry:18
-    style F fill:#f0f9ff,stroke:#bae6fd,color:#0369a1,rx:18,ry:18
-    style F2 fill:#fff7ed,stroke:#fed7aa,color:#9a3412,rx:18,ry:18
-    style O fill:#f5f3ff,stroke:#ddd6fe,color:#5b21b6,rx:18,ry:18
-    linkStyle default stroke:#94a3b8,stroke-width:1.5px
+    style T fill:#e2e8f0,stroke:#334155,stroke-width:2px,color:#0f172a,rx:18,ry:18
+    style F fill:#bae6fd,stroke:#0369a1,stroke-width:2px,color:#082f49,rx:18,ry:18
+    style F2 fill:#fed7aa,stroke:#c2410c,stroke-width:2px,color:#431407,rx:18,ry:18
+    style O fill:#ede9fe,stroke:#6d28d9,stroke-width:2px,color:#2e1065,rx:18,ry:18
+    linkStyle default stroke:#334155,stroke-width:2px
 ```
 
 **You need:** the [OpenCode](https://opencode.ai) desktop app with an AI model that can search the web, and Python 3 (included with macOS, no packages required).
