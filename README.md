@@ -8,16 +8,7 @@ GrantSeeker collects grants that PhD students can apply for and shows them in an
 |---|---|
 | Research stays abroad · Conferences · Courses and summer schools · PhD scholarships · Project costs | Danish, Nordic, European and international programs, plus internal university funds |
 
-<table>
-<tr>
-<td width="50%"><img src="docs/overview.png" alt="Dashboard overview" width="100%"></td>
-<td width="50%"><img src="docs/listings.png" alt="Grant listings" width="100%"></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/timeline.png" alt="Deadline timeline" width="100%"></td>
-<td width="50%"><img src="docs/network.png" alt="Network of foundations and listings" width="100%"></td>
-</tr>
-</table>
+<p align="center"><img src="docs/preview.png" alt="GrantSeeker dashboard: key numbers, upcoming deadlines and a 12-month timeline" width="100%"></p>
 
 ---
 
