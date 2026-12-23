@@ -14,46 +14,7 @@ GrantLattice collects grants that PhD students can apply for and shows them in a
 
 ## Quick start
 
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"15px","lineColor":"#334155","edgeLabelBackground":"#ffffff","primaryTextColor":"#172554"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":36,"padding":18,"htmlLabels":true}}}%%
-flowchart LR
-    subgraph T["1. Download – option A: 💻 Terminal"]
-        A1t["<div style='width:310px;height:120px;text-align:left;font-family:Arial,sans-serif;line-height:1.6'>⌨️ <b>Type in terminal:</b><br/><br/><code>git clone https://github.com/<br/>MikkelAlnor/GrantLattice.git<br/>~/GrantLattice</code></div>"]
-    end
-    subgraph F["1. Download – option B: 📁 Finder"]
-        A2["<div style='width:310px;height:120px;font-family:Arial,sans-serif;line-height:1.6'><b>Download ZIP</b><br/><br/>Double-click to extract.<br/>Move to your home folder.</div>"]
-    end
-    subgraph F2["🌐 Browser"]
-        C["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'><b>3. Open dashboard</b><br/><br/><code>dashboard.html</code></div>"]
-    end
-    subgraph O["🤖 OpenCode"]
-        B1["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'><b>2. Open project</b><br/><br/>Select the GrantLattice folder.<br/>Start a new session.</div>"]
-        B2["<div style='width:250px;text-align:left;font-family:Arial,sans-serif;line-height:1.6'>💬 <b>Type in chat:</b><br/><br/><code>Read SETUP.md.<br/>Configure the weekly scan.</code></div>"]
-        D["<div style='width:250px;text-align:left;font-family:Arial,sans-serif;line-height:1.6'><b>4. Test scan · optional</b><br/>💬 Type in chat:<br/><br/><code>Run the weekly scan as<br/>described in WEEKLY_SCAN.md.</code></div>"]
-        E["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'>🔄 <b>Monday · 07:00</b><br/><i>(default, configurable)</i><br/><br/>AI agents update the data.</div>"]
-        R["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'>📬 <b>Weekly report</b><br/><br/>In the same chat session.</div>"]
-    end
-
-    A1t -- "option A" --> B1
-    A2 -- "or option B" --> B1
-    B1 --> B2 --> C
-    B2 -.-> D
-    B2 -. scheduled .-> E --> R
-    E -. rebuilds .-> C
-
-    classDef step fill:#ffffff,stroke:#1e40af,stroke-width:2px,color:#0f172a,rx:12,ry:12
-    classDef auto fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#052e16,rx:12,ry:12
-    classDef type fill:#020617,stroke:#22c55e,stroke-width:2.5px,color:#ffffff,rx:12,ry:12
-    class A2,B1,C step
-    class A1t,B2,D type
-    style D stroke-dasharray:5 4
-    class E,R auto
-    style T fill:#e2e8f0,stroke:#334155,stroke-width:2px,color:#0f172a,rx:18,ry:18
-    style F fill:#bae6fd,stroke:#0369a1,stroke-width:2px,color:#082f49,rx:18,ry:18
-    style F2 fill:#fed7aa,stroke:#c2410c,stroke-width:2px,color:#431407,rx:18,ry:18
-    style O fill:#ede9fe,stroke:#6d28d9,stroke-width:2px,color:#2e1065,rx:18,ry:18
-    linkStyle default stroke:#334155,stroke-width:2px
-```
+<p align="center"><img src="docs/quickstart.svg" alt="Quick start: 1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type 'Read SETUP.md. Configure the weekly scan.' Keep this session. 3. Open dashboard.html in your browser. 4. Optional test: 'Run the weekly scan as described in WEEKLY_SCAN.md.' Then every Monday at 07:00, AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session." width="100%"></p>
 
 **You need:** the [OpenCode](https://opencode.ai) desktop app with an AI model that can search the web, and Python 3. Python is not guaranteed to be preinstalled on current macOS versions; install it from [python.org](https://www.python.org/downloads/) if `python3 --version` does not work. No Python packages are required.
 
