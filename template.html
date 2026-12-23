@@ -4,11 +4,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%2710 10 80 80%27%3E%3Cpath d=%27M18 37V19h18M62 19h18v18M18 62v18h18M80 62v18H62%27 fill=%27none%27 stroke=%27%23202d48%27 stroke-width=%278%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2749%27 cy=%2749%27 r=%2715%27 fill=%27%234266ef%27/%3E%3Cpath d=%27m60 60 14 14%27 stroke=%27%234266ef%27 stroke-width=%278%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2749%27 cy=%2749%27 r=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--soft:#f8fafc;
---brand:#0b2545;--accent:#2563eb;--red:#dc2626;--orange:#ea580c;--amber:#d97706;--green:#16a34a;
---r:14px;--shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.06)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+ :root{color-scheme:light;--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--soft:#f8fafc;
+ --brand:#0b2545;--accent:#2563eb;--red:#dc2626;--orange:#ea580c;--amber:#d97706;--green:#16a34a;
+ --r:14px;--shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.06)}
+ body.dark{color-scheme:dark;--bg:#0f172a;--card:#172033;--ink:#e5e7eb;--ink2:#cbd5e1;--mut:#94a3b8;--line:#334155;--soft:#1e293b;--brand:#60a5fa;--accent:#60a5fa;--red:#f87171;--orange:#fb923c;--amber:#fbbf24;--green:#4ade80}
+ *{box-sizing:border-box}html{scroll-behavior:smooth}
+ body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+ button,input,select{font:inherit}button{cursor:pointer}
+ :where(a,button,input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 28px}
 main.wrap{overflow-x:clip}
 .kpis>*,.upcoming>*,.row>*{min-width:0}
@@ -140,10 +144,38 @@ details.legend summary::-webkit-details-marker{display:none}
 .tip{position:fixed;pointer-events:none;background:#0f172a;color:#fff;padding:8px 11px;border-radius:8px;font-size:12px;display:none;max-width:300px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .tip .t{color:#94a3b8}
 footer{margin:48px 0 32px;color:var(--mut);font-size:12px;text-align:center;line-height:1.7}
+/* dark mode */
+.themebtn{cursor:pointer;font:inherit}.themebtn:hover{background:rgba(255,255,255,.16)}
+body.dark .toolbar{background:rgba(15,23,42,.9)}
+body.dark .search input,body.dark .seg,body.dark select,body.dark .tog,body.dark .cat,body.dark .lg div,body.dark .profile,body.dark .empty{background:var(--card);color:var(--ink);border-color:var(--line)}
+body.dark .profile .h{color:var(--ink)}
+body.dark #netSvg{background:radial-gradient(ellipse at 50% 45%,#1e293b 0%,#172033 70%,#0f172a 100%)}
+body.dark #netSvg text{stroke:#0f172a}
+body.dark .netlg,body.dark .netinfo{background:rgba(23,32,51,.92)}
+body.dark .tag{background:color-mix(in srgb,var(--c) 18%,var(--card));border-color:color-mix(in srgb,var(--c) 45%,var(--card));color:color-mix(in srgb,var(--c) 60%,#fff)}
+body.dark .dest{background:#134e4a;border-color:#0f766e;color:#99f6e4}
+body.dark .date.u1{background:#450a0a;border-color:#7f1d1d}body.dark .date.u1 .dd{color:#fca5a5}
+body.dark .date.u2{background:#431407;border-color:#7c2d12}body.dark .date.u2 .dd{color:#fdba74}
+body.dark .b-new{background:#14532d;color:#86efac}body.dark .b-chg{background:#451a03;color:#fcd34d}body.dark .b-unv{background:#1e293b}
+body.dark .go,body.dark .seg button.on{color:#0b1220}body.dark .go:hover{background:#93c5fd}
+body.dark .item:hover{border-color:#475569}
+.lane{fill:#f1f5f9}.lane.alt{fill:#f8fafc}.gridl{stroke:var(--line)}.todayl{stroke:var(--brand)}.todayt{fill:var(--brand);font-weight:700}
+body.dark .lane{fill:#1e293b}body.dark .lane.alt{fill:#172033}body.dark .todayl{stroke:#e5e7eb}body.dark .todayt{fill:#e5e7eb}
+/* my status */
+.mk{font-size:10px;font-weight:800;letter-spacing:.03em;padding:2px 7px;border-radius:6px}
+.mk-interested{background:#dbeafe;color:#1d4ed8}.mk-applied{background:#dcfce7;color:#15803d}.mk-skip{background:#f1f5f9;color:var(--mut)}
+body.dark .mk-interested{background:#1e3a8a;color:#bfdbfe}body.dark .mk-applied{background:#14532d;color:#86efac}body.dark .mk-skip{background:#1e293b}
+.item.skipped{opacity:.55}.item.skipped:hover{opacity:1}
+.mine{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mine button{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600}
+.mine button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}body.dark .mine button[aria-pressed="true"]{color:#0b1220}
+.skip-link{position:absolute;left:12px;top:-40px;z-index:30;background:#fff;color:#0b2545;padding:8px 12px;border-radius:8px;font-weight:700}.skip-link:focus{top:12px}
+.row:focus-visible,.uc:focus-visible,.kpi:focus-visible,.cat:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(max-width:1020px){.kpis{grid-template-columns:repeat(3,1fr)}.row{grid-template-columns:60px minmax(0,1fr) 130px}.added,.act{display:none}.lg{grid-template-columns:1fr 1fr}.det{padding-left:14px}.item.open .det{grid-template-columns:1fr}.pills{align-items:flex-start}}
 @media(max-width:640px){.wrap{padding:0 16px}.pill{white-space:normal}.profile .f{max-width:100%;flex-wrap:wrap}.profile .hint{margin-left:0}.upcoming{grid-auto-columns:minmax(200px,80%)}.tb>*{flex:1 1 100%}.tb .tog{flex:1 1 auto}.kpis{grid-template-columns:1fr 1fr}.row{grid-template-columns:56px minmax(0,1fr)}.amt{display:none}.lg{grid-template-columns:1fr}.hero h1{font-size:26px}}
 @media print{.toolbar,.pills,#tlSec,#netSec,#upSec,details.legend{display:none}.item .det{display:grid!important}.hero{padding:20px 0}.kpis{margin-top:10px}}
 </style></head><body>
+<a class="skip-link" href="#listTop">Skip to the listings</a>
 
 <header class="hero"><div class="wrap"><div class="top">
   <div><div class="eyebrow" id="eyebrow"></div>
@@ -159,18 +191,19 @@ footer{margin:48px 0 32px;color:var(--mut);font-size:12px;text-align:center;line
 
   <section id="upSec"><div class="sh"><h2>Upcoming deadlines</h2><span class="mut">Click a card for details →</span></div><div class="upcoming" id="up"></div></section>
 
-  <section id="tlSec"><div class="sh"><h2>Deadlines in the next 12 months</h2><span class="mut">One dot = one listing · size = maximum amount · uses the filters below</span></div><div class="panel" id="tl"></div></section>
+  <section id="tlSec" aria-labelledby="tlH"><div class="sh"><h2 id="tlH">Deadlines in the next 12 months</h2><span class="mut">One dot = one listing · size = maximum amount · uses the filters below</span></div><div class="panel" id="tl"></div></section>
 
-  <section id="netSec"><div class="sh"><h2>Network</h2><div class="seg" id="netMode"><button data-m="foundation" class="on">By foundation</button><button data-m="cat">By category</button><button data-m="dest">By destination</button><button data-m="foundationCategory">Foundation ↔ category</button></div></div>
-  <div class="panel" id="net"><svg id="netSvg"></svg><div class="netinfo" id="netInfo"></div><div class="netlg" id="netLg"></div></div></section>
+  <section id="netSec"><div class="sh"><h2>Network</h2><div class="seg" id="netMode" role="group" aria-label="Group the network"><button data-m="foundation" class="on" aria-pressed="true">By foundation</button><button data-m="cat" aria-pressed="false">By category</button><button data-m="dest" aria-pressed="false">By destination</button><button data-m="foundationCategory" aria-pressed="false">Foundation ↔ category</button></div></div>
+  <div class="panel" id="net"><svg id="netSvg" role="img" aria-label="Network of foundations and listings. The same listings are in the list below."></svg><div class="netinfo" id="netInfo"></div><div class="netlg" id="netLg"></div></div></section>
 
   <div class="toolbar" id="listTop"><div class="tb">
-    <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search foundation, program, country or research field …"></div>
-    <div class="seg" id="hz"></div>
-    <select id="sort"><option value="deadline">Sort: deadline</option><option value="added">Sort: recently added</option><option value="amount">Sort: highest amount</option><option value="foundation">Sort: foundation A–Z</option></select>
+    <div class="search"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" aria-label="Search the listings" placeholder="Search foundation, program, country or research field …"></div>
+    <div class="seg" id="hz" role="group" aria-label="Deadline time range"></div>
+    <select id="sort" aria-label="Sort the listings"><option value="deadline">Sort: deadline</option><option value="added">Sort: recently added</option><option value="amount">Sort: highest amount</option><option value="foundation">Sort: foundation A–Z</option></select>
     <label class="tog"><input type="checkbox" id="onlynew"> New/changed only</label>
     <label class="tog"><input type="checkbox" id="verified"> Verified only</label>
-  </div><div class="cats" id="cats"></div></div>
+    <select id="mk" aria-label="Filter by my status"><option value="all">My status: all</option><option value="noskip">Hide skipped</option><option value="interested">Interested</option><option value="applied">Applied</option><option value="none">Not marked yet</option><option value="skip">Skipped</option></select>
+  </div><div class="cats" id="cats" role="group" aria-label="Categories"></div></div>
 
   <details class="legend"><summary>ⓘ What do the categories and labels mean?</summary>
     <div class="lg" id="lg"></div>
@@ -180,10 +213,11 @@ footer{margin:48px 0 32px;color:var(--mut);font-size:12px;text-align:center;line
       <span><span class="b-unv">unverified</span> information from a secondary source</span>
       <span><b style="color:var(--red)">Red</b> / <b style="color:var(--orange)">orange</b> date = deadline within 14 / 30 days</span>
       <span><b>Added</b> = date when the listing first appeared</span>
+      <span><span class="mk mk-interested">INTERESTED</span> <span class="mk mk-applied">APPLIED</span> <span class="mk mk-skip">SKIP</span> your own marks. Open a listing to set them. They are saved only in this browser.</span>
     </div>
   </details>
 
-  <div class="sh" style="margin-top:22px"><h2>All listings</h2><span class="mut"><span id="cnt"></span> · <button class="linkbtn" id="csv">Export selection (CSV)</button> · <button class="linkbtn" id="reset">Reset filters</button></span></div>
+  <div class="sh" style="margin-top:22px"><h2>All listings</h2><span class="mut"><span id="cnt" aria-live="polite"></span> · <button class="linkbtn" id="csv">Export selection (CSV)</button> · <button class="linkbtn" id="ics" title="Download the deadlines of the listings shown as calendar events">Export to calendar (.ics)</button> · <button class="linkbtn" id="reset">Reset filters</button></span></div>
   <div id="list"></div>
 
   <footer>OpenCode research agents collect data and update it every Monday at 07:00.<br>
@@ -194,12 +228,29 @@ footer{margin:48px 0 32px;color:var(--mut);font-size:12px;text-align:center;line
 <script>
 const DATA=/*DATA*/[];const META=/*META*/{};
 const D=s=>s?new Date(String(s).slice(0,10)+"T00:00:00"):null;
-const TODAY=D("{{TODAY}}");
+// Use the viewer's date, not the build date, so countdowns stay correct.
+const BUILT=D("{{TODAY}}");const _now=new Date();const TODAY=new Date(_now.getFullYear(),_now.getMonth(),_now.getDate());
 const PJ=META.project;
-const CATS=PJ.categories.map(c=>c[0]),COL=Object.fromEntries(PJ.categories.map(c=>[c[0],c[1]])),DESC=Object.fromEntries(PJ.categories.map(c=>[c[0],c[2]]));
-const RCOL="#0f766e";
+const ALLCATS=PJ.categories.map(c=>c[0]),COL=Object.fromEntries(PJ.categories.map(c=>[c[0],c[1]])),DESC=Object.fromEntries(PJ.categories.map(c=>[c[0],c[2]]));
+const RCOL="#0f766e";const FCOL=()=>document.body.classList.contains("dark")?"#cbd5e1":"#0b2545";
+// ---------- my status (saved in this browser) ----------
+const MK_KEY="grantlattice-marks";let MARKS={};try{MARKS=JSON.parse(localStorage.getItem(MK_KEY)||"{}")}catch(e){}
+const MKL={interested:"Interested",applied:"Applied",skip:"Skip"};
+const mark=r=>MARKS[r._k]||"";
+function setMark(r,v){if(!v||MARKS[r._k]===v)delete MARKS[r._k];else MARKS[r._k]=v;try{localStorage.setItem(MK_KEY,JSON.stringify(MARKS))}catch(e){}}
+// ---------- theme ----------
+const TH_KEY="grantlattice-theme";
+function applyTheme(t){document.body.classList.toggle("dark",t==="dark");const b=document.getElementById("theme");
+  if(b){b.textContent=t==="dark"?"☀️ Light mode":"🌙 Dark mode";b.setAttribute("aria-pressed",String(t==="dark"))}}
+let THEME=(()=>{try{return localStorage.getItem(TH_KEY)}catch(e){return null}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+applyTheme(THEME);
 document.title=PJ.title;
-DATA.forEach((r,i)=>{r._i=i;r._d=D(r.deadline);r._days=r._d?Math.round((r._d-TODAY)/864e5):null;r.foundation=r.foundation||"";r.program=r.program||""});
+DATA.forEach((r,i)=>{r._i=i;r.foundation=r.foundation||"";r.program=r.program||"";r._d=D(r.deadline);
+  if(r._d&&r._d<TODAY){r.deadline_note=`(Deadline ${r.deadline} has passed. Check the next call.) `+(r.deadline_note||"");r._d=null}
+  r._days=r._d?Math.round((r._d-TODAY)/864e5):null;r._k=(r.foundation.trim()+"|"+r.program.trim()).toLowerCase()});
+// Show only categories that have listings. Excluded grant types (settings) have none after a scan.
+const CATS=ALLCATS.filter(c=>DATA.some(r=>r.category===c));
+if(!CATS.length)CATS.push(...ALLCATS.filter(c=>(PJ.active_categories||ALLCATS).includes(c)));
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -213,7 +264,7 @@ const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){retu
 const dt=(h,v)=>v?`<div><h4>${h}</h4><p>${esc(v)}</p></div>`:"";
 const CHEV='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
 
-const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",onlynew:false,verified:false});
+const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",onlynew:false,verified:false,mk:"all"});
 let S=S0(),CUR=[];
 const HZ=[["all","All"],["30","30 days"],["90","3 months"],["180","6 months"],["365","12 months"],["none","No deadline"]];
 
@@ -221,6 +272,7 @@ function match(r,ignoreCat){
   if(!ignoreCat&&!S.cats.has(r.category))return false;
   if(S.onlynew&&!r.status)return false;
   if(S.verified&&!r.source_verified)return false;
+  const m=mark(r);if(S.mk==="noskip"&&m==="skip"||S.mk==="none"&&m||!["all","noskip","none"].includes(S.mk)&&m!==S.mk)return false;
   if(S.hz==="none"&&r._d)return false;
   if(S.hz!=="all"&&S.hz!=="none"&&(r._days==null||r._days>+S.hz))return false;
   if(S.q){const h=[r.foundation,r.program,r.research_field,r.eligibility,r.description,r.category,r.destination,r.region].join(" ").toLowerCase();if(!S.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
@@ -231,32 +283,36 @@ function header(){
   const ran=META.last_scan;
   $("#pills").innerHTML=
    `<span class="pill"><span class="dot" style="background:${ran?"#4ade80":"#94a3b8"}"></span>Last scan: <b>${ran?fmtD(ran):"not run yet"}</b></span>`+
-   `<span class="pill">Next scan: <b>Monday ${fmtD(next,{day:"numeric",month:"short"})} at 07:00</b></span>`;
+   `<span class="pill">Next scan: <b>Monday ${fmtD(next,{day:"numeric",month:"short"})} at 07:00</b></span>`+
+   ((TODAY-BUILT)/864e5>8?`<span class="pill" style="border-color:#fbbf24"><span class="dot" style="background:#fbbf24"></span>Data built ${fmtD(BUILT)}. Run a scan to refresh it.</span>`:"")+
+   `<button class="pill themebtn" id="theme" type="button" aria-pressed="false"></button>`;
+  applyTheme(THEME);
   const V=META.notice||30;const n30=DATA.filter(r=>r._days!=null&&r._days<=V).length,n90=DATA.filter(r=>r._days!=null&&r._days<=90).length;
   const K=[[n30,`Deadline within ${V} days`,"var(--red)",String(V)],[n90,"Deadline within 3 months","var(--amber)","90"],
    [DATA.filter(r=>r.status).length,"New / changed since last scan","var(--green)","new"],[DATA.length,"Total listings","var(--accent)","all"],
    [new Set(DATA.map(r=>r.foundation)).size,"Distinct foundations","#94a3b8","all"]];
-  $("#kpis").innerHTML=K.map(([n,l,c,a])=>`<div class="kpi" data-a="${a}" title="Click to filter"><div class="bar" style="background:${c}"></div><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  $("#kpis").innerHTML=K.map(([n,l,c,a])=>`<div class="kpi" data-a="${a}" title="Click to filter" role="button" tabindex="0" aria-label="${n} ${esc(l)}. Show these listings"><div class="bar" style="background:${c}"></div><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
   const up=DATA.filter(r=>r._d).sort((a,b)=>a._d-b._d).slice(0,10);
   $("#up").innerHTML=up.map(r=>{const t=r._days<=14?["#fee2e2","#b91c1c"]:r._days<=30?["#ffedd5","#c2410c"]:["#f1f5f9","#475569"];
-   return `<div class="uc" data-i="${r._i}" style="--c:${COL[r.category]}"><div class="when"><span class="d">${r._d.getDate()}</span><span class="m">${mon(r._d)} ${r._d.getFullYear()}</span><span class="cd" style="background:${t[0]};color:${t[1]}">${cdText(r._days)}</span></div>
+   return `<div class="uc" data-i="${r._i}" style="--c:${COL[r.category]}" role="button" tabindex="0" aria-label="${esc(r.foundation)}: ${esc(r.program)}. Deadline ${fmtD(r._d)}"><div class="when"><span class="d">${r._d.getDate()}</span><span class="m">${mon(r._d)} ${r._d.getFullYear()}</span><span class="cd" style="background:${t[0]};color:${t[1]}">${cdText(r._days)}</span></div>
    <div class="f">${esc(r.foundation)}</div><div class="p">${esc(r.program)}</div><div class="a"><span style="color:${COL[r.category]};font-weight:600">${r.category}</span><b>${fmtK(r.amount_max_dkk)||""}</b></div></div>`}).join("");
   $("#eyebrow").textContent=PJ.eyebrow;$("#ttl").textContent=PJ.title;$("#sub").textContent=PJ.subtitle;
   $("#profile").innerHTML=`<span class="h">🔎 Search profile</span>`+(META.profile||[]).filter(([l,v])=>v&&!v.startsWith("(none")).map(([l,v])=>`<span class="f" title="${esc(v)}"><span>${l}:</span><b>${esc(v)}</b></span>`).join("")+
    `<span class="hint">${esc(PJ.hint)}</span>`;
   $("#lg").innerHTML=CATS.map(c=>`<div style="--c:${COL[c]}"><b>${c}</b>${DESC[c]}</div>`).join("");
-  $("#hz").innerHTML=HZ.map(([v,l])=>`<button data-h="${v}">${l}</button>`).join("");
+  $("#hz").innerHTML=HZ.map(([v,l])=>`<button type="button" data-h="${v}" aria-pressed="false">${l}</button>`).join("");
 }
 
 function timeline(rows){
   const el=$("#tl"),W=Math.max(640,el.clientWidth-36),L=170,R=14,T=26,LH=40,H=T+CATS.length*LH+22;
   const end=new Date(TODAY);end.setFullYear(end.getFullYear()+1);
   const x=d=>L+(d-TODAY)/(end-TODAY)*(W-L-R);
-  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}">`;
-  CATS.forEach((c,i)=>{const y=T+i*LH;s+=`<rect x="${L-6}" y="${y+3}" width="${W-L-R+12}" height="${LH-6}" rx="9" fill="${i%2?"#f8fafc":"#f1f5f9"}"/><text x="0" y="${y+LH/2+4}" style="fill:${COL[c]};font-weight:700;font-size:12px">${c}</text>`});
+  const nIn=rows.filter(r=>r._d&&r._d<=end).length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Timeline: ${nIn} deadlines in the next 12 months, grouped by category. The same listings are in the list below.">`;
+  CATS.forEach((c,i)=>{const y=T+i*LH;s+=`<rect class="lane${i%2?" alt":""}" x="${L-6}" y="${y+3}" width="${W-L-R+12}" height="${LH-6}" rx="9"/><text x="0" y="${y+LH/2+4}" style="fill:${COL[c]};font-weight:700;font-size:12px">${c}</text>`});
   for(let m=1;m<=12;m++){const d=new Date(TODAY.getFullYear(),TODAY.getMonth()+m,1);if(d>end)break;const xx=x(d);
-    s+=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${H-18}" stroke="#e2e8f0" stroke-dasharray="3 3"/><text x="${xx}" y="${H-4}" text-anchor="middle">${mon(d)}${d.getMonth()===0?" "+String(d.getFullYear()).slice(2):""}</text>`}
-  s+=`<line x1="${L}" x2="${L}" y1="${T-8}" y2="${H-18}" stroke="#0b2545" stroke-width="2"/><text x="${L}" y="${T-12}" text-anchor="middle" style="fill:#0b2545;font-weight:700">Today</text>`;
+    s+=`<line class="gridl" x1="${xx}" x2="${xx}" y1="${T}" y2="${H-18}" stroke-dasharray="3 3"/><text x="${xx}" y="${H-4}" text-anchor="middle">${mon(d)}${d.getMonth()===0?" "+String(d.getFullYear()).slice(2):""}</text>`}
+  s+=`<line class="todayl" x1="${L}" x2="${L}" y1="${T-8}" y2="${H-18}" stroke-width="2"/><text class="todayt" x="${L}" y="${T-12}" text-anchor="middle">Today</text>`;
   const seen={};
   rows.filter(r=>r._d&&r._d<=end).sort((a,b)=>(b.amount_max_dkk||0)-(a.amount_max_dkk||0)).forEach(r=>{
     const i=CATS.indexOf(r.category),k=(seen[i+r.deadline]=(seen[i+r.deadline]||0)+1),off=[0,-9,9,-14,14,-4,4][(k-1)%7];
@@ -267,7 +323,7 @@ function timeline(rows){
 
 function cats(){
   const cnt={};CATS.forEach(c=>cnt[c]=0);DATA.forEach(r=>{if(match(r,true))cnt[r.category]++});
-  $("#cats").innerHTML=CATS.map(c=>`<span class="cat ${S.cats.has(c)?"":"off"}" data-c="${c}" style="--c:${COL[c]}" title="${esc(DESC[c])}"><i></i>${c} <b>${cnt[c]}</b></span>`).join("")+
+  $("#cats").innerHTML=CATS.map(c=>`<span class="cat ${S.cats.has(c)?"":"off"}" data-c="${c}" style="--c:${COL[c]}" title="${esc(DESC[c])}" role="button" tabindex="0" aria-pressed="${S.cats.has(c)}"><i></i>${c} <b>${cnt[c]}</b></span>`).join("")+
    (S.cats.size<CATS.length?` <button class="linkbtn" data-all>Show all categories</button>`:` <span class="mut" style="font-size:11px">Click a category to show only that category</span>`);
 }
 
@@ -276,15 +332,16 @@ function rowHTML(r){
   const date=d?`<div class="date ${u}"><div class="mm">${mon(d)}</div><div class="dd">${d.getDate()}</div><div class="yy">${d.getFullYear()}</div></div>`:`<div class="date none"><div class="dd">?</div><div class="mm">no deadline</div></div>`;
   const badges=(r.status==="new"?'<span class="b-new">NEW</span>':r.status?`<span class="b-chg" title="Previous deadline: ${esc(r.previous_deadline||"none")}">CHANGED DEADLINE</span>`:"")+
     (r.source_verified?"":'<span class="b-unv" title="Information from a secondary source">unverified</span>')+
-    (n!=null?`<span class="cd" style="color:${cdCol(n)}">${cdText(n)}</span>`:"");
+    (n!=null?`<span class="cd" style="color:${cdCol(n)}">${cdText(n)}</span>`:"")+
+    (mark(r)?`<span class="mk mk-${mark(r)}">${MKL[mark(r)].toUpperCase()}</span>`:"");
   const amt=fmtK(r.amount_max_dkk);
   const deadlineDetails=[d?cap(fmtD(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"})):"",r.deadline_note,r.previous_deadline?"Previous deadline: "+r.previous_deadline:""].filter(Boolean).join(" · ");
-  return `<div class="item" id="it${r._i}" style="--c:${COL[r.category]}"><div class="row">${date}
+  return `<div class="item${mark(r)==="skip"?" skipped":""}" id="it${r._i}" style="--c:${COL[r.category]}"><div class="row" role="button" tabindex="0" aria-expanded="false" aria-controls="det${r._i}" aria-label="${esc(r.foundation)}: ${esc(r.program)}. Show details">${date}
    <div class="ttl"><div class="f">${esc(r.foundation)}</div><div class="p" title="${esc(r.program)}">${esc(r.program)}</div><div class="tags"><span class="tag" title="${esc(DESC[r.category])}">${r.category}</span>${r.region&&r.region!=="Unspecified"?`<span class="dest" title="${esc(r.destination)}">🌍 ${esc(r.region)}</span>`:""}${badges}</div></div>
    <div class="k amt"><div class="l">Maximum amount</div><div class="v">${amt||'<span class="mut" style="font-weight:500;font-size:12px">see listing</span>'}</div><div class="s" title="${esc(r.duration)}">${esc(r.duration)}</div></div>
    <div class="k added"><div class="l">Added</div><div class="v">${fmtD(r.added)}</div></div>
-   <div class="act">${r.link?`<a class="go" href="${esc(r.link)}" target="_blank" rel="noopener">Open ↗</a>`:""}${CHEV}</div></div>
-   <div class="det">${dt("Eligibility",r.eligibility)}${dt("Description",r.description)}${dt("Amount",r.amount_text)}${dt("Deadline",deadlineDetails)}${dt("Destination",r.destination)}${dt("Research field",r.research_field)}${dt("Duration",r.duration)}
+   <div class="act">${r.link?`<a class="go" href="${esc(r.link)}" target="_blank" rel="noopener" aria-label="Open the official page for ${esc(r.program)} (new tab)">Open ↗</a>`:""}${CHEV}</div></div>
+   <div class="det" id="det${r._i}"><div style="grid-column:1/-1"><h4>My status</h4><div class="mine" role="group" aria-label="My status for this listing">${Object.entries(MKL).map(([v,l])=>`<button type="button" data-mark="${v}" data-i="${r._i}" aria-pressed="${mark(r)===v}">${l}</button>`).join("")}<span class="mut" style="font-size:11px">Click again to clear. Saved only in this browser.</span></div></div>${dt("Eligibility",r.eligibility)}${dt("Description",r.description)}${dt("Amount",r.amount_text)}${dt("Deadline",deadlineDetails)}${dt("Destination",r.destination)}${dt("Research field",r.research_field)}${dt("Duration",r.duration)}
     <div><h4>Source · added ${fmtD(r.added)}</h4><p>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(host(r.link))}</a>`:"–"} · ${r.source_verified?"verified on the official website":"not verified on the official website"}</p></div></div></div>`;
 }
 
@@ -302,12 +359,12 @@ function list(rows){
    :`<div class="empty">No listings match the filters.<br><br><button class="linkbtn" data-reset>Reset filters</button></div>`;
 }
 
-function syncUI(){$("#q").value=S.q;$("#sort").value=S.sort;$("#onlynew").checked=S.onlynew;$("#verified").checked=S.verified;
-  document.querySelectorAll("#hz button").forEach(b=>b.classList.toggle("on",b.dataset.h===S.hz))}
+function syncUI(){$("#q").value=S.q;$("#sort").value=S.sort;$("#onlynew").checked=S.onlynew;$("#verified").checked=S.verified;$("#mk").value=S.mk;
+  document.querySelectorAll("#hz button").forEach(b=>{const on=b.dataset.h===S.hz;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})}
 function render(){CUR=DATA.filter(r=>match(r)).sort(SORT[S.sort]);syncUI();cats();timeline(CUR);network(CUR);list(CUR);
   $("#cnt").textContent=`Showing ${CUR.length} of ${DATA.length}`}
 function reset(){S=S0();render()}
-function jump(i){const r=DATA[i];if(!match(r))S=S0();render();const el=$("#it"+i);el.classList.add("open","flash");
+function jump(i){const r=DATA[i];if(!match(r))S=S0();render();const el=$("#it"+i);el.classList.add("open","flash");el.querySelector(".row").setAttribute("aria-expanded","true");
   el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>el.classList.remove("flash"),1900)}
 
 // events
@@ -315,22 +372,51 @@ $("#q").addEventListener("input",e=>{S.q=e.target.value.trim();render()});
 $("#sort").onchange=e=>{S.sort=e.target.value;render()};
 $("#onlynew").onchange=e=>{S.onlynew=e.target.checked;render()};
 $("#verified").onchange=e=>{S.verified=e.target.checked;render()};
+$("#mk").onchange=e=>{S.mk=e.target.value;render()};
 $("#reset").onclick=reset;
 $("#hz").onclick=e=>{const b=e.target.closest("button");if(b){S.hz=b.dataset.h;render()}};
 $("#cats").onclick=e=>{if(e.target.closest("[data-all]")){S.cats=new Set(CATS);return render()}const c=e.target.closest(".cat")?.dataset.c;if(!c)return;
   if(S.cats.size===CATS.length)S.cats=new Set([c]);else S.cats.has(c)?S.cats.delete(c):S.cats.add(c);if(!S.cats.size)S.cats=new Set(CATS);render()};
 $("#kpis").onclick=e=>{const k=e.target.closest(".kpi");if(!k)return;S=S0();const a=k.dataset.a;if(a!=="new"&&a!=="all")S.hz=a;if(a==="new")S.onlynew=true;render();$("#listTop").scrollIntoView({behavior:"smooth"})};
 $("#up").onclick=e=>{const c=e.target.closest(".uc");if(c)jump(+c.dataset.i)};
-$("#list").onclick=e=>{if(e.target.closest("a"))return;if(e.target.closest("[data-reset]"))return reset();const row=e.target.closest(".row");if(row)row.parentElement.classList.toggle("open")};
+$("#list").onclick=e=>{if(e.target.closest("a"))return;if(e.target.closest("[data-reset]"))return reset();
+  const mb=e.target.closest("[data-mark]");if(mb){const i=+mb.dataset.i;setMark(DATA[i],mb.dataset.mark);render();const el=$("#it"+i);
+    if(el){el.classList.add("open");el.querySelector(".row").setAttribute("aria-expanded","true");el.querySelector(`[data-mark="${mb.dataset.mark}"]`)?.focus()}return}
+  const row=e.target.closest(".row");if(row){const open=row.parentElement.classList.toggle("open");row.setAttribute("aria-expanded",String(open))}};
+// Keyboard: Enter or Space activates elements with role="button" that are not real buttons.
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const el=e.target;
+  if(el.getAttribute&&el.getAttribute("role")==="button"&&el.tagName!=="BUTTON"){e.preventDefault();el.click()}});
+document.addEventListener("click",e=>{if(e.target.closest("#theme")){THEME=document.body.classList.contains("dark")?"light":"dark";
+  try{localStorage.setItem(TH_KEY,THEME)}catch(_){}applyTheme(THEME);network(CUR)}});
 const tip=$("#tip");
 $("#tl").addEventListener("mousemove",e=>{const c=e.target.closest("circle");if(!c){tip.style.display="none";return}const r=DATA[+c.dataset.i];
   tip.innerHTML=`<b>${esc(r.foundation)}</b><br>${esc(r.program)}<br><span class="t">${fmtD(r._d)} · ${cdText(r._days)}${r.amount_max_dkk?" · "+fmtK(r.amount_max_dkk):""}</span>`;
   tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-320)+"px";tip.style.top=e.clientY+14+"px"});
 $("#tl").addEventListener("mouseleave",()=>tip.style.display="none");
 $("#tl").addEventListener("click",e=>{const c=e.target.closest("circle");if(c){tip.style.display="none";jump(+c.dataset.i)}});
-$("#csv").onclick=()=>{const F=["deadline","foundation","program","category","destination","amount_text","amount_max_dkk","duration","eligibility","added","status","link"];
-  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const t="\ufeff"+[F.join(";"),...CUR.map(r=>F.map(f=>q(r[f])).join(";"))].join("\n");
+$("#csv").onclick=()=>{const F=["deadline","foundation","program","category","destination","amount_text","amount_max_dkk","duration","eligibility","added","status","my_status","link"];
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const t="\ufeff"+[F.join(";"),...CUR.map(r=>F.map(f=>q(f==="my_status"?MKL[mark(r)]||"":f==="deadline"?(r._d?r.deadline:""):r[f])).join(";"))].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="selected-grants.csv";a.click()};
+// ---------- calendar export (.ics) ----------
+$("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
+  if(!rows.length){alert("None of the listings shown has a known deadline. Change the filters and try again.");return}
+  const ymd=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+  const tx=v=>String(v??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+  // Fold lines at 74 bytes (RFC 5545) without splitting a UTF-8 character.
+  const enc=new TextEncoder(),fold=l=>{let out="",cur="",n=0;for(const ch of l){const b=enc.encode(ch).length;if(n+b>74){out+=cur+"\r\n ";cur="";n=1}cur+=ch;n+=b}return out+cur};
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const ev=rows.map(r=>{const end=new Date(r._d);end.setDate(end.getDate()+1);
+    const desc=[r.program,r.amount_text?"Amount: "+r.amount_text:"",r.deadline_note?"Deadline note: "+r.deadline_note:"",
+      r.eligibility?"Eligibility: "+r.eligibility:"",r.link||"","Always check the deadline on the official website."].filter(Boolean).join("\n");
+    const uid=r._k.replace(/[^a-z0-9]+/g,"-").slice(0,60)+"-"+r.deadline+"@grantlattice";
+    return ["BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd(r._d),"DTEND;VALUE=DATE:"+ymd(end),
+      "SUMMARY:"+tx("Grant deadline: "+r.foundation+" – "+r.program),"DESCRIPTION:"+tx(desc),r.link?"URL:"+r.link:"",
+      "CATEGORIES:"+tx(r.category),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+tx("Grant deadline in 7 days: "+r.foundation),
+      "TRIGGER:-P7D","END:VALARM","END:VEVENT"].filter(Boolean)});
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//GrantLattice//Grant deadlines//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+    "X-WR-CALNAME:GrantLattice deadlines",...ev.flat(),"END:VCALENDAR"];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.map(fold).join("\r\n")+"\r\n"],{type:"text/calendar"}));
+  a.download="grant-deadlines.ics";a.click()};
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{timeline(CUR);network(CUR)},150)});
 
 // ---------- network graph ----------
@@ -341,15 +427,15 @@ function network(rows){
   const V=META.notice||30,nodes=[],links=[],idx={},lm={};
   const hub=(id,label,type,color)=>{if(!(id in idx)){idx[id]=nodes.length;nodes.push({id,label,type,color,n:0})}return nodes[idx[id]]};
   rows.forEach(r=>{
-    const F=()=>hub("f:"+r.foundation,r.foundation,"foundation","#0b2545"),C=()=>hub("c:"+r.category,r.category,"cat",COL[r.category]);
+    const F=()=>hub("f:"+r.foundation,r.foundation,"foundation",FCOL()),C=()=>hub("c:"+r.category,r.category,"cat",COL[r.category]);
     if(NM==="foundationCategory"){const a=F(),b=C();a.n++;b.n++;const k=a.id+"|"+b.id;if(!lm[k]){lm[k]={s:a,t:b,w:0,color:COL[r.category]};links.push(lm[k])}lm[k].w++;return}
     const h=NM==="foundation"?F():NM==="dest"?hub("d:"+r.region,r.region,"dest",RCOL):C();h.n++;const o={id:"o"+r._i,type:"listing",r,color:COL[r.category],label:r.program};nodes.push(o);
     links.push({s:h,t:o,w:1,color:NM==="cat"?COL[r.category]:"#94a3b8"})});
   const foundationCount=nodes.filter(n=>n.type==="foundation").length;
   $("#netInfo").textContent=rows.length?(()=>{const f=new Set(rows.map(r=>r.foundation)).size;return `${rows.length} listings · ${f} ${f===1?"foundation":"foundations"}`})():"";
   $("#netLg").innerHTML=NM==="foundationCategory"
-    ?`<span><i style="background:#0b2545"></i>Foundation (size = listing count)</span><span><i style="background:linear-gradient(90deg,${CATS.map(c=>COL[c]).join(",")})"></i>Category</span><span>Line thickness = listing count</span><span class="mut">Click to filter · drag to move</span>`
-    :`<span><i style="background:${NM==="foundation"?"#0b2545":NM==="dest"?RCOL:"linear-gradient(90deg,"+CATS.map(c=>COL[c]).join(",")+")"}"></i>${NM==="foundation"?"Foundation":NM==="dest"?"Destination/region":"Category"}</span><span><i style="background:#94a3b8"></i>Listing (color = category, size = amount)</span><span><i style="background:#fff;border:2px solid var(--red)"></i>Deadline within ${V} days</span><span class="mut">Click a listing for details · click ${NM==="foundation"?"a foundation":NM==="dest"?"a region":"a category"} to filter · drag to move</span>`;
+    ?`<span><i style="background:${FCOL()}"></i>Foundation (size = listing count)</span><span><i style="background:linear-gradient(90deg,${CATS.map(c=>COL[c]).join(",")})"></i>Category</span><span>Line thickness = listing count</span><span class="mut">Click to filter · drag to move</span>`
+    :`<span><i style="background:${NM==="foundation"?FCOL():NM==="dest"?RCOL:"linear-gradient(90deg,"+CATS.map(c=>COL[c]).join(",")+")"}"></i>${NM==="foundation"?"Foundation":NM==="dest"?"Destination/region":"Category"}</span><span><i style="background:#94a3b8"></i>Listing (color = category, size = amount)</span><span><i style="background:#fff;border:2px solid var(--red)"></i>Deadline within ${V} days</span><span class="mut">Click a listing for details · click ${NM==="foundation"?"a foundation":NM==="dest"?"a region":"a category"} to filter · drag to move</span>`;
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);
   if(!rows.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" style="fill:var(--mut)">No listings match the filters</text>`;return}
   const cx=W/2,cy=H/2;
@@ -400,7 +486,7 @@ function network(rows){
     if(n.type==="foundation"||n.type==="dest")S.q=n.type==="dest"?n.region||n.label:n.label;else S.cats=new Set([n.label]);render();$("#listTop").scrollIntoView({behavior:"smooth"})};
   svg.onpointerleave=()=>{if(!drag){hi(null);tip.style.display="none"}};
 }
-$("#netMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;NM=b.dataset.m;document.querySelectorAll("#netMode button").forEach(x=>x.classList.toggle("on",x===b));network(CUR)};
+$("#netMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;NM=b.dataset.m;document.querySelectorAll("#netMode button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b))});network(CUR)};
 
 header();render();
 </script></body></html>
