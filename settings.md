@@ -10,18 +10,18 @@ Last changed: 2026-12-23
 
 - **Research fields:** biochemistry, molecular biology, biomedicine, cell biology, microbiology, structural biology and general natural sciences (include grants open to all fields)
 - **University / faculty:** University of Southern Denmark (SDU) – Faculty of Science and Faculty of Health Sciences
-- **PhD status:** enrolled PhD students (all years) and prospective PhD students (scholarships)
+- **PhD status:** enrolled PhD student (not seeking a PhD scholarship)
 - **Planned stay:** (not specified)
 
 ## What to include
 
-- **Grant types:** Research stay abroad, Conference/travel, Course/summer school, PhD scholarship, Project costs, Other
+- **Grant types:** Research stay abroad, Conference/travel, Course/summer school, Project costs, Other
 - **Destinations:** worldwide
 - **Stay duration:** all (a few days to 12 months)
 - **Internal SDU funds:** yes
 - **Grants that require membership (for example, in a society):** yes
 - **Minimum amount:** none
-- **Search scope:** normal
+- **Search scope:** narrow
 
 Search scope:
 - **narrow:** Update only foundations already on the list.

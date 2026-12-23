@@ -160,38 +160,6 @@
     "source_verified": false
   },
   {
-    "foundation": "Foundation of 17 December 1981",
-    "program": "Research-year, PhD and clinical protected-time scholarships for disease control",
-    "category": "PhD scholarship",
-    "deadline": null,
-    "deadline_note": "PhD scholarships are available only in some years. The last known deadline was 12 June 2026. Legatbogen lists 15 June 2027, but the foundation does not confirm it.",
-    "amount_text": "One full-time year of PhD salary under the applicable collective agreement. Research-year scholarships may include DKK 50,000 for annual project costs.",
-    "amount_max_dkk": null,
-    "duration": "One full-time year for a PhD scholarship",
-    "destination": "Denmark",
-    "eligibility": "Medical PhD projects at Danish educational institutions",
-    "research_field": "Medicine, disease prevention, diagnosis and treatment",
-    "description": "In some years, the foundation can fund one full-time year of a medical research PhD. Requires a form, CV, budget, recommendation and preliminary approval.",
-    "link": "https://fondenaf17121981.dk/Forskning.html",
-    "source_verified": true
-  },
-  {
-    "foundation": "Zonta Denmark",
-    "program": "Zonta Denmark PhD grant",
-    "category": "Other",
-    "deadline": "2027-06-01",
-    "deadline_note": "Legatbogen lists this date. Zonta Denmark's page states only that details will follow. The official website therefore does not confirm the deadline.",
-    "amount_text": "DKK 30,000, including two years of paid membership in a Danish Zonta club.",
-    "amount_max_dkk": 30000,
-    "duration": "Grant for a PhD project. No requirement to travel abroad.",
-    "destination": "Denmark",
-    "eligibility": "Female PhD students under 45 in natural sciences or technology",
-    "research_field": "Natural sciences and technology",
-    "description": "Supports female PhD students in natural sciences and technology. Requires membership in a Danish Zonta club for two years.",
-    "link": "https://zonta.dk/hvad-goer-vi/legater-2/",
-    "source_verified": false
-  },
-  {
     "foundation": "Niels Bohr Foundation (Royal Danish Academy of Sciences and Letters)",
     "program": "Research stay and travel grants (five merged grants, including the Julie Marie Vinter Hansen Travel Grant)",
     "category": "Research stay abroad",
