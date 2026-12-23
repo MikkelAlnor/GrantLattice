@@ -4,7 +4,11 @@
 
 GrantSeeker samler legater, som ph.d.-studerende kan søge til forskningsophold i udlandet, konferencer, kurser og sommerskoler samt selve ph.d.-projektet (stipendier og driftsmidler). Alt vises i ét interaktivt dashboard, der kører lokalt i browseren. En ugentlig scanning i [OpenCode](https://opencode.ai) holder data opdateret.
 
-Fokus er biokemi, molekylærbiologi og naturvidenskab ved SDU, men fagneutrale danske, nordiske, europæiske og internationale ordninger er også med. Søgeprofilen kan tilpasses ved at skrive i OpenCode-sessionen, for eksempel:
+Standardprofilen fokuserer på biokemi, molekylærbiologi og naturvidenskab ved SDU, men **du kan ændre både fagområde og universitet** – for eksempel til humaniora, samfundsvidenskab eller jura. Fagneutrale danske, nordiske, europæiske og internationale ordninger er også med. Søgeprofilen kan tilpasses ved at skrive i OpenCode-sessionen, for eksempel:
+
+> Jeg er ph.d.-studerende i historie ved Aarhus Universitet. Tilpas søgningen til humaniora i stedet for naturvidenskab, fjern SDU-interne puljer, og søg bredt efter relevante fonde.
+
+Du kan også tilpasse søgningen til et konkret ophold:
 
 > Jeg skal til USA i 4 måneder i efteråret 2027. Find legater til forskningsopholdet, og udelad ph.d.-stipendier, da jeg allerede er indskrevet.
 
