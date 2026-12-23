@@ -111,7 +111,7 @@ details.legend summary::-webkit-details-marker{display:none}
 .item:hover{box-shadow:var(--shadow);border-color:#cbd5e1}
 .item.flash{animation:flash 1.8s}
 @keyframes flash{0%,40%{box-shadow:0 0 0 4px rgba(250,204,21,.6)}100%{box-shadow:none}}
-.row{display:grid;grid-template-columns:64px minmax(0,1fr) 170px 104px 96px;gap:18px;align-items:center;padding:12px 14px;cursor:pointer}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) 170px 104px 134px;gap:18px;align-items:center;padding:12px 14px;cursor:pointer}
 .date{text-align:center;border-radius:10px;padding:6px 0 5px;background:var(--soft);border:1px solid var(--line)}
 .date .dd{font-size:21px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
 .date .mm{font-size:10px;text-transform:uppercase;font-weight:700;color:var(--mut);letter-spacing:.06em}
@@ -168,6 +168,25 @@ body.dark .mk-interested{background:#1e3a8a;color:#bfdbfe}body.dark .mk-applied{
 .item.skipped{opacity:.55}.item.skipped:hover{opacity:1}
 .mine{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mine button{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600}
 .mine button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}body.dark .mine button[aria-pressed="true"]{color:#0b1220}
+/* my status: filter in the toolbar */
+.mkf{display:inline-flex;align-items:center;gap:6px 10px;flex-wrap:wrap;max-width:100%}
+.mkl{font-size:12px;font-weight:700;color:var(--ink)}
+#mk .ico{font-weight:700}.ico-i{color:#1d4ed8}.ico-a{color:#15803d}.ico-s{color:var(--mut)}
+#mk .n{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+#mk button.on .ico,#mk button.on .n{color:inherit}#mk button.on .n{opacity:.8}
+.mkf.filtering .mkl{color:var(--accent)}.mkf.filtering .mkl:after{content:" · filter on";font-weight:600}
+.mkf.filtering .seg{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.mkclr{border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600}
+body.dark .ico-i{color:#93c5fd}body.dark .ico-a{color:#86efac}body.dark .mkf.filtering .seg{box-shadow:0 0 0 3px rgba(96,165,250,.25)}
+/* my status: star toggle on each row */
+.star{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mut);font-size:18px;line-height:1;transition:color .12s,background .12s,border-color .12s}
+.star:hover{color:#1d4ed8;border-color:#93c5fd;background:#eff6ff}
+.star[aria-pressed="true"]{color:#1d4ed8;background:#dbeafe;border-color:#93c5fd}
+body.dark .star:hover,body.dark .star[aria-pressed="true"]{color:#bfdbfe;background:#1e3a8a;border-color:#3b5bdb}
+@media(max-width:1020px){#list .row{grid-template-columns:60px minmax(0,1fr) 130px 32px}#list .act{display:flex}#list .act .go,#list .act .chev{display:none}}
+@media(max-width:640px){#list .row{grid-template-columns:56px minmax(0,1fr) 32px;gap:12px}#list .act{align-self:start}.mkf .seg{flex:1 1 100%;order:2}.mkf .seg button{padding:6px 8px}.mkclr{margin-left:auto;padding:3px 9px}
+ .toolbar{position:static}}
+@media print{.star,.mkclr{display:none}}
 .skip-link{position:absolute;left:12px;top:-40px;z-index:30;background:#fff;color:#0b2545;padding:8px 12px;border-radius:8px;font-weight:700}.skip-link:focus{top:12px}
 .row:focus-visible,.uc:focus-visible,.kpi:focus-visible,.cat:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -202,7 +221,7 @@ body.dark .mk-interested{background:#1e3a8a;color:#bfdbfe}body.dark .mk-applied{
     <select id="sort" aria-label="Sort the listings"><option value="deadline">Sort: deadline</option><option value="added">Sort: recently added</option><option value="amount">Sort: highest amount</option><option value="foundation">Sort: foundation A–Z</option></select>
     <label class="tog"><input type="checkbox" id="onlynew"> New/changed only</label>
     <label class="tog"><input type="checkbox" id="verified"> Verified only</label>
-    <select id="mk" aria-label="Filter by my status"><option value="all">My status: all</option><option value="noskip">Hide skipped</option><option value="interested">Interested</option><option value="applied">Applied</option><option value="none">Not marked yet</option><option value="skip">Skipped</option></select>
+    <div class="mkf" id="mkF"><span class="mkl" id="mkL" aria-hidden="true">My status</span><div class="seg" id="mk" role="group" aria-label="Filter by my status"></div><button type="button" class="mkclr" id="mkClr" hidden>✕ Show all</button></div>
   </div><div class="cats" id="cats" role="group" aria-label="Categories"></div></div>
 
   <details class="legend"><summary>ⓘ What do the categories and labels mean?</summary>
@@ -213,7 +232,7 @@ body.dark .mk-interested{background:#1e3a8a;color:#bfdbfe}body.dark .mk-applied{
       <span><span class="b-unv">unverified</span> information from a secondary source</span>
       <span><b style="color:var(--red)">Red</b> / <b style="color:var(--orange)">orange</b> date = deadline within 14 / 30 days</span>
       <span><b>Added</b> = date when the listing first appeared</span>
-      <span><span class="mk mk-interested">INTERESTED</span> <span class="mk mk-applied">APPLIED</span> <span class="mk mk-skip">SKIP</span> your own marks. Open a listing to set them. They are saved only in this browser.</span>
+      <span><span class="mk mk-interested">★ INTERESTED</span> <span class="mk mk-applied">✓ APPLIED</span> <span class="mk mk-skip">⊘ SKIP</span> your own marks. Click ☆ on a listing to mark it as interested, or open a listing to set any mark. Filter with <i>My status</i>. The marks are saved only in this browser.</span>
     </div>
   </details>
 
@@ -236,6 +255,9 @@ const RCOL="#0f766e";const FCOL=()=>document.body.classList.contains("dark")?"#c
 // ---------- my status (saved in this browser) ----------
 const MK_KEY="grantlattice-marks";let MARKS={};try{MARKS=JSON.parse(localStorage.getItem(MK_KEY)||"{}")}catch(e){}
 const MKL={interested:"Interested",applied:"Applied",skip:"Skip"};
+const MKI={interested:"★",applied:"✓",skip:"⊘"};
+// Options of the "My status" filter: [S.mk value, icon class, icon, label]
+const MKF=[["all","","","All"],["interested","i","★","Interested"],["applied","a","✓","Applied"],["none","","","Not marked"],["noskip","","","Hide skipped"],["skip","s","⊘","Skipped"]];
 const mark=r=>MARKS[r._k]||"";
 function setMark(r,v){if(!v||MARKS[r._k]===v)delete MARKS[r._k];else MARKS[r._k]=v;try{localStorage.setItem(MK_KEY,JSON.stringify(MARKS))}catch(e){}}
 // ---------- theme ----------
@@ -268,11 +290,11 @@ const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",onlynew:false,ve
 let S=S0(),CUR=[];
 const HZ=[["all","All"],["30","30 days"],["90","3 months"],["180","6 months"],["365","12 months"],["none","No deadline"]];
 
-function match(r,ignoreCat){
+function match(r,ignoreCat,ignoreMk){
   if(!ignoreCat&&!S.cats.has(r.category))return false;
   if(S.onlynew&&!r.status)return false;
   if(S.verified&&!r.source_verified)return false;
-  const m=mark(r);if(S.mk==="noskip"&&m==="skip"||S.mk==="none"&&m||!["all","noskip","none"].includes(S.mk)&&m!==S.mk)return false;
+  const m=mark(r);if(!ignoreMk&&(S.mk==="noskip"&&m==="skip"||S.mk==="none"&&m||!["all","noskip","none"].includes(S.mk)&&m!==S.mk))return false;
   if(S.hz==="none"&&r._d)return false;
   if(S.hz!=="all"&&S.hz!=="none"&&(r._days==null||r._days>+S.hz))return false;
   if(S.q){const h=[r.foundation,r.program,r.research_field,r.eligibility,r.description,r.category,r.destination,r.region].join(" ").toLowerCase();if(!S.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
@@ -333,15 +355,17 @@ function rowHTML(r){
   const badges=(r.status==="new"?'<span class="b-new">NEW</span>':r.status?`<span class="b-chg" title="Previous deadline: ${esc(r.previous_deadline||"none")}">CHANGED DEADLINE</span>`:"")+
     (r.source_verified?"":'<span class="b-unv" title="Information from a secondary source">unverified</span>')+
     (n!=null?`<span class="cd" style="color:${cdCol(n)}">${cdText(n)}</span>`:"")+
-    (mark(r)?`<span class="mk mk-${mark(r)}">${MKL[mark(r)].toUpperCase()}</span>`:"");
+    (mark(r)?`<span class="mk mk-${mark(r)}"><span aria-hidden="true">${MKI[mark(r)]}</span> ${MKL[mark(r)].toUpperCase()}</span>`:"");
+  const m=mark(r),on=m==="interested";
+  const star=`<button type="button" class="star" data-star="${r._i}" aria-pressed="${on}" aria-label="${on?`Remove the interested mark from ${esc(r.program)}`:`Mark ${esc(r.program)} as interested${m?` (now: ${MKL[m]})`:""}`}" title="${on?"Interested. Click to remove the mark":m?`Marked ${MKL[m]}. Click to mark as interested instead`:"Mark as interested"}">${on?"★":"☆"}</button>`;
   const amt=fmtK(r.amount_max_dkk);
   const deadlineDetails=[d?cap(fmtD(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"})):"",r.deadline_note,r.previous_deadline?"Previous deadline: "+r.previous_deadline:""].filter(Boolean).join(" · ");
   return `<div class="item${mark(r)==="skip"?" skipped":""}" id="it${r._i}" style="--c:${COL[r.category]}"><div class="row" role="button" tabindex="0" aria-expanded="false" aria-controls="det${r._i}" aria-label="${esc(r.foundation)}: ${esc(r.program)}. Show details">${date}
    <div class="ttl"><div class="f">${esc(r.foundation)}</div><div class="p" title="${esc(r.program)}">${esc(r.program)}</div><div class="tags"><span class="tag" title="${esc(DESC[r.category])}">${r.category}</span>${r.region&&r.region!=="Unspecified"?`<span class="dest" title="${esc(r.destination)}">🌍 ${esc(r.region)}</span>`:""}${badges}</div></div>
    <div class="k amt"><div class="l">Maximum amount</div><div class="v">${amt||'<span class="mut" style="font-weight:500;font-size:12px">see listing</span>'}</div><div class="s" title="${esc(r.duration)}">${esc(r.duration)}</div></div>
    <div class="k added"><div class="l">Added</div><div class="v">${fmtD(r.added)}</div></div>
-   <div class="act">${r.link?`<a class="go" href="${esc(r.link)}" target="_blank" rel="noopener" aria-label="Open the official page for ${esc(r.program)} (new tab)">Open ↗</a>`:""}${CHEV}</div></div>
-   <div class="det" id="det${r._i}"><div style="grid-column:1/-1"><h4>My status</h4><div class="mine" role="group" aria-label="My status for this listing">${Object.entries(MKL).map(([v,l])=>`<button type="button" data-mark="${v}" data-i="${r._i}" aria-pressed="${mark(r)===v}">${l}</button>`).join("")}<span class="mut" style="font-size:11px">Click again to clear. Saved only in this browser.</span></div></div>${dt("Eligibility",r.eligibility)}${dt("Description",r.description)}${dt("Amount",r.amount_text)}${dt("Deadline",deadlineDetails)}${dt("Destination",r.destination)}${dt("Research field",r.research_field)}${dt("Duration",r.duration)}
+   <div class="act">${r.link?`<a class="go" href="${esc(r.link)}" target="_blank" rel="noopener" aria-label="Open the official page for ${esc(r.program)} (new tab)">Open ↗</a>`:""}${star}${CHEV}</div></div>
+   <div class="det" id="det${r._i}"><div style="grid-column:1/-1"><h4>My status</h4><div class="mine" role="group" aria-label="My status for this listing">${Object.entries(MKL).map(([v,l])=>`<button type="button" data-mark="${v}" data-i="${r._i}" aria-pressed="${mark(r)===v}"><span aria-hidden="true">${MKI[v]}</span> ${l}</button>`).join("")}<span class="mut" style="font-size:11px">Click again to clear. Saved only in this browser.</span></div></div>${dt("Eligibility",r.eligibility)}${dt("Description",r.description)}${dt("Amount",r.amount_text)}${dt("Deadline",deadlineDetails)}${dt("Destination",r.destination)}${dt("Research field",r.research_field)}${dt("Duration",r.duration)}
     <div><h4>Source · added ${fmtD(r.added)}</h4><p>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(host(r.link))}</a>`:"–"} · ${r.source_verified?"verified on the official website":"not verified on the official website"}</p></div></div></div>`;
 }
 
@@ -359,8 +383,13 @@ function list(rows){
    :`<div class="empty">No listings match the filters.<br><br><button class="linkbtn" data-reset>Reset filters</button></div>`;
 }
 
-function syncUI(){$("#q").value=S.q;$("#sort").value=S.sort;$("#onlynew").checked=S.onlynew;$("#verified").checked=S.verified;$("#mk").value=S.mk;
-  document.querySelectorAll("#hz button").forEach(b=>{const on=b.dataset.h===S.hz;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})}
+function syncUI(){$("#q").value=S.q;$("#sort").value=S.sort;$("#onlynew").checked=S.onlynew;$("#verified").checked=S.verified;
+  document.querySelectorAll("#hz button").forEach(b=>{const on=b.dataset.h===S.hz;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});mkbar()}
+// "My status" filter: selected option, counts (with the other filters applied) and a clear "filter on" state.
+function mkbar(){const n={all:0,interested:0,applied:0,skip:0,none:0,noskip:0};
+  DATA.forEach(r=>{if(!match(r,false,true))return;const m=mark(r);n.all++;n[m||"none"]++;if(m!=="skip")n.noskip++});
+  document.querySelectorAll("#mk button").forEach(b=>{const v=b.dataset.mk,on=v===S.mk;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.querySelector(".n").textContent=`(${n[v]})`});
+  const f=S.mk!=="all";$("#mkF").classList.toggle("filtering",f);$("#mkClr").hidden=!f}
 function render(){CUR=DATA.filter(r=>match(r)).sort(SORT[S.sort]);syncUI();cats();timeline(CUR);network(CUR);list(CUR);
   $("#cnt").textContent=`Showing ${CUR.length} of ${DATA.length}`}
 function reset(){S=S0();render()}
@@ -372,16 +401,29 @@ $("#q").addEventListener("input",e=>{S.q=e.target.value.trim();render()});
 $("#sort").onchange=e=>{S.sort=e.target.value;render()};
 $("#onlynew").onchange=e=>{S.onlynew=e.target.checked;render()};
 $("#verified").onchange=e=>{S.verified=e.target.checked;render()};
-$("#mk").onchange=e=>{S.mk=e.target.value;render()};
+$("#mk").innerHTML=MKF.map(([v,c,ic,l])=>`<button type="button" data-mk="${v}" aria-pressed="false">${ic?`<span class="ico ico-${c}" aria-hidden="true">${ic}</span> `:""}${l} <span class="n"></span></button>`).join("");
+$("#mk").onclick=e=>{const b=e.target.closest("button");if(b){S.mk=b.dataset.mk;render()}};
+$("#mkClr").onclick=()=>{S.mk="all";render();$('#mk [data-mk="all"]').focus()};
 $("#reset").onclick=reset;
 $("#hz").onclick=e=>{const b=e.target.closest("button");if(b){S.hz=b.dataset.h;render()}};
 $("#cats").onclick=e=>{if(e.target.closest("[data-all]")){S.cats=new Set(CATS);return render()}const c=e.target.closest(".cat")?.dataset.c;if(!c)return;
   if(S.cats.size===CATS.length)S.cats=new Set([c]);else S.cats.has(c)?S.cats.delete(c):S.cats.add(c);if(!S.cats.size)S.cats=new Set(CATS);render()};
 $("#kpis").onclick=e=>{const k=e.target.closest(".kpi");if(!k)return;S=S0();const a=k.dataset.a;if(a!=="new"&&a!=="all")S.hz=a;if(a==="new")S.onlynew=true;render();$("#listTop").scrollIntoView({behavior:"smooth"})};
 $("#up").onclick=e=>{const c=e.target.closest(".uc");if(c)jump(+c.dataset.i)};
+// Set a mark and re-render without losing the user's place: open rows stay open, the row stays at the
+// same screen position and focus goes back to the same control (or to the next row if the filter hides this one).
+function remark(i,v,focusSel){
+  const ids=[...document.querySelectorAll("#list .item")].map(x=>x.id),open=ids.filter(id=>document.getElementById(id).classList.contains("open"));
+  const top=document.getElementById("it"+i)?.getBoundingClientRect().top,y=scrollY;
+  setMark(DATA[i],v);render();
+  open.forEach(id=>{const x=document.getElementById(id);if(x){x.classList.add("open");x.querySelector(".row").setAttribute("aria-expanded","true")}});
+  const p=ids.indexOf("it"+i),el=[...ids.slice(p),...ids.slice(0,p).reverse()].map(id=>document.getElementById(id)).find(Boolean);
+  const h=document.documentElement,sb=h.style.scrollBehavior;h.style.scrollBehavior="auto";
+  if(el&&top!=null)scrollTo(0,scrollY+el.getBoundingClientRect().top-top);else scrollTo(0,y);h.style.scrollBehavior=sb;
+  (el?el.querySelector(el.id==="it"+i?focusSel:".star"):$('#mk button.on'))?.focus({preventScroll:true})}
 $("#list").onclick=e=>{if(e.target.closest("a"))return;if(e.target.closest("[data-reset]"))return reset();
-  const mb=e.target.closest("[data-mark]");if(mb){const i=+mb.dataset.i;setMark(DATA[i],mb.dataset.mark);render();const el=$("#it"+i);
-    if(el){el.classList.add("open");el.querySelector(".row").setAttribute("aria-expanded","true");el.querySelector(`[data-mark="${mb.dataset.mark}"]`)?.focus()}return}
+  const st=e.target.closest("[data-star]");if(st){const i=+st.dataset.star;remark(i,"interested",".star");return}
+  const mb=e.target.closest("[data-mark]");if(mb){remark(+mb.dataset.i,mb.dataset.mark,`[data-mark="${mb.dataset.mark}"]`);return}
   const row=e.target.closest(".row");if(row){const open=row.parentElement.classList.toggle("open");row.setAttribute("aria-expanded",String(open))}};
 // Keyboard: Enter or Space activates elements with role="button" that are not real buttons.
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const el=e.target;
