@@ -1,28 +1,40 @@
 # GrantSeeker
 
-**Find legater og fonde til dit ph.d.-forløb, og få besked hver uge, når der kommer nye opslag eller en frist nærmer sig.**
+**Find legater til dit ph.d.-forløb. Få besked hver uge om nye opslag og kommende frister.**
 
-GrantSeeker samler legater, som ph.d.-studerende kan søge til forskningsophold i udlandet, konferencer, kurser og sommerskoler samt selve ph.d.-projektet (stipendier og driftsmidler). Alt vises i ét interaktivt dashboard, der kører lokalt i browseren. En ugentlig scanning i [OpenCode](https://opencode.ai) holder data opdateret.
+GrantSeeker samler legater, som ph.d.-studerende kan søge til:
+- forskningsophold i udlandet
+- konferencer
+- kurser og sommerskoler
+- ph.d.-projektet, herunder stipendier og driftsmidler.
 
-Standardprofilen fokuserer på biokemi, molekylærbiologi og naturvidenskab ved SDU, men **du kan ændre både fagområde og universitet** – for eksempel til humaniora, samfundsvidenskab eller jura. Fagneutrale danske, nordiske, europæiske og internationale ordninger er også med. Søgeprofilen kan tilpasses ved at skrive i OpenCode-sessionen, for eksempel:
+Et interaktivt dashboard viser alle opslag lokalt i browseren. En ugentlig scanning i [OpenCode](https://opencode.ai) opdaterer data.
 
-> Jeg er ph.d.-studerende i historie ved Aarhus Universitet. Tilpas søgningen til humaniora i stedet for naturvidenskab, fjern SDU-interne puljer, og søg bredt efter relevante fonde.
+Standardprofilen fokuserer på biokemi, molekylærbiologi og naturvidenskab ved Syddansk Universitet (SDU). **Du kan ændre både fagområde og universitet.** Du kan for eksempel søge inden for humaniora, samfundsvidenskab eller jura. Søgningen omfatter også fagneutrale danske, nordiske, europæiske og internationale ordninger.
+
+Skriv i OpenCode-sessionen for at ændre søgeprofilen. Eksempel:
+
+> Jeg er ph.d.-studerende i historie ved Aarhus Universitet. Tilpas søgningen til humaniora i stedet for naturvidenskab. Udelad SDU-interne puljer. Søg bredt efter relevante fonde.
 
 Du kan også tilpasse søgningen til et konkret ophold:
 
-> Jeg skal til USA i 4 måneder i efteråret 2027. Find legater til forskningsopholdet, og udelad ph.d.-stipendier, da jeg allerede er indskrevet.
+> Jeg skal til USA i 4 måneder i efteråret 2027. Find legater til forskningsopholdet. Udelad ph.d.-stipendier, da jeg allerede er indskrevet.
 
 ![Overblik over dashboardet](docs/overblik.png)
 
 ---
 
-## Hvad kan den?
+## Funktioner
 
 ### Overblik over de næste frister
-Nøgletal øverst (frister inden for 30 dage og 3 måneder, nye opslag, antal fonde), din aktuelle søgeprofil og kort med de næste frister.
+Øverst viser dashboardet din aktuelle søgeprofil og kort med de næste frister. Det viser også disse nøgletal:
+- frister inden for 30 dage
+- frister inden for 3 måneder
+- nye opslag
+- antal fonde.
 
 ### Tidslinje for de næste 12 måneder
-Én prik er ét opslag, og prikkens størrelse viser det maksimale beløb. Opslagene er fordelt på støttetype, så du kan se, hvornår der er travlt.
+Én prik viser ét opslag. Prikkens størrelse viser det maksimale beløb. Tidslinjen grupperer opslagene efter støttetype, så du kan se perioder med mange frister.
 
 ![Tidslinje over frister](docs/tidslinje.png)
 
@@ -32,12 +44,20 @@ Se sammenhængen mellem fonde og opslag, opdelt efter fond, kategori eller desti
 ![Netværksgraf over fonde og opslag](docs/netvaerk.png)
 
 ### Søgbar liste over alle opslag
-Fritekstsøgning (fond, program, land, fagområde), filtre for tidshorisont, kategori, nye/ændrede og verificerede opslag, samt eksport af dit udvalg til CSV/Excel. Hvert opslag har beløb, målgruppe, varighed og et direkte link til fondens officielle side.
+Søg efter fond, program, land eller fagområde. Brug filtrene til at vælge tidshorisont, kategori, nye eller ændrede opslag samt verificerede opslag. Eksportér dit udvalg til en CSV-fil, som du kan åbne i Excel.
+
+Hvert opslag viser beløb, målgruppe og varighed. Det har også et direkte link til fondens officielle side.
 
 ![Liste over opslag](docs/opslag.png)
 
 ### Ugentlig scanning
-Hver mandag kl. 07:00 starter OpenCode en række research-agenter, som tjekker fondenes officielle sider, opdaterer frister og beløb, finder nye opslag og bygger dashboardet igen. Du får en kort rapport med:
+Hver mandag kl. 07:00 starter OpenCode flere AI-agenter. Agenterne:
+1. Kontrollerer fondenes officielle sider.
+2. Opdaterer frister og beløb.
+3. Finder nye opslag.
+4. Bygger dashboardet igen.
+
+Du får en kort rapport med:
 - nye legater
 - ændrede frister
 - frister inden for de næste 30 dage
@@ -47,29 +67,35 @@ Hver mandag kl. 07:00 starter OpenCode en række research-agenter, som tjekker f
 ## Installation
 
 ### Krav
-- **[OpenCode](https://opencode.ai)** (desktop-app) med en AI-model, der kan søge på nettet. Den ugentlige automation virker kun i OpenCode.
-- **Python 3**, som følger med macOS. Der skal ikke installeres pakker.
+- **[OpenCode](https://opencode.ai)** (desktop-app) med en AI-model, der kan søge på nettet. Den automatiske ugentlige scanning virker kun i OpenCode.
+- **Python 3**, som følger med macOS. Du behøver ikke installere Python-pakker.
 - **Git** (valgfrit).
 
 ### 1. Hent projektet
 ```bash
 git clone https://github.com/MikkelAlnor/GrantSeeker.git ~/GrantSeeker
 ```
-Uden git: klik **Code → Download ZIP** øverst på siden, og pak filen ud i din hjemmemappe.
+Uden Git:
+1. Klik på **Code → Download ZIP** øverst på siden.
+2. Pak filen ud i din hjemmemappe.
 
 ### 2. Opsæt i OpenCode (ca. 5 min.)
-1. Åbn OpenCode, klik **Open project**, og vælg mappen `GrantSeeker`.
-2. Start en ny session, og skriv:
+1. Åbn OpenCode.
+2. Klik på **Open project**.
+3. Vælg mappen `GrantSeeker`.
+4. Start en ny session.
+5. Skriv:
    ```
-   Læs OPSAETNING.md og opsæt den ugentlige scanning.
+    Læs OPSAETNING.md. Opsæt den ugentlige scanning.
    ```
-3. Svar på de korte spørgsmål om fagområde, planlagt ophold og støttetyper (eller spring dem over).
-4. OpenCode bygger dashboardet, opretter den ugentlige scanning og fortæller, hvornår den næste kører.
+6. Svar på spørgsmålene om fagområde, planlagt ophold og støttetyper. Du kan også springe spørgsmålene over.
 
-> **Behold sessionen.** De ugentlige rapporter bliver sendt dertil.
+OpenCode bygger dashboardet og opretter den ugentlige scanning. OpenCode viser derefter tidspunktet for den næste scanning.
+
+> **Behold sessionen.** OpenCode sender de ugentlige rapporter til denne session.
 
 ### 3. Åbn dashboardet
-Åbn `fondsoversigt.html` i browseren. Filen bliver bygget under opsætningen og er derfor ikke med i repoet. Du kan også bygge den selv:
+Åbn `fondsoversigt.html` i browseren. OpenCode bygger filen under opsætningen. Derfor er filen ikke med i GitHub-repositoriet. Du kan også bygge filen selv:
 ```bash
 python3 build.py
 ```
@@ -90,7 +116,7 @@ En scanning tager typisk 10–20 minutter.
 | Finde legater til ét land | Skriv landet i søgefeltet, eller vælg *Efter destination* i netværksgrafen |
 | Læse ugens rapport | Se OpenCode-sessionen eller mappen `rapporter/` |
 | Ændre søgningen | Skriv det i sessionen, fx *"Jeg skal til Japan i 3 måneder i foråret 2027"* eller *"Kun konferencer og kurser"* |
-| Søge bredere | *"Søg bredere, find også nye fonde, der ikke er på listen"* |
+| Søge bredere | *"Søg bredere. Find også nye fonde, der ikke er på listen."* |
 | Ændre varslingen | *"Varsl mig 60 dage før"* |
 | Sætte scanningen på pause eller genoptage den | *"Sæt den ugentlige scanning på pause"* / *"Genoptag scanningen"* |
 
@@ -98,7 +124,9 @@ En scanning tager typisk 10–20 minutter.
 
 ## Søgeindstillinger
 
-Hvad den ugentlige scanning leder efter, bestemmes af `indstillinger.md`. Du behøver ikke redigere filen selv: skriv bare, hvad du vil ændre, i OpenCode-sessionen, så opdaterer OpenCode filen og viser dig, hvad der er ændret. Ændringen gælder fra næste scanning, og den aktuelle profil vises også øverst i dashboardet.
+Filen `indstillinger.md` bestemmer, hvad den ugentlige scanning søger efter. Du behøver ikke redigere filen selv. Skriv de ønskede ændringer i OpenCode-sessionen. OpenCode opdaterer filen og viser ændringerne.
+
+Ændringerne gælder fra næste scanning. Dashboardet viser den aktuelle søgeprofil øverst.
 
 ### Profil
 
@@ -107,7 +135,7 @@ Hvad den ugentlige scanning leder efter, bestemmes af `indstillinger.md`. Du beh
 | **Fagområder** | Hvilke fag legaterne skal passe til. Fagneutrale legater kommer altid med. | Biokemi, molekylærbiologi, biomedicin, cellebiologi, mikrobiologi, strukturbiologi og bred naturvidenskab |
 | **Universitet / fakultet** | Bruges til at finde interne puljer og ph.d.-skolernes egne ordninger | SDU – Det Naturvidenskabelige og Det Sundhedsvidenskabelige Fakultet |
 | **Ph.d.-status** | Om du allerede er indskrevet, eller om du søger et ph.d.-stipendium | Indskrevet (alle år) og kommende ph.d.-studerende |
-| **Planlagt ophold** | Land, periode og længde. Når den er udfyldt, prioriterer agenterne ordninger, der passer, og noterer, om fristen kan nås før afrejse. | Ikke angivet |
+| **Planlagt ophold** | Land, periode og længde. Når du angiver et ophold, prioriterer agenterne ordninger, der passer til opholdet. Agenterne noterer også, om fristen kan nås før afrejse. | Ikke angivet |
 
 ### Hvad skal med
 
@@ -122,13 +150,13 @@ Hvad den ugentlige scanning leder efter, bestemmes af `indstillinger.md`. Du beh
 | **Søgebredde** | *smal*, *normal* eller *bred* (se nedenfor) | normal |
 
 **Søgebredde:**
-- **smal:** opdaterer kun de fonde, der allerede er på listen.
-- **normal:** kendte fonde plus nye relevante opslag inden for fondsgrupperne.
-- **bred:** aktiv jagt på nye legater og ordninger, også uden for de kendte grupper (fx via Legatbogen.dk).
+- **smal:** Scanningen opdaterer kun de fonde, der allerede er på listen.
+- **normal:** Scanningen opdaterer kendte fonde og finder nye relevante opslag inden for fondsgrupperne.
+- **bred:** Scanningen søger aktivt efter nye legater og ordninger, også uden for de kendte fondsgrupper, for eksempel via Legatbogen.dk.
 
 ### Fondsgrupper
 
-Hver gruppe søges af sin egen research-agent og kan slås til eller fra.
+En særskilt AI-agent søger i hver fondsgruppe. Du kan aktivere eller deaktivere hver gruppe.
 
 | Gruppe | Indhold |
 |---|---|
@@ -142,28 +170,28 @@ Hver gruppe søges af sin egen research-agent og kan slås til eller fra.
 
 ### Øvrige indstillinger
 
-- **Fonde, der altid skal med:** medtages uanset de øvrige filtre.
-- **Fonde, der skal udelades:** fjernes fra listen.
+- **Fonde, der altid skal med:** Scanningen medtager disse fonde uanset de øvrige filtre.
+- **Fonde, der skal udelades:** Scanningen fjerner disse fonde fra listen.
 - **Varsel (dage):** hvor langt i forvejen rapporten advarer om en frist. Standard er 30 dage.
 
 ### Eksempler på ændringer
 
 ```
-Jeg skal til USA i 4 måneder i efteråret 2027, find kun legater til det.
-Drop ph.d.-stipendier, jeg er allerede ansat.
-Kun konferencer og kurser.
-Drop SDU-interne puljer.
+Jeg skal til USA i 4 måneder i efteråret 2027. Find kun legater til dette ophold.
+Udelad ph.d.-stipendier. Jeg er allerede ansat.
+Medtag kun konferencer og kurser.
+Udelad SDU-interne puljer.
 Medtag altid Knud Højgaards Fond.
 Udelad legater under 5.000 kr.
 Søg bredere.
 Varsl mig 60 dage før.
 ```
 
-Vil du kun skjule noget i dashboardet uden at ændre selve søgningen, så brug filtrene i `fondsoversigt.html` i stedet.
+Brug filtrene i `fondsoversigt.html`, hvis du kun vil skjule opslag i dashboardet. Filtrene ændrer ikke selve søgningen.
 
-> **Bemærk:** Computeren og OpenCode skal være tændt mandag morgen. En kørsel, der er gået glip af, kører næste gang OpenCode starter.
+> **Bemærk:** Computeren og OpenCode skal være tændt mandag morgen. Hvis en planlagt scanning ikke kører, starter OpenCode den næste gang, du åbner OpenCode.
 
-> **Tjek altid** frist, beløb og krav på fondens officielle side, før du søger. Mange rejselegater skal søges *før* afrejse.
+> **Kontrollér altid** frist, beløb og krav på fondens officielle side, før du søger. Mange rejselegater kræver, at du søger *før* afrejse.
 
 ---
 
@@ -181,4 +209,4 @@ Vil du kun skjule noget i dashboardet uden at ændre selve søgningen, så brug 
 | `OPSAETNING.md`, `UGENTLIG_SCAN.md` | Instrukser til OpenCode |
 | `START_HER.html` | Trin-for-trin-vejledning (engelsk) |
 
-Data indsamles af AI-agenter fra fondenes officielle sider. Opslag, der ikke er bekræftet på en officiel kilde, er markeret som *ikke verificeret*.
+AI-agenter indsamler data fra fondenes officielle sider. Dashboardet markerer opslag som *ikke verificeret*, hvis ingen officiel kilde bekræfter dem.
