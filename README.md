@@ -63,7 +63,7 @@ flowchart LR
 git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice
 ```
 
-Without Git: click **Code → Download ZIP** on this page and extract it into your home folder.
+Without Git: download `GrantLattice.zip` from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest) and extract it into your home folder. The ZIP also includes a ready-built `dashboard.html`.
 
 **2. Set up OpenCode (about 5 minutes)**
 
