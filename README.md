@@ -233,3 +233,9 @@ Use the filters in `dashboard.html` to hide listings in the dashboard. These fil
 | `START_HERE.html`, `QUICK_START.md` | Setup and quick-start guides |
 
 AI agents collect data from foundations' official websites. The dashboard marks listings as *unverified* when no official source confirms them.
+
+---
+
+## License
+
+GrantSeeker is available under the [MIT License](LICENSE).
