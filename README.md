@@ -88,7 +88,72 @@ En scanning tager typisk 10–20 minutter.
 | Ændre varslingen | *"Varsl mig 60 dage før"* |
 | Sætte scanningen på pause eller genoptage den | *"Sæt den ugentlige scanning på pause"* / *"Genoptag scanningen"* |
 
-Søgeprofilen ligger i `indstillinger.md`, men du behøver ikke redigere den selv, for OpenCode opdaterer den for dig.
+---
+
+## Søgeindstillinger
+
+Hvad den ugentlige scanning leder efter, bestemmes af `indstillinger.md`. Du behøver ikke redigere filen selv: skriv bare, hvad du vil ændre, i OpenCode-sessionen, så opdaterer OpenCode filen og viser dig, hvad der er ændret. Ændringen gælder fra næste scanning, og den aktuelle profil vises også øverst i dashboardet.
+
+### Profil
+
+| Indstilling | Betydning | Standard |
+|---|---|---|
+| **Fagområder** | Hvilke fag legaterne skal passe til. Fagneutrale legater kommer altid med. | Biokemi, molekylærbiologi, biomedicin, cellebiologi, mikrobiologi, strukturbiologi og bred naturvidenskab |
+| **Universitet / fakultet** | Bruges til at finde interne puljer og ph.d.-skolernes egne ordninger | SDU – Det Naturvidenskabelige og Det Sundhedsvidenskabelige Fakultet |
+| **Ph.d.-status** | Om du allerede er indskrevet, eller om du søger et ph.d.-stipendium | Indskrevet (alle år) og kommende ph.d.-studerende |
+| **Planlagt ophold** | Land, periode og længde. Når den er udfyldt, prioriterer agenterne ordninger, der passer, og noterer, om fristen kan nås før afrejse. | Ikke angivet |
+
+### Hvad skal med
+
+| Indstilling | Mulige værdier | Standard |
+|---|---|---|
+| **Støttetyper** | Udlandsophold, Konference/rejse, Kursus/sommerskole, Ph.d.-stipendium, Driftsmidler, Andet | Alle |
+| **Destinationer** | Lande eller regioner | Hele verden |
+| **Opholdslængde** | Fra få dage til 12 måneder | Alle |
+| **SDU-interne puljer** | ja / nej | ja |
+| **Legater, der kræver medlemskab** (fx faglige selskaber) | ja / nej | ja |
+| **Minimumsbeløb** | Beløb i kr. Mindre legater udelades. | Intet |
+| **Søgebredde** | *smal*, *normal* eller *bred* (se nedenfor) | normal |
+
+**Søgebredde:**
+- **smal:** opdaterer kun de fonde, der allerede er på listen.
+- **normal:** kendte fonde plus nye relevante opslag inden for fondsgrupperne.
+- **bred:** aktiv jagt på nye legater og ordninger, også uden for de kendte grupper (fx via Legatbogen.dk).
+
+### Fondsgrupper
+
+Hver gruppe søges af sin egen research-agent og kan slås til eller fra.
+
+| Gruppe | Indhold |
+|---|---|
+| `dk_store` | Større danske fonde, fx Knud Højgaard, William Demant/Oticon og Hede Nielsen |
+| `dk_legater` | Mindre danske legater og faglige selskaber |
+| `sdu` | SDU's ph.d.-skoler og fakulteter, OUH og Region Syddanmark |
+| `phd_projekt` | Ph.d.-stipendier og driftsmidler, fx sygdomsfonde og DDSA |
+| `bilaterale` | Landespecifikke ordninger, fx Fulbright, DAAD, JSPS og Sasakawa |
+| `eu` | Erasmus+, COST, EMBO, FEBS, FEMS, Instruct m.fl. |
+| `international` | Boehringer Ingelheim Fonds, Company of Biologists, Biochemical Society, Keystone m.fl. |
+
+### Øvrige indstillinger
+
+- **Fonde, der altid skal med:** medtages uanset de øvrige filtre.
+- **Fonde, der skal udelades:** fjernes fra listen.
+- **Varsel (dage):** hvor langt i forvejen rapporten advarer om en frist. Standard er 30 dage.
+
+### Eksempler på ændringer
+
+```
+Jeg skal til USA i 4 måneder i efteråret 2027, find kun legater til det.
+Drop ph.d.-stipendier, jeg er allerede ansat.
+Kun konferencer og kurser.
+Drop SDU-interne puljer.
+Medtag altid Knud Højgaards Fond.
+Udelad legater under 5.000 kr.
+Søg bredere.
+Varsl mig 60 dage før.
+```
+
+Vil du kun skjule noget i dashboardet uden at ændre selve søgningen, så brug filtrene i `fondsoversigt.html` i stedet.
 
 > **Bemærk:** Computeren og OpenCode skal være tændt mandag morgen. En kørsel, der er gået glip af, kører næste gang OpenCode starter.
 
