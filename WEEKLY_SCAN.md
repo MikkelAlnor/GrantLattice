@@ -4,7 +4,9 @@ OpenCode reads this file when the automation runs on Monday at 07:00. You coordi
 
 ## Steps
 
-1. **Read `settings.md`.** The user's search profile overrides the default scope below.
+1. **Read the active settings file.** Read `settings.local.md` if it exists;
+   otherwise read `settings.md`. The local file is private and ignored by Git.
+   The user's search profile overrides the default scope below.
    - For a foundation group set to "no", do not start an agent. Write `[]` to that group's `data/<file>.json`.
    - Include these sections in every subagent's instructions under **USER SETTINGS**: *Profile*, *What to include*, *Foundations to always include*, and *Foundations to exclude*.
    - If *Planned stay* contains a destination and dates, prioritize matching programs. State in `deadline_note` whether the applicant can meet the deadline before departure.
@@ -14,11 +16,13 @@ OpenCode reads this file when the automation runs on Monday at 07:00. You coordi
 2. **Find models.** Use the OpenCode models tool to find available models. Select the cheapest Haiku model for `dk_major`, `dk_grants`, `sdu`, `phd_project` and `bilateral`. Select a Sonnet model for `eu` and `international`. If unavailable, use the cheapest model that supports webfetch and websearch.
 3. **Start parallel subagents** of type `general`, one for each active group below. Give each agent the shared instructions, its scope and the user settings. Replace `FILE` with the absolute path to its `data/<file>.json`.
 4. **Wait for all agents to finish.** If an agent reports many unverified listings, send one follow-up request to check them with web search.
-5. **Run `python3 report.py`.**
-6. **Run `python3 build.py`.** The report identifies new and changed listings for the dashboard.
-7. **Remove duplicates** if a program appears in multiple files, such as EMBO or FEBS in both `eu` and `international`. Keep the most complete listing.
-8. **Run `python3 build.py` again** after removing duplicates. Do not run `report.py` again.
-9. **Reply to the user.** Start with one line about the active search profile. Include the new report from `reports/`: approaching deadlines, new listings and changed deadlines. State that `dashboard.html` is updated. Keep the reply short. Do not send data outside the machine through email or GitHub.
+5. **Run `python3 validate.py`.** If it reports errors, fix the listed records in `data/` and run it again. If it warns that a group shrank a lot, check that the agent did not drop listings by mistake. Restore them from Git if needed (`git diff data/`).
+   Then **run `python3 check_links.py`.** For each broken link, find the current official page with web search and update `link`. If no official page exists, link to the closest official overview page and say so in `deadline_note`. List links marked "check by hand" in your reply.
+6. **Run `python3 report.py`.**
+7. **Run `python3 build.py`.** The report identifies new and changed listings for the dashboard.
+8. **Remove duplicates** if a program appears in multiple files, such as EMBO or FEBS in both `eu` and `international`. Keep the most complete listing.
+9. **Run `python3 build.py` again** after removing duplicates. Do not run `report.py` again.
+10. **Reply to the user.** Start with one line about the active search profile. Include the new report from `reports/`: approaching deadlines, new listings and changed deadlines. State that `dashboard.html` is updated. Keep the reply short. Do not send data outside the machine through email or GitHub.
 
 ## Shared instructions for each subagent
 

@@ -7,11 +7,11 @@ import json, sys
 from datetime import date
 from pathlib import Path
 
-from build import load, notice_days
+from build import load, notice_days, project_meta
 
 ROOT = Path(__file__).parent
 SNAP = ROOT / "state" / "snapshot.json"
-NOTICE_DAYS = notice_days()  # Read from settings.md.
+NOTICE_DAYS = notice_days()  # Read from the active settings file.
 
 
 def key(r):
@@ -23,6 +23,13 @@ def line(r):
     amount = r.get("amount_text") or "amount unknown"
     dest = f" · 🌍 {r['region']}" if r.get("region") and r["region"] != "Unspecified" else ""
     return f"- **{d}** · {r['foundation']} – {r['program']} [{r['category']}]{dest} · {amount} · {r.get('link','')}"
+
+
+def report_title():
+    """Build the report title from the project name and the active profile."""
+    p = project_meta()
+    focus = p["eyebrow"].split("·", 1)[-1].strip()
+    return f"{p['title']} weekly report ({focus})"
 
 
 def main():
@@ -42,7 +49,7 @@ def main():
     changed = [r for r in rows if key(r) in prev and r["deadline"] and prev[key(r)] != r["deadline"]]
     upcoming = [r for r in rows if r["deadline"] and (date.fromisoformat(r["deadline"]) - today).days <= NOTICE_DAYS]
 
-    out = [f"# Report: research stays abroad & PhD funding {today.isoformat()}", "",
+    out = [f"# {report_title()} · {today.isoformat()}", "",
            f"{len(rows)} listings in total · {sum(1 for r in rows if r['deadline'])} with a known deadline", "",
            f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(line, upcoming), "",
            f"## New listings since the last scan ({len(new)})", *map(line, new), "",

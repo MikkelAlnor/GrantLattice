@@ -69,13 +69,40 @@ def norm_cat(category):
 
 
 # ---------------------------------------------------------------- shared logic
+def settings_file():
+    """Return the private settings file, or the shareable defaults."""
+    local = ROOT / "settings.local.md"
+    return local if local.exists() else ROOT / "settings.md"
+
+
 def settings():
-    """Read '- **Key:** value' lines from settings.md."""
-    f = ROOT / "settings.md"
+    """Read '- **Key:** value' lines from the active settings file."""
+    f = settings_file()
     if not f.exists():
         return {}
     return {m.group(1).strip(): m.group(2).strip()
             for m in re.finditer(r"^- \*\*(.+?):\*\*\s*(.+)$", f.read_text(encoding="utf-8"), re.M)}
+
+
+def project_meta(s=None):
+    """Return PROJECT with the header text and active categories taken from the settings."""
+    s = settings() if s is None else s
+    p = dict(PROJECT)
+    fields = re.sub(r"\s*\(.*?\)", "", s.get("Research fields", ""))
+    parts = [x.strip() for x in re.split(r",|\band\b", fields) if x.strip()]
+    if parts:
+        p["eyebrow"] = "For PhD students · " + ", ".join(parts[:3]) + (" and more" if len(parts) > 3 else "")
+    uni = re.split(r"\s+[–—-]\s+", s.get("University / faculty", ""))[0].strip()
+    if uni.lower().startswith("university"):
+        uni = "the " + uni
+    internal = next((v for k, v in s.items() if k.lower().startswith("internal")), "yes")
+    p["subtitle"] = ("Grants for research stays abroad, conferences, courses and PhD projects. "
+                     "Includes Danish, Nordic, European and international programs"
+                     + (f", plus internal funds at {uni}." if uni and internal.lower().startswith("y") else "."))
+    types = s.get("Grant types", "")
+    active = [c for c in CATS if c.lower() in types.lower()]
+    p["active_categories"] = active or CATS
+    return p
 
 
 def notice_days():
@@ -87,7 +114,7 @@ def load():
     rows, seen = [], set()
     for f in sorted((ROOT / "data").glob("*.json")):
         try:
-            data = json.loads(f.read_text())
+            data = json.loads(f.read_text(encoding="utf-8"))
         except Exception as e:
             print("SKIPPING", f.name, e); continue
         for r in data if isinstance(data, list) else []:
@@ -126,14 +153,14 @@ def main():
         r["added"] = added[k]
     added_f.write_text(json.dumps(dict(sorted(added.items())), ensure_ascii=False, indent=1), encoding="utf-8")
     s = settings()
-    meta = {"built": TODAY.isoformat(), "last_scan": scan["date"], "notice": notice_days(), "project": PROJECT,
+    meta = {"built": TODAY.isoformat(), "last_scan": scan["date"], "notice": notice_days(), "project": project_meta(s),
             "profile": [[label, s.get(k, "")] for k, label in PROJECT["profile_fields"]]}
     fields = ["status", "added", "deadline", "deadline_note", "foundation", "program", "category", "destination", "region",
               "amount_text", "amount_max_dkk", "duration", "eligibility", "research_field", "description", "link",
               "source_verified", "source_file"]
     with open(ROOT / "grants.csv", "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fields, extrasaction="ignore", delimiter=";"); w.writeheader(); w.writerows(rows)
-    html = (ROOT / "template.html").read_text().replace("/*DATA*/[]", json.dumps(rows, ensure_ascii=False)) \
+    html = (ROOT / "template.html").read_text(encoding="utf-8").replace("/*DATA*/[]", json.dumps(rows, ensure_ascii=False)) \
         .replace("{{TODAY}}", TODAY.isoformat()).replace("/*META*/{}", json.dumps(meta, ensure_ascii=False))
     (ROOT / "dashboard.html").write_text(html, encoding="utf-8")
     print(len(rows), "listings;", sum(1 for r in rows if r["deadline"]), "with a known deadline")

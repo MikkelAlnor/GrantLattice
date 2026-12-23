@@ -12,7 +12,7 @@ GrantLattice finds grants for PhD research stays abroad, conferences, courses an
 6. Write: "Read SETUP.md. Configure the weekly scan."
 7. Open `dashboard.html` in your browser after setup.
 
-Requirements: Python 3 (included with macOS) and an OpenCode model with web search. No Python packages are required.
+Requirements: Python 3 and an OpenCode model with web search. Current macOS versions do not always include Python. Check with `python3 --version` and install Python from [python.org](https://www.python.org/downloads/) if needed. No Python packages are required.
 
 ## What the automation does
 
@@ -34,16 +34,20 @@ Write your changes in the session. Examples:
 - "Exclude PhD scholarships. I am already employed."
 - "Notify me 60 days before each deadline."
 
-OpenCode updates `settings.md`. The changes apply from the next scan. You can see the current settings in `settings.md` and at the top of `dashboard.html`.
+OpenCode updates the active settings file. If `settings.local.md` exists, it is used
+for the private profile; otherwise `settings.md` is used. The local file is
+ignored by Git. The changes apply from the next scan. You can see the current
+settings in the active file and at the top of `dashboard.html`.
 
 ## Instructions for the OpenCode agent: configure the scan
 
-1. Run `python3 build.py` in the project folder.
-2. Run `python3 report.py --baseline`. This saves the current data as the baseline.
-3. Create the automation with `automation.create` in Code Mode:
+1. Run `python3 validate.py` in the project folder. Fix any reported data errors before continuing.
+2. Run `python3 build.py`.
+3. Run `python3 report.py --baseline`. This saves the current data as the baseline.
+4. Create the automation with `automation.create` in Code Mode:
    ```js
    await tools.automation.create({
-     name: "Weekly scan – research stays abroad & PhD funding",
+     name: "Weekly scan – GrantLattice",
      trigger: { type: "cron", cron: "0 7 * * 1", tz: "Europe/Copenhagen" },
      action: {
        type: "prompt",
@@ -52,15 +56,15 @@ OpenCode updates `settings.md`. The changes apply from the next scan. You can se
    })
    ```
    The automation sends its prompt to the session that creates it. The user must keep this session.
-4. Ask about the search profile. Use the question tool if available. Keep the questions short. Let the user skip them to keep the defaults in `settings.md`.
+5. Ask about the search profile. Use the question tool if available. Keep the questions short. Let the user skip them to keep the defaults in the active settings file.
    - What is your research field and university or faculty?
    - Where and when do you plan to travel? How long will you stay? "Not known yet" is an acceptable answer.
    - Which grant types are relevant: research stays abroad, conferences/travel, courses/summer schools, PhD scholarships or project costs?
    - Are you enrolled in a PhD program, or are you seeking a PhD scholarship?
    - Should the search scope be narrow, normal or broad?
-5. Update `settings.md` with the answers.
-6. Confirm the search profile and the next scan time. Explain that the user can pause, change or delete the automation through the session. They can also change the search there.
-7. Offer a test scan: "Run the weekly scan as described in WEEKLY_SCAN.md."
+6. If `settings.local.md` does not exist, copy `settings.md` to `settings.local.md`. Update `settings.local.md` with the answers. This file contains private, user-specific preferences; do not upload or commit it.
+7. Confirm the search profile and the next scan time. Explain that the user can pause, change or delete the automation through the session. They can also change the search there.
+8. Offer a test scan: "Run the weekly scan as described in WEEKLY_SCAN.md."
 
 ## Instructions for the OpenCode agent: change the search
 
@@ -72,12 +76,12 @@ The user can change the search at any time. Examples:
 - "Notify me 60 days before each deadline."
 - "Search more broadly."
 
-1. Update the relevant lines in `settings.md`.
-2. Update its *Last changed* date. Keep user-specific settings in this file. Do not change `WEEKLY_SCAN.md` or the agent instructions.
+1. If `settings.local.md` does not exist, copy `settings.md` to `settings.local.md`.
+2. Update the relevant lines in `settings.local.md` and its *Last changed* date. Keep user-specific settings in this ignored file. Do not change the generic `settings.md`, `WEEKLY_SCAN.md` or the agent instructions.
 3. Show a short before-and-after summary.
 4. Explain that the changes apply from the next scan. Offer to run the scan now.
 5. For display-only changes, direct the user to the filters in `dashboard.html`. They can filter by country or category without changing the search.
 6. To change the scan time, find the automation ID with `automation.list`.
 7. Update the schedule with `automation.update`.
 
-The scripts read the notification threshold from **Notice (days)** in `settings.md`.
+The scripts read the notification threshold from **Notice (days)** in the active settings file.
