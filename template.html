@@ -29,22 +29,41 @@ main.wrap{overflow-x:clip}
 .pill b{color:#fff}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
 /* kpis */
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:-58px;position:relative}
-.kpi{background:var(--card);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);border:1px solid var(--line);cursor:pointer;transition:transform .12s,box-shadow .12s}
-.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,23,42,.12)}
-.kpi .bar{height:4px;width:30px;border-radius:4px;margin-bottom:12px}
-.kpi .n{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
-.kpi .l{color:var(--mut);font-size:12px;font-weight:500;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:-30px;position:relative}
+.kpi{background:var(--card);border-radius:12px;padding:9px 14px 9px 18px;box-shadow:var(--shadow);border:1px solid var(--line);cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s;display:flex;align-items:center;gap:12px;min-height:56px;position:relative;overflow:hidden}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,23,42,.12);border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.kpi .n{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1;flex:none;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mut);font-size:12px;font-weight:500;line-height:1.3;min-width:0}
 section{margin-top:30px}
 .sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .sh h2{margin:0;font-size:18px;letter-spacing:-.015em}
 .sh .mut{font-size:12px}
 /* profile */
-.profile{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--ink2);box-shadow:var(--shadow)}
-.profile .h{font-weight:800;color:var(--ink);font-size:12px;display:flex;align-items:center;gap:6px}
+.profile{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--ink2);box-shadow:var(--shadow)}
+.profile .h{font-weight:800;color:var(--ink);font-size:12px;display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
 .profile .f{display:flex;gap:5px;max-width:420px;min-width:0}.profile .f span{color:var(--mut);white-space:nowrap}
 .profile .f b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile .hint{margin-left:auto;color:var(--mut);font-style:italic}
+/* compact top: kpis + profile */
+.hero{padding-bottom:62px}
+.profile>summary{display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer;list-style:none;border-radius:12px;user-select:none}
+.profile>summary::-webkit-details-marker{display:none}
+.profile>summary:hover{background:var(--soft)}
+.profile[open]>summary{border-radius:12px 12px 0 0}
+.profile .sum{display:flex;gap:6px;flex:1;min-width:0;color:var(--mut);white-space:nowrap}
+.profile .sum b{font-weight:600;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.profile .sum .s2{flex:none}
+.profile[open] .sum{visibility:hidden}
+.profile .tg{flex:none;margin-left:auto;color:var(--accent);font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.profile .tg:before{content:"Show"}.profile[open] .tg:before{content:"Hide"}
+.profile .tg i{font-style:normal;display:inline-block;transition:transform .15s}.profile[open] .tg i{transform:rotate(180deg)}
+.profile .pb{display:flex;gap:8px 22px;flex-wrap:wrap;align-items:center;padding:4px 14px 12px;border-top:1px solid var(--line);padding-top:10px}
+body.dark .profile>summary:hover{background:var(--soft)}
+@media(max-width:1020px){.kpis{gap:10px}}
+@media(min-width:641px) and (max-width:1020px){main .kpis{grid-template-columns:repeat(6,1fr)}.kpis .kpi{grid-column:span 2}.kpis .kpi:nth-child(n+4){grid-column:span 3}}
+@media(max-width:640px){.kpi{padding:8px 10px 8px 14px;gap:10px;min-height:52px}.kpi .n{font-size:21px}.kpi .l{font-size:11.5px}.kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}.profile .sum .s2{display:none}}
+@media print{.kpi:before{-webkit-print-color-adjust:exact;print-color-adjust:exact}.profile .tg,.profile .sum{display:none}.profile::details-content{content-visibility:visible;block-size:auto}}
 /* upcoming */
 .upcoming{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}
 .uc{scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 14px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;transition:transform .12s}
@@ -187,7 +206,7 @@ body.dark .mk-interested{background:#1e3a8a;color:#bfdbfe}body.dark .mk-applied{
 <main class="wrap">
   <div class="kpis" id="kpis"></div>
 
-  <div class="profile" id="profile"></div>
+  <details class="profile" id="profile"></details>
 
   <section id="upSec"><div class="sh"><h2>Upcoming deadlines</h2><span class="mut">Click a card for details →</span></div><div class="upcoming" id="up"></div></section>
 
@@ -291,14 +310,16 @@ function header(){
   const K=[[n30,`Deadline within ${V} days`,"var(--red)",String(V)],[n90,"Deadline within 3 months","var(--amber)","90"],
    [DATA.filter(r=>r.status).length,"New / changed since last scan","var(--green)","new"],[DATA.length,"Total listings","var(--accent)","all"],
    [new Set(DATA.map(r=>r.foundation)).size,"Distinct foundations","#94a3b8","all"]];
-  $("#kpis").innerHTML=K.map(([n,l,c,a])=>`<div class="kpi" data-a="${a}" title="Click to filter" role="button" tabindex="0" aria-label="${n} ${esc(l)}. Show these listings"><div class="bar" style="background:${c}"></div><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  $("#kpis").innerHTML=K.map(([n,l,c,a])=>`<div class="kpi" data-a="${a}" style="--c:${c}" title="Click to filter" role="button" tabindex="0" aria-label="${n} ${esc(l)}. Show these listings"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
   const up=DATA.filter(r=>r._d).sort((a,b)=>a._d-b._d).slice(0,10);
   $("#up").innerHTML=up.map(r=>{const t=r._days<=14?["#fee2e2","#b91c1c"]:r._days<=30?["#ffedd5","#c2410c"]:["#f1f5f9","#475569"];
    return `<div class="uc" data-i="${r._i}" style="--c:${COL[r.category]}" role="button" tabindex="0" aria-label="${esc(r.foundation)}: ${esc(r.program)}. Deadline ${fmtD(r._d)}"><div class="when"><span class="d">${r._d.getDate()}</span><span class="m">${mon(r._d)} ${r._d.getFullYear()}</span><span class="cd" style="background:${t[0]};color:${t[1]}">${cdText(r._days)}</span></div>
    <div class="f">${esc(r.foundation)}</div><div class="p">${esc(r.program)}</div><div class="a"><span style="color:${COL[r.category]};font-weight:600">${r.category}</span><b>${fmtK(r.amount_max_dkk)||""}</b></div></div>`}).join("");
   $("#eyebrow").textContent=PJ.eyebrow;$("#ttl").textContent=PJ.title;$("#sub").textContent=PJ.subtitle;
-  $("#profile").innerHTML=`<span class="h">🔎 Search profile</span>`+(META.profile||[]).filter(([l,v])=>v&&!v.startsWith("(none")).map(([l,v])=>`<span class="f" title="${esc(v)}"><span>${l}:</span><b>${esc(v)}</b></span>`).join("")+
-   `<span class="hint">${esc(PJ.hint)}</span>`;
+  const PF=(META.profile||[]).filter(([l,v])=>v&&!v.startsWith("(none")),sc=PF.find(([l])=>/scope/i.test(l)),p0=PF.find(f=>f!==sc);
+  $("#profile").innerHTML=`<summary><span class="h">🔎 Search profile</span><span class="sum" aria-hidden="true">${p0?`<b>${esc(p0[1])}</b>`:""}${sc?`<span class="s2">${p0?"· ":""}${esc(sc[0])}: <b>${esc(sc[1])}</b></span>`:""}</span><span class="tg" aria-hidden="true"><i>▾</i></span></summary>`+
+   `<div class="pb">${PF.map(([l,v])=>`<span class="f" title="${esc(v)}"><span>${l}:</span><b>${esc(v)}</b></span>`).join("")}<span class="hint">${esc(PJ.hint)}</span></div>`;
+  try{$("#profile").open=localStorage.getItem("grantlattice-profile-open")==="1"}catch(e){}
   $("#lg").innerHTML=CATS.map(c=>`<div style="--c:${COL[c]}"><b>${c}</b>${DESC[c]}</div>`).join("");
   $("#hz").innerHTML=HZ.map(([v,l])=>`<button type="button" data-h="${v}" aria-pressed="false">${l}</button>`).join("");
 }
@@ -378,6 +399,7 @@ $("#hz").onclick=e=>{const b=e.target.closest("button");if(b){S.hz=b.dataset.h;r
 $("#cats").onclick=e=>{if(e.target.closest("[data-all]")){S.cats=new Set(CATS);return render()}const c=e.target.closest(".cat")?.dataset.c;if(!c)return;
   if(S.cats.size===CATS.length)S.cats=new Set([c]);else S.cats.has(c)?S.cats.delete(c):S.cats.add(c);if(!S.cats.size)S.cats=new Set(CATS);render()};
 $("#kpis").onclick=e=>{const k=e.target.closest(".kpi");if(!k)return;S=S0();const a=k.dataset.a;if(a!=="new"&&a!=="all")S.hz=a;if(a==="new")S.onlynew=true;render();$("#listTop").scrollIntoView({behavior:"smooth"})};
+$("#profile").addEventListener("toggle",e=>{try{localStorage.setItem("grantlattice-profile-open",e.target.open?"1":"0")}catch(_){}});
 $("#up").onclick=e=>{const c=e.target.closest(".uc");if(c)jump(+c.dataset.i)};
 $("#list").onclick=e=>{if(e.target.closest("a"))return;if(e.target.closest("[data-reset]"))return reset();
   const mb=e.target.closest("[data-mark]");if(mb){const i=+mb.dataset.i;setMark(DATA[i],mb.dataset.mark);render();const el=$("#it"+i);
