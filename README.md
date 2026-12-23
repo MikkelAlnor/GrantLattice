@@ -1,4 +1,4 @@
-# GrantSeeker
+<h1><img src="docs/logo.svg" alt="" width="44" align="absmiddle">&nbsp;GrantSeeker</h1>
 
 **Find grants for your PhD. Get a weekly report on new listings and upcoming deadlines.**
 
