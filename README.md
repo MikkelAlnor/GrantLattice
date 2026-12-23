@@ -39,7 +39,7 @@ flowchart LR
         B1["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'><b>2. Open project</b><br/><br/>Select the GrantSeeker folder.<br/>Start a new session.</div>"]
         B2["<div style='width:250px;text-align:left;font-family:Arial,sans-serif;line-height:1.6'>💬 <b>Type in chat:</b><br/><br/><code>Read SETUP.md.<br/>Configure the weekly scan.</code></div>"]
         D["<div style='width:250px;text-align:left;font-family:Arial,sans-serif;line-height:1.6'><b>4. Test scan · optional</b><br/>💬 Type in chat:<br/><br/><code>Run the weekly scan as<br/>described in WEEKLY_SCAN.md.</code></div>"]
-        E["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'>🔄 <b>Monday · 07:00</b><br/><br/>AI agents update the data.</div>"]
+        E["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'>🔄 <b>Monday · 07:00</b><br/><i>(default, configurable)</i><br/><br/>AI agents update the data.</div>"]
         R["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'>📬 <b>Weekly report</b><br/><br/>In the same chat session.</div>"]
     end
 
@@ -117,7 +117,7 @@ The default profile is biochemistry, molecular biology and natural sciences at t
 | **12-month timeline** | One dot per listing, grouped by grant type. Dot size shows the maximum amount. |
 | **Network graph** | Shows how foundations and listings connect, by foundation, category or destination. Click a foundation to filter the list. |
 | **Searchable list** | Search and filter by foundation, country, field, time range or category. Each listing shows the amount, requirements and duration, with a link to the official website. Export to CSV for Excel. |
-| **Weekly scan** | Every Monday at 07:00, AI agents check the official websites, update deadlines and amounts, find new listings and rebuild the dashboard. You get a short report on new grants, changed deadlines and deadlines in the next 30 days. |
+| **Weekly scan** | Every Monday at 07:00 by default (you can change the day and time), AI agents check the official websites, update deadlines and amounts, find new listings and rebuild the dashboard. You get a short report on new grants, changed deadlines and deadlines in the next 30 days. |
 
 ---
 
@@ -131,6 +131,7 @@ The default profile is biochemistry, molecular biology and natural sciences at t
 | Change the search | *"I will visit Japan for 3 months in spring 2027."* or *"Include only conferences and courses."* |
 | Search more broadly | *"Search more broadly. Find new foundations outside the current list."* |
 | Change notifications | *"Notify me 60 days before each deadline."* |
+| Change the scan day or time | *"Run the weekly scan on Fridays at 09:00."* |
 | Pause or resume the scan | *"Pause the weekly scan."* / *"Resume the weekly scan."* |
 
 > [!NOTE]
