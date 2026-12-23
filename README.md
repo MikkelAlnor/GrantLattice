@@ -20,7 +20,17 @@ You can also search for a specific stay:
 
 > I will visit the USA for 4 months in autumn 2027. Find grants for this research stay. Exclude PhD scholarships because I am already enrolled.
 
-<img src="docs/overview.png" alt="Dashboard overview" width="420">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/overview.png" alt="Dashboard overview" width="100%"></td>
+<td width="50%"><img src="docs/listings.png" alt="Grant listings" width="100%"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/timeline.png" alt="Deadline timeline" width="100%"></td>
+<td width="50%"><img src="docs/network.png" alt="Network of foundations and listings" width="100%"></td>
+</tr>
+</table>
 
 ---
 
@@ -38,13 +48,11 @@ The dashboard shows your current search profile and cards with upcoming deadline
 
 Each dot represents one listing. Its size shows the maximum amount. The timeline groups listings by grant type to show periods with many deadlines.
 
-<img src="docs/timeline.png" alt="Deadline timeline" width="420">
 
 ### Network graph
 
 See how foundations and listings connect. Group the graph by foundation, category or destination. Click a foundation to filter the list.
 
-<img src="docs/network.png" alt="Network of foundations and listings" width="420">
 
 ### Searchable list
 
@@ -52,7 +60,6 @@ Search by foundation, program, country or research field. Filter by time range, 
 
 Each listing shows the amount, eligibility requirements and duration. It also links directly to the foundation's official website.
 
-<img src="docs/listings.png" alt="Grant listings" width="420">
 
 ### Weekly scan
 
