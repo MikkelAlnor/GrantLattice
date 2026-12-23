@@ -1,4 +1,4 @@
-# Udlandsophold & ph.d.-midler
+# GrantSeeker
 
 Oversigt over legater og fonde, som ph.d.-studerende kan søge til forskningsophold i udlandet, konferencer, kurser og selve ph.d.-projektet. Fokus er biokemi, molekylærbiologi og naturvidenskab ved SDU, men fagneutrale legater er også med.
 

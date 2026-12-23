@@ -8,7 +8,7 @@ TODAY = date.today()
 
 # ---------------------------------------------------------------- projektopsætning
 PROJEKT = {
-    "titel": "Udlandsophold & ph.d.-midler",
+    "titel": "GrantSeeker",
     "eyebrow": "For ph.d.-studerende · naturvidenskab, biokemi & molekylærbiologi",
     "undertitel": "Legater og fonde til forskningsophold i udlandet, konferencer, kurser og selve ph.d.-projektet – "
                   "danske, nordiske, europæiske og internationale ordninger samt SDU-interne puljer.",
