@@ -4,7 +4,7 @@ Projektet finder legater og fonde, som ph.d.-studerende kan søge til **forsknin
 
 ## Første gang (ca. 5 min.)
 
-1. Pak ZIP-filen ud, fx til `~/phd-udlandsophold`.
+1. Pak ZIP-filen ud, fx til `~/GrantSeeker`.
 2. Åbn mappen som projekt i OpenCode (desktop-app: *Open project* → vælg mappen).
 3. Start en ny session i projektet, og skriv:
 
