@@ -1,14 +1,14 @@
-<h1><img src="docs/logo.svg" alt="" width="44" align="absmiddle">&nbsp;GrantSeeker</h1>
+<h1><img src="docs/logo.svg" alt="" width="44" align="absmiddle">&nbsp;GrantLattice</h1>
 
 **Find grants for your PhD. Get a weekly report on new listings and upcoming deadlines.**
 
-GrantSeeker collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) checks the foundations' websites and updates the data.
+GrantLattice collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) checks the foundations' websites and updates the data.
 
 | Grant types | Coverage |
 |---|---|
 | Research stays abroad · Conferences · Courses and summer schools · PhD scholarships · Project costs | Danish, Nordic, European and international programs, plus internal university funds |
 
-<p align="center"><img src="docs/preview.png" alt="GrantSeeker dashboard: key numbers, upcoming deadlines and a 12-month timeline" width="100%"></p>
+<p align="center"><img src="docs/preview.png" alt="GrantLattice dashboard: key numbers, upcoming deadlines and a 12-month timeline" width="100%"></p>
 
 ---
 
@@ -18,7 +18,7 @@ GrantSeeker collects grants that PhD students can apply for and shows them in an
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"15px","lineColor":"#334155","edgeLabelBackground":"#ffffff","primaryTextColor":"#172554"},"flowchart":{"curve":"basis","nodeSpacing":32,"rankSpacing":36,"padding":18,"htmlLabels":true}}}%%
 flowchart LR
     subgraph T["1. Download – option A: 💻 Terminal"]
-        A1t["<div style='width:310px;height:120px;text-align:left;font-family:Arial,sans-serif;line-height:1.6'>⌨️ <b>Type in terminal:</b><br/><br/><code>git clone https://github.com/<br/>MikkelAlnor/GrantSeeker.git<br/>~/GrantSeeker</code></div>"]
+        A1t["<div style='width:310px;height:120px;text-align:left;font-family:Arial,sans-serif;line-height:1.6'>⌨️ <b>Type in terminal:</b><br/><br/><code>git clone https://github.com/<br/>MikkelAlnor/GrantLattice.git<br/>~/GrantLattice</code></div>"]
     end
     subgraph F["1. Download – option B: 📁 Finder"]
         A2["<div style='width:310px;height:120px;font-family:Arial,sans-serif;line-height:1.6'><b>Download ZIP</b><br/><br/>Double-click to extract.<br/>Move to your home folder.</div>"]
@@ -27,7 +27,7 @@ flowchart LR
         C["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'><b>3. Open dashboard</b><br/><br/><code>dashboard.html</code></div>"]
     end
     subgraph O["🤖 OpenCode"]
-        B1["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'><b>2. Open project</b><br/><br/>Select the GrantSeeker folder.<br/>Start a new session.</div>"]
+        B1["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'><b>2. Open project</b><br/><br/>Select the GrantLattice folder.<br/>Start a new session.</div>"]
         B2["<div style='width:250px;text-align:left;font-family:Arial,sans-serif;line-height:1.6'>💬 <b>Type in chat:</b><br/><br/><code>Read SETUP.md.<br/>Configure the weekly scan.</code></div>"]
         D["<div style='width:250px;text-align:left;font-family:Arial,sans-serif;line-height:1.6'><b>4. Test scan · optional</b><br/>💬 Type in chat:<br/><br/><code>Run the weekly scan as<br/>described in WEEKLY_SCAN.md.</code></div>"]
         E["<div style='width:200px;font-family:Arial,sans-serif;line-height:1.6'>🔄 <b>Monday · 07:00</b><br/><i>(default, configurable)</i><br/><br/>AI agents update the data.</div>"]
@@ -60,14 +60,14 @@ flowchart LR
 **1. Download the project**
 
 ```bash
-git clone https://github.com/MikkelAlnor/GrantSeeker.git ~/GrantSeeker
+git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice
 ```
 
 Without Git: click **Code → Download ZIP** on this page and extract it into your home folder.
 
 **2. Set up OpenCode (about 5 minutes)**
 
-Open OpenCode → **Open project** → select the `GrantSeeker` folder → start a new session, and write:
+Open OpenCode → **Open project** → select the `GrantLattice` folder → start a new session, and write:
 
 ```
 Read SETUP.md. Configure the weekly scan.
@@ -231,4 +231,4 @@ AI agents collect the data from the foundations' official websites. The dashboar
 
 ## License
 
-GrantSeeker is available under the [MIT License](LICENSE).
+GrantLattice is available under the [MIT License](LICENSE).

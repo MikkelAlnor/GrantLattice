@@ -8,7 +8,7 @@ TODAY = date.today()
 
 # ---------------------------------------------------------------- project settings
 PROJECT = {
-    "title": "GrantSeeker",
+    "title": "GrantLattice",
     "eyebrow": "For PhD students · natural sciences, biochemistry & molecular biology",
     "subtitle": "Grants for research stays abroad, conferences, courses and PhD projects. "
                 "Includes Danish, Nordic, European and international programs, plus internal SDU funds.",

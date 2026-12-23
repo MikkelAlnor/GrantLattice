@@ -1,10 +1,10 @@
 # Setup: weekly scan for research stays abroad and PhD funding
 
-GrantSeeker finds grants for PhD research stays abroad, conferences, courses and PhD projects. Each Monday, you receive updates about new listings and upcoming deadlines.
+GrantLattice finds grants for PhD research stays abroad, conferences, courses and PhD projects. Each Monday, you receive updates about new listings and upcoming deadlines.
 
 ## First use (about 5 minutes)
 
-1. Extract the ZIP archive, for example into `~/GrantSeeker`.
+1. Extract the ZIP archive, for example into `~/GrantLattice`.
 2. Open OpenCode.
 3. Click **Open project**.
 4. Select the project folder.
