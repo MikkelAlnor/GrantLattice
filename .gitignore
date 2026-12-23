@@ -1,8 +1,8 @@
-fondsoversigt.html
-fonde.csv
+dashboard.html
+grants.csv
 .DS_Store
 __pycache__/
 state/
-rapporter/
+reports/
 *.zip
-til phd-studerende/
+for-phd-students/

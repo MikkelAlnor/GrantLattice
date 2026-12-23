@@ -1,212 +1,228 @@
 # GrantSeeker
 
-**Find legater til dit ph.d.-forløb. Få besked hver uge om nye opslag og kommende frister.**
+**Find grants for your PhD. Get weekly updates about new listings and upcoming deadlines.**
 
-GrantSeeker samler legater, som ph.d.-studerende kan søge til:
-- forskningsophold i udlandet
-- konferencer
-- kurser og sommerskoler
-- ph.d.-projektet, herunder stipendier og driftsmidler.
+GrantSeeker lists grants that PhD students can apply for:
+- Research stays abroad.
+- Conferences.
+- Courses and summer schools.
+- PhD scholarships and project costs.
 
-Et interaktivt dashboard viser alle opslag lokalt i browseren. En ugentlig scanning i [OpenCode](https://opencode.ai) opdaterer data.
+An interactive dashboard shows all listings locally in your browser. A weekly scan in [OpenCode](https://opencode.ai) updates the data.
 
-Standardprofilen fokuserer på biokemi, molekylærbiologi og naturvidenskab ved Syddansk Universitet (SDU). **Du kan ændre både fagområde og universitet.** Du kan for eksempel søge inden for humaniora, samfundsvidenskab eller jura. Søgningen omfatter også fagneutrale danske, nordiske, europæiske og internationale ordninger.
+The default profile focuses on biochemistry, molecular biology and natural sciences at the University of Southern Denmark (SDU). **You can change both the research field and the university.** For example, you can search for humanities, social sciences or law. The search also includes Danish, Nordic, European and international programs open to all fields.
 
-Skriv i OpenCode-sessionen for at ændre søgeprofilen. Eksempel:
+Write in the OpenCode session to change the search profile. Example:
 
-> Jeg er ph.d.-studerende i historie ved Aarhus Universitet. Tilpas søgningen til humaniora i stedet for naturvidenskab. Udelad SDU-interne puljer. Søg bredt efter relevante fonde.
+> I am a PhD student in history at Aarhus University. Search for humanities grants instead of natural sciences grants. Exclude internal SDU funds. Search broadly for relevant foundations.
 
-Du kan også tilpasse søgningen til et konkret ophold:
+You can also search for a specific stay:
 
-> Jeg skal til USA i 4 måneder i efteråret 2027. Find legater til forskningsopholdet. Udelad ph.d.-stipendier, da jeg allerede er indskrevet.
+> I will visit the USA for 4 months in autumn 2027. Find grants for this research stay. Exclude PhD scholarships because I am already enrolled.
 
-![Overblik over dashboardet](docs/overblik.png)
+![Dashboard overview](docs/overview.png)
 
 ---
 
-## Funktioner
+## Features
 
-### Overblik over de næste frister
-Øverst viser dashboardet din aktuelle søgeprofil og kort med de næste frister. Det viser også disse nøgletal:
-- frister inden for 30 dage
-- frister inden for 3 måneder
-- nye opslag
-- antal fonde.
+### Upcoming deadlines
 
-### Tidslinje for de næste 12 måneder
-Én prik viser ét opslag. Prikkens størrelse viser det maksimale beløb. Tidslinjen grupperer opslagene efter støttetype, så du kan se perioder med mange frister.
+The dashboard shows your current search profile and cards with upcoming deadlines. It also shows these counts:
+- Deadlines within 30 days.
+- Deadlines within 3 months.
+- New listings.
+- Foundations.
 
-![Tidslinje over frister](docs/tidslinje.png)
+### Timeline for the next 12 months
 
-### Netværksgraf
-Se sammenhængen mellem fonde og opslag, opdelt efter fond, kategori eller destination. Klik på en fond for at filtrere listen.
+Each dot represents one listing. Its size shows the maximum amount. The timeline groups listings by grant type to show periods with many deadlines.
 
-![Netværksgraf over fonde og opslag](docs/netvaerk.png)
+![Deadline timeline](docs/timeline.png)
 
-### Søgbar liste over alle opslag
-Søg efter fond, program, land eller fagområde. Brug filtrene til at vælge tidshorisont, kategori, nye eller ændrede opslag samt verificerede opslag. Eksportér dit udvalg til en CSV-fil, som du kan åbne i Excel.
+### Network graph
 
-Hvert opslag viser beløb, målgruppe og varighed. Det har også et direkte link til fondens officielle side.
+See how foundations and listings connect. Group the graph by foundation, category or destination. Click a foundation to filter the list.
 
-![Liste over opslag](docs/opslag.png)
+![Network of foundations and listings](docs/network.png)
 
-### Ugentlig scanning
-Hver mandag kl. 07:00 starter OpenCode flere AI-agenter. Agenterne:
-1. Kontrollerer fondenes officielle sider.
-2. Opdaterer frister og beløb.
-3. Finder nye opslag.
-4. Bygger dashboardet igen.
+### Searchable list
 
-Du får en kort rapport med:
-- nye legater
-- ændrede frister
-- frister inden for de næste 30 dage
+Search by foundation, program, country or research field. Filter by time range, category, new or changed listings, and verified listings. Export your selection to a CSV file for Excel.
+
+Each listing shows the amount, eligibility requirements and duration. It also links directly to the foundation's official website.
+
+![Grant listings](docs/listings.png)
+
+### Weekly scan
+
+Every Monday at 07:00, OpenCode starts several AI agents. The agents:
+1. Check the foundations' official websites.
+2. Update deadlines and amounts.
+3. Find new listings.
+4. Rebuild the dashboard.
+
+You receive a short report with:
+- New grants.
+- Changed deadlines.
+- Deadlines within the next 30 days.
 
 ---
 
 ## Installation
 
-### Krav
-- **[OpenCode](https://opencode.ai)** (desktop-app) med en AI-model, der kan søge på nettet. Den automatiske ugentlige scanning virker kun i OpenCode.
-- **Python 3**, som følger med macOS. Du behøver ikke installere Python-pakker.
-- **Git** (valgfrit).
+### Requirements
 
-### 1. Hent projektet
+- **[OpenCode](https://opencode.ai)** desktop app with an AI model that can search the web. The automatic weekly scan works only in OpenCode.
+- **Python 3**, included with macOS. No Python packages are required.
+- **Git** (optional).
+
+### 1. Download the project
+
 ```bash
 git clone https://github.com/MikkelAlnor/GrantSeeker.git ~/GrantSeeker
 ```
-Uden Git:
-1. Klik på **Code → Download ZIP** øverst på siden.
-2. Pak filen ud i din hjemmemappe.
 
-### 2. Opsæt i OpenCode (ca. 5 min.)
-1. Åbn OpenCode.
-2. Klik på **Open project**.
-3. Vælg mappen `GrantSeeker`.
-4. Start en ny session.
-5. Skriv:
+Without Git:
+1. Click **Code → Download ZIP** at the top of the repository page.
+2. Extract the archive into your home folder.
+
+### 2. Configure OpenCode (about 5 minutes)
+
+1. Open OpenCode.
+2. Click **Open project**.
+3. Select the `GrantSeeker` folder.
+4. Start a new session.
+5. Write:
    ```
-    Læs OPSAETNING.md. Opsæt den ugentlige scanning.
+   Read SETUP.md. Configure the weekly scan.
    ```
-6. Svar på spørgsmålene om fagområde, planlagt ophold og støttetyper. Du kan også springe spørgsmålene over.
+6. Answer the questions about your research field, planned stay and grant types. You can also skip the questions.
 
-OpenCode bygger dashboardet og opretter den ugentlige scanning. OpenCode viser derefter tidspunktet for den næste scanning.
+OpenCode builds the dashboard and creates the weekly scan. It then shows the time of the next scan.
 
-> **Behold sessionen.** OpenCode sender de ugentlige rapporter til denne session.
+> **Keep the session.** OpenCode sends the weekly reports to this session.
 
-### 3. Åbn dashboardet
-Åbn `fondsoversigt.html` i browseren. OpenCode bygger filen under opsætningen. Derfor er filen ikke med i GitHub-repositoriet. Du kan også bygge filen selv:
+### 3. Open the dashboard
+
+Open `dashboard.html` in your browser. OpenCode builds this file during setup, so the repository does not include it. You can also build it yourself:
+
 ```bash
 python3 build.py
 ```
 
-### 4. Prøvekørsel (valgfrit)
+### 4. Run a test scan (optional)
+
+Write in the OpenCode session:
+
 ```
-Kør ugentlig scanning ifølge UGENTLIG_SCAN.md
+Run the weekly scan as described in WEEKLY_SCAN.md.
 ```
-En scanning tager typisk 10–20 minutter.
+
+A scan usually takes 10–20 minutes.
 
 ---
 
-## Daglig brug
+## Daily use
 
-| Du vil … | Gør sådan |
+| Task | Action |
 |---|---|
-| Se alle legater | Åbn `fondsoversigt.html` |
-| Finde legater til ét land | Skriv landet i søgefeltet, eller vælg *Efter destination* i netværksgrafen |
-| Læse ugens rapport | Se OpenCode-sessionen eller mappen `rapporter/` |
-| Ændre søgningen | Skriv det i sessionen, fx *"Jeg skal til Japan i 3 måneder i foråret 2027"* eller *"Kun konferencer og kurser"* |
-| Søge bredere | *"Søg bredere. Find også nye fonde, der ikke er på listen."* |
-| Ændre varslingen | *"Varsl mig 60 dage før"* |
-| Sætte scanningen på pause eller genoptage den | *"Sæt den ugentlige scanning på pause"* / *"Genoptag scanningen"* |
+| See all grants | Open `dashboard.html`. |
+| Find grants for one country | Enter the country in the search field, or select *By destination* in the network graph. |
+| Read the weekly report | Open the OpenCode session or the `reports/` folder. |
+| Change the search | Write in the session. Example: *"I will visit Japan for 3 months in spring 2027."* or *"Include only conferences and courses."* |
+| Search more broadly | *"Search more broadly. Find new foundations outside the current list."* |
+| Change notifications | *"Notify me 60 days before each deadline."* |
+| Pause or resume the scan | *"Pause the weekly scan."* / *"Resume the weekly scan."* |
 
 ---
 
-## Søgeindstillinger
+## Search settings
 
-Filen `indstillinger.md` bestemmer, hvad den ugentlige scanning søger efter. Du behøver ikke redigere filen selv. Skriv de ønskede ændringer i OpenCode-sessionen. OpenCode opdaterer filen og viser ændringerne.
+The file `settings.md` controls the weekly search. You do not need to edit it yourself. Write the changes you want in the OpenCode session. OpenCode updates the file and shows the changes.
 
-Ændringerne gælder fra næste scanning. Dashboardet viser den aktuelle søgeprofil øverst.
+The changes apply from the next scan. The dashboard shows the current search profile at the top.
 
-### Profil
+### Profile
 
-| Indstilling | Betydning | Standard |
+| Setting | Meaning | Default |
 |---|---|---|
-| **Fagområder** | Hvilke fag legaterne skal passe til. Fagneutrale legater kommer altid med. | Biokemi, molekylærbiologi, biomedicin, cellebiologi, mikrobiologi, strukturbiologi og bred naturvidenskab |
-| **Universitet / fakultet** | Bruges til at finde interne puljer og ph.d.-skolernes egne ordninger | SDU – Det Naturvidenskabelige og Det Sundhedsvidenskabelige Fakultet |
-| **Ph.d.-status** | Om du allerede er indskrevet, eller om du søger et ph.d.-stipendium | Indskrevet (alle år) og kommende ph.d.-studerende |
-| **Planlagt ophold** | Land, periode og længde. Når du angiver et ophold, prioriterer agenterne ordninger, der passer til opholdet. Agenterne noterer også, om fristen kan nås før afrejse. | Ikke angivet |
+| **Research fields** | Fields that the grants must support. Always include grants open to all fields. | Biochemistry, molecular biology, biomedicine, cell biology, microbiology, structural biology and general natural sciences |
+| **University / faculty** | Used to find internal funds and graduate school programs. | SDU – Faculty of Science and Faculty of Health Sciences |
+| **PhD status** | Whether you are enrolled or seeking a PhD scholarship. | Enrolled students (all years) and prospective PhD students |
+| **Planned stay** | Country, dates and duration. Agents prioritize matching programs and note whether you can meet the deadline before departure. | Not specified |
 
-### Hvad skal med
+### What to include
 
-| Indstilling | Mulige værdier | Standard |
+| Setting | Values | Default |
 |---|---|---|
-| **Støttetyper** | Udlandsophold, Konference/rejse, Kursus/sommerskole, Ph.d.-stipendium, Driftsmidler, Andet | Alle |
-| **Destinationer** | Lande eller regioner | Hele verden |
-| **Opholdslængde** | Fra få dage til 12 måneder | Alle |
-| **SDU-interne puljer** | ja / nej | ja |
-| **Legater, der kræver medlemskab** (fx faglige selskaber) | ja / nej | ja |
-| **Minimumsbeløb** | Beløb i kr. Mindre legater udelades. | Intet |
-| **Søgebredde** | *smal*, *normal* eller *bred* (se nedenfor) | normal |
+| **Grant types** | Research stay abroad, Conference/travel, Course/summer school, PhD scholarship, Project costs, Other | All |
+| **Destinations** | Countries or regions | Worldwide |
+| **Stay duration** | A few days to 12 months | All |
+| **Internal SDU funds** | yes / no | yes |
+| **Grants that require membership**, for example in a professional society | yes / no | yes |
+| **Minimum amount** | Amount in DKK. Exclude smaller grants. | None |
+| **Search scope** | *narrow*, *normal* or *broad* | normal |
 
-**Søgebredde:**
-- **smal:** Scanningen opdaterer kun de fonde, der allerede er på listen.
-- **normal:** Scanningen opdaterer kendte fonde og finder nye relevante opslag inden for fondsgrupperne.
-- **bred:** Scanningen søger aktivt efter nye legater og ordninger, også uden for de kendte fondsgrupper, for eksempel via Legatbogen.dk.
+**Search scope:**
+- **narrow:** Update only foundations already on the list.
+- **normal:** Update known foundations. Find relevant new listings within the foundation groups.
+- **broad:** Search actively for new grants and programs outside the known groups, for example through Legatbogen.dk.
 
-### Fondsgrupper
+### Foundation groups
 
-En særskilt AI-agent søger i hver fondsgruppe. Du kan aktivere eller deaktivere hver gruppe.
+A separate AI agent searches each group. You can enable or disable each group.
 
-| Gruppe | Indhold |
+| Group | Scope |
 |---|---|
-| `dk_store` | Større danske fonde, fx Knud Højgaard, William Demant/Oticon og Hede Nielsen |
-| `dk_legater` | Mindre danske legater og faglige selskaber |
-| `sdu` | SDU's ph.d.-skoler og fakulteter, OUH og Region Syddanmark |
-| `phd_projekt` | Ph.d.-stipendier og driftsmidler, fx sygdomsfonde og DDSA |
-| `bilaterale` | Landespecifikke ordninger, fx Fulbright, DAAD, JSPS og Sasakawa |
-| `eu` | Erasmus+, COST, EMBO, FEBS, FEMS, Instruct m.fl. |
-| `international` | Boehringer Ingelheim Fonds, Company of Biologists, Biochemical Society, Keystone m.fl. |
+| `dk_major` | Major Danish foundations, including Knud Højgaard, William Demant/Oticon and Hede Nielsen |
+| `dk_grants` | Smaller Danish grants and professional societies |
+| `sdu` | SDU graduate schools and faculties, Odense University Hospital (OUH) and the Region of Southern Denmark |
+| `phd_project` | PhD scholarships and project costs, including disease research foundations and DDSA |
+| `bilateral` | Country-specific programs, including Fulbright, DAAD, JSPS and Sasakawa |
+| `eu` | Erasmus+, COST, EMBO, FEBS, FEMS, Instruct and others |
+| `international` | Boehringer Ingelheim Fonds, Company of Biologists, Biochemical Society, Keystone and others |
 
-### Øvrige indstillinger
+### Other settings
 
-- **Fonde, der altid skal med:** Scanningen medtager disse fonde uanset de øvrige filtre.
-- **Fonde, der skal udelades:** Scanningen fjerner disse fonde fra listen.
-- **Varsel (dage):** hvor langt i forvejen rapporten advarer om en frist. Standard er 30 dage.
+- **Foundations to always include:** Include these foundations regardless of the other filters.
+- **Foundations to exclude:** Remove these foundations from the list.
+- **Notice (days):** How early the report warns about a deadline. The default is 30 days.
 
-### Eksempler på ændringer
+### Example changes
 
 ```
-Jeg skal til USA i 4 måneder i efteråret 2027. Find kun legater til dette ophold.
-Udelad ph.d.-stipendier. Jeg er allerede ansat.
-Medtag kun konferencer og kurser.
-Udelad SDU-interne puljer.
-Medtag altid Knud Højgaards Fond.
-Udelad legater under 5.000 kr.
-Søg bredere.
-Varsl mig 60 dage før.
+I will visit the USA for 4 months in autumn 2027. Find grants only for this stay.
+Exclude PhD scholarships. I am already employed.
+Include only conferences and courses.
+Exclude internal SDU funds.
+Always include the Knud Højgaard Foundation.
+Exclude grants below DKK 5,000.
+Search more broadly.
+Notify me 60 days before each deadline.
 ```
 
-Brug filtrene i `fondsoversigt.html`, hvis du kun vil skjule opslag i dashboardet. Filtrene ændrer ikke selve søgningen.
+Use the filters in `dashboard.html` to hide listings in the dashboard. These filters do not change the search.
 
-> **Bemærk:** Computeren og OpenCode skal være tændt mandag morgen. Hvis en planlagt scanning ikke kører, starter OpenCode den næste gang, du åbner OpenCode.
+> **Note:** Your computer and OpenCode must be on Monday morning. If a scheduled scan does not run, it starts when OpenCode next starts.
 
-> **Kontrollér altid** frist, beløb og krav på fondens officielle side, før du søger. Mange rejselegater kræver, at du søger *før* afrejse.
+> **Always check** the deadline, amount and requirements on the foundation's official website before you apply. Many travel grants require an application before departure.
 
 ---
 
-## Projektets indhold
+## Project files
 
-| Fil | Indhold |
+| File | Purpose |
 |---|---|
-| `fondsoversigt.html` | Interaktivt dashboard (bygges af `build.py`) |
-| `fonde.csv` | Samme data til Excel (bygges af `build.py`) |
-| `data/*.json` | Rådata pr. fondsgruppe: `dk_store`, `dk_legater`, `sdu`, `phd_projekt`, `bilaterale`, `eu`, `international` |
-| `indstillinger.md` | Din søgeprofil |
-| `build.py` | Bygger dashboard og CSV ud fra `data/` |
-| `report.py` | Sammenligner med sidste uge og skriver rapporten |
-| `template.html` | Skabelon for dashboardet |
-| `OPSAETNING.md`, `UGENTLIG_SCAN.md` | Instrukser til OpenCode |
-| `START_HER.html` | Trin-for-trin-vejledning (engelsk) |
+| `dashboard.html` | Interactive dashboard, generated by `build.py` |
+| `grants.csv` | The same data for Excel, generated by `build.py` |
+| `data/*.json` | Data for `dk_major`, `dk_grants`, `sdu`, `phd_project`, `bilateral`, `eu` and `international` |
+| `settings.md` | Your search profile |
+| `added.json` | The date when each listing first appeared |
+| `build.py` | Builds the dashboard and CSV from `data/` |
+| `report.py` | Compares the data with last week's snapshot and writes the report |
+| `template.html` | Dashboard template |
+| `SETUP.md`, `WEEKLY_SCAN.md` | Instructions for OpenCode |
+| `START_HERE.html`, `QUICK_START.md` | Setup and quick-start guides |
 
-AI-agenter indsamler data fra fondenes officielle sider. Dashboardet markerer opslag som *ikke verificeret*, hvis ingen officiel kilde bekræfter dem.
+AI agents collect data from foundations' official websites. The dashboard marks listings as *unverified* when no official source confirms them.

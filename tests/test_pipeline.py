@@ -1,0 +1,136 @@
+"""Check English data, history, dashboard exports and report changes."""
+import contextlib
+import csv
+from datetime import date, timedelta
+import io
+import json
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import build
+import report
+
+
+class PipelineTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "data").mkdir()
+        (self.root / "state").mkdir()
+        shutil.copy(ROOT / "template.html", self.root)
+        (self.root / "settings.md").write_text("- **Notice (days):** 60\n")
+        self.today = date(2027, 1, 1)
+
+    def record(self, program="Research visit", deadline="2027-01-15"):
+        return {
+            "foundation": "Example Foundation", "program": program,
+            "category": "Research stay abroad", "deadline": deadline,
+            "deadline_note": "Apply before departure.", "amount_text": "Up to DKK 5,000.",
+            "amount_max_dkk": 5000, "duration": "1 month", "destination": "Japan",
+            "eligibility": "PhD students", "research_field": "Biochemistry",
+            "description": "Supports research visits.", "link": "https://example.org/",
+            "source_verified": True,
+        }
+
+    def write_data(self, rows):
+        (self.root / "data" / "example.json").write_text(json.dumps(rows))
+
+    def test_build_preserves_history_and_exports_english_fields(self):
+        row = self.record()
+        self.write_data([row])
+        key = report.key(row)
+        (self.root / "added.json").write_text(json.dumps({key: "2026-12-22"}))
+        (self.root / "state" / "last_scan.json").write_text(json.dumps({
+            "date": "2027-01-01", "new": [], "changed": {key: "2027-01-10"},
+        }))
+        with patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", self.today):
+            with contextlib.redirect_stdout(io.StringIO()):
+                build.main()
+            self.assertEqual(build.notice_days(), 60)
+        with (self.root / "grants.csv").open(encoding="utf-8-sig") as file:
+            rows = list(csv.DictReader(file, delimiter=";"))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["added"], "2026-12-22")
+        self.assertEqual(rows[0]["status"], "changed deadline")
+        self.assertEqual(rows[0]["region"], "Japan")
+        self.assertEqual(rows[0]["amount_max_dkk"], "5000.0")
+        html = (self.root / "dashboard.html").read_text()
+        self.assertIn('<html lang="en">', html)
+        self.assertIn('"previous_deadline": "2027-01-10"', html)
+        self.assertNotIn("/*DATA*/[]", html)
+        self.assertNotIn("/*META*/{}", html)
+        self.assertNotIn("{{TODAY}}", html)
+
+    def test_report_distinguishes_new_changed_and_unchanged(self):
+        future = (date.today() + timedelta(days=10)).isoformat()
+        prior = (date.today() + timedelta(days=5)).isoformat()
+        unchanged = self.record("Unchanged", future)
+        changed = self.record("Changed", future)
+        new = self.record("New", future)
+        self.write_data([unchanged, changed, new])
+        snapshot = self.root / "state" / "snapshot.json"
+        snapshot.write_text(json.dumps({
+            report.key(unchanged): future, report.key(changed): prior,
+        }))
+        with patch.object(build, "ROOT", self.root), patch.object(report, "ROOT", self.root):
+            with patch.object(report, "SNAP", snapshot), patch.object(report, "NOTICE_DAYS", 30):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    report.main()
+        scan = json.loads((self.root / "state" / "last_scan.json").read_text())
+        self.assertEqual(scan["new"], [report.key(new)])
+        self.assertEqual(scan["changed"], {report.key(changed): prior})
+        text = (self.root / "reports" / f"{date.today()}.md").read_text()
+        self.assertIn("New listings since the last scan (1)", text)
+        self.assertIn("New or changed deadlines (1)", text)
+        self.assertIn("Deadlines within 30 days (3)", text)
+
+    def test_load_handles_duplicates_and_past_deadlines(self):
+        row = self.record(deadline="2026-12-31")
+        self.write_data([row, row])
+        with patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", self.today):
+            rows = build.load()
+        self.assertEqual(len(rows), 1)
+        self.assertIsNone(rows[0]["deadline"])
+        self.assertIn("(listed as 2026-12-31)", rows[0]["deadline_note"])
+
+    def test_repository_data_and_history_use_the_same_keys(self):
+        required = set(self.record())
+        keys = []
+        for path in (ROOT / "data").glob("*.json"):
+            for row in json.loads(path.read_text()):
+                self.assertEqual(set(row), required, path.name)
+                self.assertIn(row["category"], build.CATS)
+                self.assertIsInstance(row["source_verified"], bool)
+                keys.append(report.key(row))
+        self.assertEqual(len(keys), len(set(keys)))
+        history = json.loads((ROOT / "added.json").read_text())
+        self.assertTrue(set(keys).issubset(history))
+        for value in history.values():
+            date.fromisoformat(value)
+
+    def test_english_destinations(self):
+        for destination, expected in {
+            "Worldwide": "Worldwide",
+            "United Kingdom": "United Kingdom",
+            "Germany": "Germany",
+            "France": "France",
+            "Switzerland": "Switzerland",
+            "Nordic and Baltic countries": "Nordic countries",
+            "Erasmus+ program countries": "Europe",
+            "Region of Southern Denmark": "Denmark",
+            "Japan": "Japan",
+            "USA": "USA/Canada",
+        }.items():
+            with self.subTest(destination=destination):
+                self.assertEqual(build.region(destination), expected)
+
+
+if __name__ == "__main__":
+    unittest.main()

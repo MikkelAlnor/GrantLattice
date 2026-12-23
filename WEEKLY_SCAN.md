@@ -1,0 +1,86 @@
+# Weekly scan: instructions for OpenCode
+
+OpenCode reads this file when the automation runs on Monday at 07:00. You coordinate the research agents. Find grants for PhD research stays abroad, conferences, courses and PhD projects.
+
+## Steps
+
+1. **Read `settings.md`.** The user's search profile overrides the default scope below.
+   - For a foundation group set to "no", do not start an agent. Write `[]` to that group's `data/<file>.json`.
+   - Include these sections in every subagent's instructions under **USER SETTINGS**: *Profile*, *What to include*, *Foundations to always include*, and *Foundations to exclude*.
+   - If *Planned stay* contains a destination and dates, prioritize matching programs. State in `deadline_note` whether the applicant can meet the deadline before departure.
+   - **narrow:** Update existing listings. Add listings only from foundations already in the file.
+   - **normal:** Use the scope below.
+   - **broad:** Also search actively for new grants that match the profile. Use web search, for example through Legatbogen.dk.
+2. **Find models.** Use the OpenCode models tool to find available models. Select the cheapest Haiku model for `dk_major`, `dk_grants`, `sdu`, `phd_project` and `bilateral`. Select a Sonnet model for `eu` and `international`. If unavailable, use the cheapest model that supports webfetch and websearch.
+3. **Start parallel subagents** of type `general`, one for each active group below. Give each agent the shared instructions, its scope and the user settings. Replace `FILE` with the absolute path to its `data/<file>.json`.
+4. **Wait for all agents to finish.** If an agent reports many unverified listings, send one follow-up request to check them with web search.
+5. **Run `python3 report.py`.**
+6. **Run `python3 build.py`.** The report identifies new and changed listings for the dashboard.
+7. **Remove duplicates** if a program appears in multiple files, such as EMBO or FEBS in both `eu` and `international`. Keep the most complete listing.
+8. **Run `python3 build.py` again** after removing duplicates. Do not run `report.py` again.
+9. **Reply to the user.** Start with one line about the active search profile. Include the new report from `reports/`: approaching deadlines, new listings and changed deadlines. State that `dashboard.html` is updated. Keep the reply short. Do not send data outside the machine through email or GitHub.
+
+## Shared instructions for each subagent
+
+You are a research agent. Today's date: [TODAY].
+
+Update `FILE` with grants for PhD students at Danish universities. Include:
+- Research stays or exchanges abroad.
+- Conferences and travel.
+- Courses and summer schools.
+- PhD scholarships and project costs.
+
+The default fields are biochemistry, molecular biology, biomedicine and general natural sciences. Include grants open to all fields.
+
+Follow **USER SETTINGS** below. These settings override the default scope. Remove listings with an excluded grant type, destination, research field or foundation. Remove grants below the minimum amount. Always include the required foundations that belong to your group. Include only programs that PhD students can apply for, not programs limited to postdoctoral researchers or principal investigators.
+
+Read the existing file first. Check each foundation's official website. Update the deadline, amount and link. Add relevant new listings. Remove discontinued programs and programs that exclude PhD students. Keep `foundation` and `program` unchanged for existing listings. These fields identify new listings.
+
+Use webfetch and websearch. Never invent deadlines or amounts. If the next deadline is unpublished, use `"deadline": null`. Explain this in `deadline_note`. For rolling applications, also use `null` and state the timing rule, such as "at least 6 weeks before departure". Label dates inferred from an annual schedule as "inferred". Record membership requirements in `eligibility`.
+
+Write all text in English. Use short sentences and consistent terms. Preserve official links, personal names, amounts, dates and uncertainty. Use English names for institutions and programs. Do not translate URL paths.
+
+Each item uses this schema:
+
+```json
+{
+  "foundation": "Foundation name",
+  "program": "Program name",
+  "category": "Research stay abroad",
+  "deadline": null,
+  "deadline_note": "Deadline information",
+  "amount_text": "Funding information",
+  "amount_max_dkk": null,
+  "duration": "Duration",
+  "destination": "Countries or regions, such as worldwide or USA",
+  "eligibility": "Applicant and membership requirements",
+  "research_field": "Research fields",
+  "description": "Program description",
+  "link": "https://example.org/",
+  "source_verified": false
+}
+```
+
+Allowed categories: `Research stay abroad`, `Conference/travel`, `Course/summer school`, `PhD scholarship`, `Project costs`, `Other`.
+
+Use a `YYYY-MM-DD` string or `null` for `deadline`. Use a number or `null` for `amount_max_dkk`. Use `true` or `false` for `source_verified`.
+
+Convert amounts to DKK with these rates: EUR × 7.46, USD × 6.9, GBP × 8.6, CHF × 7.9 and JPY × 0.046.
+
+Write the complete array to `FILE`. Return a short summary of listing counts, new listings, changed deadlines and problems.
+
+## Foundation groups
+
+| File | Model | Scope |
+|---|---|---|
+| `dk_major` | Haiku | Major Danish private foundations supporting PhD travel and stays. Include Knud Højgaard, William Demant/Oticon, Hede Nielsen, Brorson, Viet-Jacobsen, Frimodt, Julie von Müllen, Ib Henriksen, Otto Mønsted, Louis-Hansen and Dagmar Marshall. |
+| `dk_grants` | Haiku | Smaller Danish grants and professional societies. Include DSBMB, the Danish Chemical Society, the Danish Pasteur Society, Fiedler, Frænkel, Niels Bohr, Zonta, Foght, Erichsen and DANEMO. Find new grants through Legatbogen.dk. |
+| `sdu` | Haiku | Internal and local SDU funds. Include the Science and Health Sciences graduate schools, research stays, travel funds and course grants. Include departmental funds such as BMB/Fuhrmann, Erasmus+ through SDU, OUH and the Region of Southern Denmark PhD fund. |
+| `phd_project` | Haiku | PhD scholarships and project costs. Include BIF PhD Fellowships, DDSA, DDEA, Innovation Fund Denmark Industrial Researcher, the Region of Southern Denmark and Lundbeck/NAD. Include disease research charities such as the Danish Cancer Society, Danish Rheumatism Association, Danish Diabetes Association and Danish Multiple Sclerosis Society. |
+| `bilateral` | Haiku | Country-specific programs. Include Fulbright Denmark, ASF, DAAD, JSPS, Sasakawa, Swiss Government Excellence Scholarships, Mitacs, the Sweden-Denmark Cultural Foundation, Nordplus, Anglo-Danish Society and Sino-Danish Center. |
+| `eu` | Sonnet | Erasmus+ PhD mobility, COST STSM and Training Schools, EMBO exchange grants and courses, EMBL courses, FEBS fellowships and bursaries. Include FEMS research/training and meeting grants, Instruct-ERIC, EBSA and IUBMB. |
+| `international` | Sonnet | BIF Travel Grants, Company of Biologists, Biochemical Society, Protein Society, Keystone, Cold Spring Harbor and Gordon Research Conferences. Include ASM, Biophysical Society, IUCr, RMS, Wellcome Connecting Science and SEB. Exclude EMBO and FEBS, which belong in `eu`. |
+
+## Listing history
+
+`added.json` stores the date when each listing first appeared. The dashboard shows this as **Added**. `build.py` maintains the file automatically. Do not delete or reset it.
