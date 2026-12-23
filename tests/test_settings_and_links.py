@@ -1,0 +1,96 @@
+"""Tests for private settings, profile-driven header text and link checking."""
+from pathlib import Path
+import socket
+import sys
+import tempfile
+import unittest
+import urllib.error
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import build
+import check_links
+import report
+
+PROFILE = """- **Research fields:** history, art history and archaeology (include grants open to all fields)
+- **University / faculty:** Aarhus University – Faculty of Arts
+- **Grant types:** Research stay abroad, Conference/travel
+- **Internal university funds:** no
+- **Notice (days):** 45
+"""
+
+
+class SettingsTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "settings.md").write_text("- **Notice (days):** 30\n", encoding="utf-8")
+
+    def test_local_settings_override_shared_defaults(self):
+        with patch.object(build, "ROOT", self.root):
+            self.assertEqual(build.notice_days(), 30)
+            (self.root / "settings.local.md").write_text(PROFILE, encoding="utf-8")
+            self.assertEqual(build.settings_file().name, "settings.local.md")
+            self.assertEqual(build.notice_days(), 45)
+
+    def test_header_and_categories_follow_profile(self):
+        (self.root / "settings.local.md").write_text(PROFILE, encoding="utf-8")
+        with patch.object(build, "ROOT", self.root):
+            meta = build.project_meta()
+            title = report.report_title()
+        self.assertEqual(meta["eyebrow"], "For PhD students · history, art history, archaeology")
+        self.assertNotIn("SDU", meta["subtitle"])
+        self.assertNotIn("internal funds", meta["subtitle"])
+        self.assertEqual(meta["active_categories"], ["Research stay abroad", "Conference/travel"])
+        self.assertIn("GrantLattice", title)
+        self.assertIn("history", title)
+
+    def test_internal_funds_name_the_university(self):
+        (self.root / "settings.md").write_text(
+            "- **University / faculty:** University of Copenhagen – SCIENCE\n- **Internal SDU funds:** yes\n",
+            encoding="utf-8")
+        with patch.object(build, "ROOT", self.root):
+            meta = build.project_meta()
+        self.assertIn("internal funds at the University of Copenhagen.", meta["subtitle"])
+        self.assertEqual(meta["active_categories"], build.CATS)
+
+
+class LinkCheckTests(unittest.TestCase):
+    def test_classifies_answers(self):
+        def http_error(code):
+            return urllib.error.HTTPError("https://x", code, "x", {}, None)
+
+        cases = [
+            (http_error(404), "broken"),
+            (http_error(410), "broken"),
+            (http_error(429), "manual"),
+            (urllib.error.URLError(socket.gaierror("no host")), "broken"),
+            (urllib.error.URLError("timed out"), "manual"),
+        ]
+        for exc, expected in cases:
+            with self.subTest(exc=exc), patch("urllib.request.urlopen", side_effect=exc):
+                self.assertEqual(check_links.check("https://example.org/")[0], expected)
+
+    def test_head_rejected_then_get_ok(self):
+        class Resp:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        calls = []
+
+        def fake(req, timeout):
+            calls.append(req.get_method())
+            if req.get_method() == "HEAD":
+                raise urllib.error.HTTPError("https://x", 403, "x", {}, None)
+            return Resp()
+
+        with patch("urllib.request.urlopen", side_effect=fake):
+            self.assertEqual(check_links.check("https://example.org/"), ("ok", "200"))
+        self.assertEqual(calls, ["HEAD", "GET"])
+
+
+if __name__ == "__main__":
+    unittest.main()
