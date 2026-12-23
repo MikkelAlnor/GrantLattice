@@ -1,25 +1,12 @@
 # GrantSeeker
 
-**Find grants for your PhD. Get weekly updates about new listings and upcoming deadlines.**
+**Find grants for your PhD. Get a weekly report on new listings and upcoming deadlines.**
 
-GrantSeeker lists grants that PhD students can apply for:
-- Research stays abroad.
-- Conferences.
-- Courses and summer schools.
-- PhD scholarships and project costs.
+GrantSeeker collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) checks the foundations' websites and updates the data.
 
-An interactive dashboard shows all listings locally in your browser. A weekly scan in [OpenCode](https://opencode.ai) updates the data.
-
-The default profile focuses on biochemistry, molecular biology and natural sciences at the University of Southern Denmark (SDU). **You can change both the research field and the university.** For example, you can search for humanities, social sciences or law. The search also includes Danish, Nordic, European and international programs open to all fields.
-
-Write in the OpenCode session to change the search profile. Example:
-
-> I am a PhD student in history at Aarhus University. Search for humanities grants instead of natural sciences grants. Exclude internal SDU funds. Search broadly for relevant foundations.
-
-You can also search for a specific stay:
-
-> I will visit the USA for 4 months in autumn 2027. Find grants for this research stay. Exclude PhD scholarships because I am already enrolled.
-
+| Grant types | Coverage |
+|---|---|
+| Research stays abroad · Conferences · Courses and summer schools · PhD scholarships · Project costs | Danish, Nordic, European and international programs, plus internal university funds |
 
 <table>
 <tr>
@@ -34,99 +21,62 @@ You can also search for a specific stay:
 
 ---
 
-## Features
+## Quick start
 
-### Upcoming deadlines
+**You need:** the [OpenCode](https://opencode.ai) desktop app with an AI model that can search the web, and Python 3 (included with macOS, no packages required).
 
-The dashboard shows your current search profile and cards with upcoming deadlines. It also shows these counts:
-- Deadlines within 30 days.
-- Deadlines within 3 months.
-- New listings.
-- Foundations.
-
-### Timeline for the next 12 months
-
-Each dot represents one listing. Its size shows the maximum amount. The timeline groups listings by grant type to show periods with many deadlines.
-
-
-### Network graph
-
-See how foundations and listings connect. Group the graph by foundation, category or destination. Click a foundation to filter the list.
-
-
-### Searchable list
-
-Search by foundation, program, country or research field. Filter by time range, category, new or changed listings, and verified listings. Export your selection to a CSV file for Excel.
-
-Each listing shows the amount, eligibility requirements and duration. It also links directly to the foundation's official website.
-
-
-### Weekly scan
-
-Every Monday at 07:00, OpenCode starts several AI agents. The agents:
-1. Check the foundations' official websites.
-2. Update deadlines and amounts.
-3. Find new listings.
-4. Rebuild the dashboard.
-
-You receive a short report with:
-- New grants.
-- Changed deadlines.
-- Deadlines within the next 30 days.
-
----
-
-## Installation
-
-### Requirements
-
-- **[OpenCode](https://opencode.ai)** desktop app with an AI model that can search the web. The automatic weekly scan works only in OpenCode.
-- **Python 3**, included with macOS. No Python packages are required.
-- **Git** (optional).
-
-### 1. Download the project
+**1. Download the project**
 
 ```bash
 git clone https://github.com/MikkelAlnor/GrantSeeker.git ~/GrantSeeker
 ```
 
-Without Git:
-1. Click **Code → Download ZIP** at the top of the repository page.
-2. Extract the archive into your home folder.
+Without Git: click **Code → Download ZIP** on this page and extract it into your home folder.
 
-### 2. Configure OpenCode (about 5 minutes)
+**2. Set up OpenCode (about 5 minutes)**
 
-1. Open OpenCode.
-2. Click **Open project**.
-3. Select the `GrantSeeker` folder.
-4. Start a new session.
-5. Write:
-   ```
-   Read SETUP.md. Configure the weekly scan.
-   ```
-6. Answer the questions about your research field, planned stay and grant types. You can also skip the questions.
+Open OpenCode → **Open project** → select the `GrantSeeker` folder → start a new session, and write:
 
-OpenCode builds the dashboard and creates the weekly scan. It then shows the time of the next scan.
-
-> **Keep the session.** OpenCode sends the weekly reports to this session.
-
-### 3. Open the dashboard
-
-Open `dashboard.html` in your browser. OpenCode builds this file during setup, so the repository does not include it. You can also build it yourself:
-
-```bash
-python3 build.py
+```
+Read SETUP.md. Configure the weekly scan.
 ```
 
-### 4. Run a test scan (optional)
+Answer the questions about your field, planned stay and grant types, or skip them. OpenCode builds the dashboard, schedules the weekly scan and shows when the next scan runs.
 
-Write in the OpenCode session:
+> [!IMPORTANT]
+> **Keep this session.** OpenCode sends the weekly reports to it.
+
+**3. Open the dashboard**
+
+Open `dashboard.html` in your browser. To rebuild it yourself, run `python3 build.py`.
+
+**4. Run a test scan (optional, 10–20 minutes)**
 
 ```
 Run the weekly scan as described in WEEKLY_SCAN.md.
 ```
 
-A scan usually takes 10–20 minutes.
+---
+
+## Not at SDU or not in natural sciences?
+
+The default profile is biochemistry, molecular biology and natural sciences at the University of Southern Denmark (SDU). **You can change both the field and the university.** Just write what you want in the OpenCode session:
+
+> I am a PhD student in history at Aarhus University. Search for humanities grants instead of natural sciences grants. Exclude internal SDU funds. Search broadly for relevant foundations.
+
+> I will visit the USA for 4 months in autumn 2027. Find grants for this research stay. Exclude PhD scholarships because I am already enrolled.
+
+---
+
+## What you get
+
+| Feature | What it does |
+|---|---|
+| **Upcoming deadlines** | Your search profile, the next deadlines as cards, and counts of deadlines within 30 days and 3 months, new listings and foundations. |
+| **12-month timeline** | One dot per listing, grouped by grant type. Dot size shows the maximum amount. |
+| **Network graph** | Shows how foundations and listings connect, by foundation, category or destination. Click a foundation to filter the list. |
+| **Searchable list** | Search and filter by foundation, country, field, time range or category. Each listing shows the amount, requirements and duration, with a link to the official website. Export to CSV for Excel. |
+| **Weekly scan** | Every Monday at 07:00, AI agents check the official websites, update deadlines and amounts, find new listings and rebuild the dashboard. You get a short report on new grants, changed deadlines and deadlines in the next 30 days. |
 
 ---
 
@@ -135,31 +85,39 @@ A scan usually takes 10–20 minutes.
 | Task | Action |
 |---|---|
 | See all grants | Open `dashboard.html`. |
-| Find grants for one country | Enter the country in the search field, or select *By destination* in the network graph. |
+| Find grants for one country | Type the country in the search field, or select *By destination* in the network graph. |
 | Read the weekly report | Open the OpenCode session or the `reports/` folder. |
-| Change the search | Write in the session. Example: *"I will visit Japan for 3 months in spring 2027."* or *"Include only conferences and courses."* |
+| Change the search | *"I will visit Japan for 3 months in spring 2027."* or *"Include only conferences and courses."* |
 | Search more broadly | *"Search more broadly. Find new foundations outside the current list."* |
 | Change notifications | *"Notify me 60 days before each deadline."* |
 | Pause or resume the scan | *"Pause the weekly scan."* / *"Resume the weekly scan."* |
+
+> [!NOTE]
+> Your computer and OpenCode must be running on Monday morning. If a scan is missed, it runs the next time OpenCode starts.
+
+> [!WARNING]
+> Always check the deadline, amount and requirements on the foundation's official website before you apply. Many travel grants require an application before departure.
 
 ---
 
 ## Search settings
 
-The file `settings.md` controls the weekly search. You do not need to edit it yourself. Write the changes you want in the OpenCode session. OpenCode updates the file and shows the changes.
+`settings.md` controls the weekly search. You don't need to edit it: tell OpenCode what to change, and it updates the file and shows you the changes. Changes apply from the next scan. The dashboard filters only hide listings; they don't change the search.
 
-The changes apply from the next scan. The dashboard shows the current search profile at the top.
-
-### Profile
+<details>
+<summary><b>Profile</b></summary>
 
 | Setting | Meaning | Default |
 |---|---|---|
-| **Research fields** | Fields that the grants must support. Always include grants open to all fields. | Biochemistry, molecular biology, biomedicine, cell biology, microbiology, structural biology and general natural sciences |
+| **Research fields** | Fields the grants must support. Grants open to all fields are always included. | Biochemistry, molecular biology, biomedicine, cell biology, microbiology, structural biology, general natural sciences |
 | **University / faculty** | Used to find internal funds and graduate school programs. | SDU – Faculty of Science and Faculty of Health Sciences |
-| **PhD status** | Whether you are enrolled or seeking a PhD scholarship. | Enrolled students (all years) and prospective PhD students |
-| **Planned stay** | Country, dates and duration. Agents prioritize matching programs and note whether you can meet the deadline before departure. | Not specified |
+| **PhD status** | Enrolled, or seeking a PhD scholarship. | Enrolled students and prospective PhD students |
+| **Planned stay** | Country, dates and duration. Matching programs get priority, and the report notes whether you can meet the deadline before departure. | Not specified |
 
-### What to include
+</details>
+
+<details>
+<summary><b>What to include</b></summary>
 
 | Setting | Values | Default |
 |---|---|---|
@@ -167,36 +125,37 @@ The changes apply from the next scan. The dashboard shows the current search pro
 | **Destinations** | Countries or regions | Worldwide |
 | **Stay duration** | A few days to 12 months | All |
 | **Internal SDU funds** | yes / no | yes |
-| **Grants that require membership**, for example in a professional society | yes / no | yes |
-| **Minimum amount** | Amount in DKK. Exclude smaller grants. | None |
-| **Search scope** | *narrow*, *normal* or *broad* | normal |
+| **Grants that require membership** (e.g. a professional society) | yes / no | yes |
+| **Minimum amount** | Amount in DKK | None |
+| **Search scope** | *narrow* – update only known foundations<br>*normal* – also find new listings within the foundation groups<br>*broad* – actively search for new grants, e.g. via Legatbogen.dk | normal |
 
-**Search scope:**
-- **narrow:** Update only foundations already on the list.
-- **normal:** Update known foundations. Find relevant new listings within the foundation groups.
-- **broad:** Search actively for new grants and programs outside the known groups, for example through Legatbogen.dk.
+</details>
 
-### Foundation groups
+<details>
+<summary><b>Foundation groups</b></summary>
 
-A separate AI agent searches each group. You can enable or disable each group.
+A separate AI agent searches each group. You can turn each group on or off.
 
 | Group | Scope |
 |---|---|
-| `dk_major` | Major Danish foundations, including Knud Højgaard, William Demant/Oticon and Hede Nielsen |
+| `dk_major` | Major Danish foundations, e.g. Knud Højgaard, William Demant/Oticon, Hede Nielsen |
 | `dk_grants` | Smaller Danish grants and professional societies |
-| `sdu` | SDU graduate schools and faculties, Odense University Hospital (OUH) and the Region of Southern Denmark |
-| `phd_project` | PhD scholarships and project costs, including disease research foundations and DDSA |
-| `bilateral` | Country-specific programs, including Fulbright, DAAD, JSPS and Sasakawa |
+| `sdu` | SDU graduate schools and faculties, Odense University Hospital (OUH), Region of Southern Denmark |
+| `phd_project` | PhD scholarships and project costs, e.g. disease research foundations and DDSA |
+| `bilateral` | Country-specific programs, e.g. Fulbright, DAAD, JSPS, Sasakawa |
 | `eu` | Erasmus+, COST, EMBO, FEBS, FEMS, Instruct and others |
 | `international` | Boehringer Ingelheim Fonds, Company of Biologists, Biochemical Society, Keystone and others |
 
-### Other settings
+</details>
 
-- **Foundations to always include:** Include these foundations regardless of the other filters.
-- **Foundations to exclude:** Remove these foundations from the list.
-- **Notice (days):** How early the report warns about a deadline. The default is 30 days.
+<details>
+<summary><b>Other settings and examples</b></summary>
 
-### Example changes
+- **Foundations to always include** – kept regardless of the other filters.
+- **Foundations to exclude** – removed from the list.
+- **Notice (days)** – how early the report warns about a deadline. Default: 30 days.
+
+Example requests:
 
 ```
 I will visit the USA for 4 months in autumn 2027. Find grants only for this stay.
@@ -209,30 +168,31 @@ Search more broadly.
 Notify me 60 days before each deadline.
 ```
 
-Use the filters in `dashboard.html` to hide listings in the dashboard. These filters do not change the search.
-
-> **Note:** Your computer and OpenCode must be on Monday morning. If a scheduled scan does not run, it starts when OpenCode next starts.
-
-> **Always check** the deadline, amount and requirements on the foundation's official website before you apply. Many travel grants require an application before departure.
+</details>
 
 ---
 
 ## Project files
 
+<details>
+<summary>Show file overview</summary>
+
 | File | Purpose |
 |---|---|
 | `dashboard.html` | Interactive dashboard, generated by `build.py` |
 | `grants.csv` | The same data for Excel, generated by `build.py` |
-| `data/*.json` | Data for `dk_major`, `dk_grants`, `sdu`, `phd_project`, `bilateral`, `eu` and `international` |
+| `data/*.json` | Grant data, one file per foundation group |
 | `settings.md` | Your search profile |
-| `added.json` | The date when each listing first appeared |
+| `added.json` | The date each listing first appeared |
 | `build.py` | Builds the dashboard and CSV from `data/` |
 | `report.py` | Compares the data with last week's snapshot and writes the report |
 | `template.html` | Dashboard template |
 | `SETUP.md`, `WEEKLY_SCAN.md` | Instructions for OpenCode |
 | `START_HERE.html`, `QUICK_START.md` | Setup and quick-start guides |
 
-AI agents collect data from foundations' official websites. The dashboard marks listings as *unverified* when no official source confirms them.
+AI agents collect the data from the foundations' official websites. The dashboard marks a listing as *unverified* when no official source confirms it.
+
+</details>
 
 ---
 
