@@ -2,7 +2,7 @@
 
 **Find grants for your PhD. Get a weekly report on new listings and upcoming deadlines.**
 
-GrantLattice collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) checks the foundations' websites and updates the data.
+GrantLattice collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) checks the foundations' websites and updates the data. The dashboard, search profile and reports stay on your computer unless you choose to share them.
 
 | Grant types | Coverage |
 |---|---|
@@ -55,7 +55,7 @@ flowchart LR
     linkStyle default stroke:#334155,stroke-width:2px
 ```
 
-**You need:** the [OpenCode](https://opencode.ai) desktop app with an AI model that can search the web, and Python 3 (included with macOS, no packages required).
+**You need:** the [OpenCode](https://opencode.ai) desktop app with an AI model that can search the web, and Python 3. Python is not guaranteed to be preinstalled on current macOS versions; install it from [python.org](https://www.python.org/downloads/) if `python3 --version` does not work. No Python packages are required.
 
 **1. Download the project**
 
@@ -80,7 +80,7 @@ Answer the questions about your field, planned stay and grant types, or skip the
 
 **3. Open the dashboard**
 
-Open `dashboard.html` in your browser. To rebuild it yourself, run `python3 build.py`.
+Open `dashboard.html` in your browser. To check the data before rebuilding, run `python3 validate.py`; then run `python3 build.py`.
 
 **4. Run a test scan (optional, 10–20 minutes)**
 
@@ -104,10 +104,14 @@ The default profile is biochemistry, molecular biology and natural sciences at t
 
 | Feature | What it does |
 |---|---|
-| **Upcoming deadlines** | Your search profile, the next deadlines as cards, and counts of deadlines within 30 days and 3 months, new listings and foundations. |
+| **Upcoming deadlines** | Your search profile, the next deadlines as cards, and counts of deadlines within 30 days and 3 months, new listings and foundations. Countdowns use today's date, so they stay correct between scans. |
+| **Light and dark mode** | Click **Dark mode** / **Light mode** at the top. The dashboard starts in your system's mode and remembers your choice in this browser. |
 | **12-month timeline** | One dot per listing, grouped by grant type. Dot size shows the maximum amount. |
 | **Network graph** | Shows how foundations and listings connect, by foundation, category or destination. Click a foundation to filter the list. |
-| **Searchable list** | Search and filter by foundation, country, field, time range or category. Each listing shows the amount, requirements and duration, with a link to the official website. Export to CSV for Excel. |
+| **Searchable list** | Search and filter by foundation, country, field, time range or category. Each listing shows the amount, requirements and duration, with a link to the official website. Export the current selection to CSV for Excel, or to a calendar file (`.ics`) with a reminder 7 days before each deadline. |
+| **Your shortlist** | Open a listing and mark it **Interested**, **Applied** or **Skip**. Filter the list with *My status*. Skipped listings are dimmed. The marks are saved only in your browser. |
+| **What changed** | `NEW` marks listings found in the latest scan. `CHANGED DEADLINE` marks a deadline that was added or changed. Use **New/changed only** to see only these. |
+| **Data checks** | Each scan runs `validate.py`, which checks every listing and warns if a foundation group suddenly shrinks, and `check_links.py`, which finds broken links. The same checks run on GitHub for every push. |
 | **Weekly scan** | Every Monday at 07:00 by default (you can change the day and time), AI agents check the official websites, update deadlines and amounts, find new listings and rebuild the dashboard. You get a short report on new grants, changed deadlines and deadlines in the next 30 days. |
 
 ---
@@ -135,7 +139,15 @@ The default profile is biochemistry, molecular biology and natural sciences at t
 
 ## Search settings
 
-`settings.md` controls the weekly search. You don't need to edit it: tell OpenCode what to change, and it updates the file and shows you the changes. Changes apply from the next scan. The dashboard filters only hide listings; they don't change the search.
+Your search profile is in `settings.local.md`. Git ignores this file, so your field, university and travel plans stay on your computer and never reach GitHub. `settings.md` holds the shared defaults, and the scripts use it only when `settings.local.md` does not exist. During setup, OpenCode copies the defaults to `settings.local.md` and fills in your answers.
+
+You don't need to edit either file: tell OpenCode what to change, and it updates `settings.local.md` and shows you the changes. Changes apply from the next scan. The dashboard header and categories follow your profile. The dashboard filters only hide listings; they don't change the search.
+
+### Dashboard tools
+
+- **Calendar export:** filter the list first, then click **Export to calendar (.ics)**. The file has one all-day event for each listing shown that has a known deadline, with a reminder 7 days before. Open it with Apple Calendar, Google Calendar or Outlook. Exporting again later adds updated events instead of duplicates.
+- **Shortlist:** your Interested / Applied / Skip marks are saved in this browser only. They are lost if you clear the browser data, and they don't follow you to another browser or computer.
+- **Manual checks:** run `python3 validate.py` to check the data and `python3 check_links.py` to check the links. Neither script changes your data.
 
 <details>
 <summary><b>Profile</b></summary>
@@ -215,10 +227,14 @@ Notify me 60 days before each deadline.
 | `dashboard.html` | Interactive dashboard, generated by `build.py` |
 | `grants.csv` | The same data for Excel, generated by `build.py` |
 | `data/*.json` | Grant data, one file per foundation group |
-| `settings.md` | Your search profile |
+| `settings.local.md` | Your private search profile (ignored by Git) |
+| `settings.md` | Shared default profile, used when `settings.local.md` is missing |
 | `added.json` | The date each listing first appeared |
 | `build.py` | Builds the dashboard and CSV from `data/` |
 | `report.py` | Compares the data with last week's snapshot and writes the report |
+| `validate.py` | Checks the data files: required fields, categories, dates, HTTPS links, duplicates, and sudden drops in a group |
+| `check_links.py` | Checks that every listing's link still opens |
+| `tests/`, `.github/workflows/ci.yml` | Unit tests. GitHub runs them and `validate.py` on every push |
 | `template.html` | Dashboard template |
 | `SETUP.md`, `WEEKLY_SCAN.md` | Instructions for OpenCode |
 | `START_HERE.html`, `QUICK_START.md` | Setup and quick-start guides |

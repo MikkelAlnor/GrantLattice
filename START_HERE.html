@@ -16,7 +16,7 @@ table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-bottom:1px s
 code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 </style></head><body>
 <header><h1>Grants for PhD research stays abroad – setup instructions</h1>
-<p>Grants for PhD students: research stays abroad, conferences, courses and PhD projects. Weekly automatic update in OpenCode.</p></header>
+<p>Grants for PhD students: research stays abroad, conferences, courses and PhD projects. Weekly automatic update in OpenCode. The dashboard and your search profile stay on your computer.</p></header>
 <main>
 
 <section><h2>1. What this tool does</h2>
@@ -24,13 +24,15 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 <ul><li>Research stays abroad.</li><li>Conferences and travel.</li><li>Courses and summer schools.</li><li>PhD scholarships and project costs.</li></ul>
 <p>Each Monday at 07:00, the tool searches for new grants. Then it gives you a short report. The report shows:</p>
 <ul><li>New grants.</li><li>Changed deadlines.</li><li>Deadlines in the next 30 days.</li></ul>
+<p>In the dashboard, you can switch between light and dark mode, mark listings as <b>Interested</b>, <b>Applied</b> or <b>Skip</b>, and export the listings shown as CSV or as a calendar file (<code>.ics</code>) with a reminder 7 days before each deadline.</p>
 </section>
 
 <section><h2>2. Before you start</h2>
 <p>Make sure that you have these items:</p>
 <ul><li>The file <code>GrantLattice.zip</code>.</li>
 <li>The OpenCode desktop app. Get it from <a href="https://opencode.ai" target="_blank">opencode.ai</a>.</li>
-<li>An AI model in OpenCode that can search the web.</li></ul>
+<li>An AI model in OpenCode that can search the web.</li>
+<li>Python 3. Check with <code>python3 --version</code>. Current macOS versions do not always include Python; install it from <a href="https://www.python.org/downloads/" target="_blank">python.org</a> if needed.</li></ul>
 <div class="warn"><b>CAUTION:</b> Use OpenCode, not Claude Code. The weekly automatic update works only in OpenCode.</div>
 </section>
 
@@ -46,6 +48,7 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 <li>Copy this command into the session. Then push Enter:
 <div class="cmd"><span id="c1">Read SETUP.md. Configure the weekly scan.</span><button onclick="cp('c1',this)">Copy</button></div></li>
 <li>Answer the questions about your field, your planned stay abroad and the grant types that you want. You can also skip the questions.</li>
+<li>OpenCode validates the listing data before it builds the dashboard. If it reports an error, ask OpenCode to fix the data and run the validation again.</li>
 <li>Wait until OpenCode tells you the date of the next scan.</li>
 <li>If OpenCode asks for permission, click <b>Allow</b>.</li>
 </ol>
@@ -61,13 +64,16 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 
 <section><h2>5. Use the tool each week</h2>
 <table>
-<tr><td>See all grants</td><td>Open <code>dashboard.html</code> in the folder. It opens in your web browser.</td></tr>
+<tr><td>See all grants</td><td>Open <code>dashboard.html</code> in the folder. It opens in your web browser. Use the theme control for light or dark mode.</td></tr>
 <tr><td>Find grants for one country</td><td>Enter the country in the search field. Or select "By destination" in the network graph.</td></tr>
+<tr><td>Track updates</td><td>Choose <b>New/changed only</b>. <code>NEW</code> means added in the latest scan. <code>CHANGED DEADLINE</code> means a deadline was added or changed.</td></tr>
+<tr><td>Keep a shortlist</td><td>Open a listing and click <b>Interested</b>, <b>Applied</b> or <b>Skip</b>. Use <i>My status</i> to filter. The marks are saved in your browser.</td></tr>
+<tr><td>Add deadlines to your calendar</td><td>Filter the list. Then click <b>Export to calendar (.ics)</b> and open the file. Your calendar app adds the deadlines.</td></tr>
 <tr><td>See the report</td><td>Open the OpenCode session. Or open the folder <code>reports</code>.</td></tr>
 <tr><td>Stop the scan</td><td>Write in the session: <i>"Pause the weekly scan."</i></td></tr>
 <tr><td>Start the scan again</td><td>Write in the session: <i>"Resume the weekly scan."</i></td></tr>
 </table>
-<div class="note"><b>NOTE:</b> The computer and OpenCode must be on Monday morning. If they are off, the scan starts the next time you start OpenCode.</div>
+<div class="note"><b>NOTE:</b> The computer and OpenCode must be on Monday morning. If they are off, the scan starts the next time you start OpenCode. Your personal search settings are in <code>settings.local.md</code>. This file stays on your computer.</div>
 <div class="warn"><b>CAUTION:</b> Always check the deadline, the amount and the requirements on the official grant website before you apply. Many travel grants must be applied for before you travel.</div>
 </section>
 
@@ -83,7 +89,7 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 <li>Read the change that OpenCode shows you.</li>
 <li>If you want new results now, write: <i>"Run the scan now."</i></li>
 </ol>
-<div class="note"><b>NOTE:</b> The change starts at the next scan. The current search settings are in <code>settings.md</code> and at the top of the dashboard.</div>
+<div class="note"><b>NOTE:</b> The change starts at the next scan. The current search settings are in <code>settings.local.md</code> and at the top of the dashboard.</div>
 </section>
 
 </main>
