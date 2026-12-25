@@ -289,9 +289,10 @@ document.title=PJ.title;
 DATA.forEach((r,i)=>{r._i=i;r.foundation=r.foundation||"";r.program=r.program||"";r._d=D(r.deadline);
   if(r._d&&r._d<TODAY){r.deadline_note=`(Deadline ${r.deadline} has passed. Check the next call.) `+(r.deadline_note||"");r._d=null}
   r._days=r._d?Math.round((r._d-TODAY)/864e5):null;r._k=(r.foundation.trim()+"|"+r.program.trim()).toLowerCase()});
-// Show only categories that have listings. Excluded grant types (settings) have none after a scan.
-const CATS=ALLCATS.filter(c=>DATA.some(r=>r.category===c));
-if(!CATS.length)CATS.push(...ALLCATS.filter(c=>(PJ.active_categories||ALLCATS).includes(c)));
+let SHOW_HIDDEN=false;const ACTIVE=PJ.active_categories||ALLCATS;
+let CATS=ALLCATS.filter(c=>ACTIVE.includes(c)&&DATA.some(r=>r.category===c));
+if(!CATS.length)CATS.push(...ACTIVE);
+const HIDDEN=DATA.filter(r=>!ACTIVE.includes(r.category));
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -332,15 +333,15 @@ function header(){
    ((TODAY-BUILT)/864e5>8?`<span class="pill" style="border-color:#fbbf24"><span class="dot" style="background:#fbbf24"></span>Data built ${fmtD(BUILT)}. Run a scan to refresh it.</span>`:"")+
    `<button class="pill themebtn" id="theme" type="button" aria-pressed="false"></button>`;
   applyTheme(THEME);
-  const V=NOTICE;const n30=DATA.filter(r=>r._days!=null&&r._days<=V).length,n90=DATA.filter(r=>r._days!=null&&r._days<=90).length;
+  const V=NOTICE,shown=DATA.filter(r=>SHOW_HIDDEN||ACTIVE.includes(r.category));const n30=shown.filter(r=>r._days!=null&&r._days<=V).length,n90=shown.filter(r=>r._days!=null&&r._days<=90).length;
   $("#legend-thresholds").textContent=`${URGENT} / ${NOTICE}`;
   $("#footer-schedule").textContent=`${SCHEDULE.day} at ${SCHEDULE.time||"07:00"}`;
   $("#footer-rates").textContent=Object.entries(RATES).map(([k,v])=>`${k}×${v}`).join(" · ");
   const K=[[n30,`Deadline within ${V} days`,"var(--red)",String(V)],[n90,"Deadline within 3 months","var(--amber)","90"],
-   [DATA.filter(r=>r.status).length,"New / changed since last scan","var(--green)","new"],[DATA.length,"Total listings","var(--accent)","all"],
-   [new Set(DATA.map(r=>r.foundation)).size,"Distinct foundations","#94a3b8","all"]];
+   [shown.filter(r=>r.status).length,"New / changed since last scan","var(--green)","new"],[shown.length,"Total listings","var(--accent)","all"],
+   [new Set(shown.map(r=>r.foundation)).size,"Distinct foundations","#94a3b8","all"]];
   $("#kpis").innerHTML=K.map(([n,l,c,a])=>`<div class="kpi" data-a="${a}" style="--c:${c}" title="Click to filter" role="button" tabindex="0" aria-label="${n} ${esc(l)}. Show these listings"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
-  const up=DATA.filter(r=>r._d).sort((a,b)=>a._d-b._d).slice(0,10);
+  const up=shown.filter(r=>r._d).sort((a,b)=>a._d-b._d).slice(0,10);
   $("#up").innerHTML=up.map(r=>{const t=r._days<=URGENT?["#fee2e2","#b91c1c"]:r._days<=NOTICE?["#ffedd5","#c2410c"]:["#f1f5f9","#475569"];
    return `<div class="uc" data-i="${r._i}" style="--c:${COL[r.category]}" role="button" tabindex="0" aria-label="${esc(r.foundation)}: ${esc(r.program)}. Deadline ${fmtD(r._d)}"><div class="when"><span class="d">${r._d.getDate()}</span><span class="m">${mon(r._d)} ${r._d.getFullYear()}</span><span class="cd" style="background:${t[0]};color:${t[1]}">${cdText(r._days)}</span></div>
    <div class="f">${esc(r.foundation)}</div><div class="p">${esc(r.program)}</div><div class="a"><span style="color:${COL[r.category]};font-weight:600">${r.category}</span><b>${fmtK(r.amount_max_dkk)||""}</b></div></div>`}).join("");
@@ -416,11 +417,12 @@ function syncUI(){$("#q").value=S.q;$("#sort").value=S.sort;$("#onlynew").checke
   document.querySelectorAll("#hz button").forEach(b=>{const on=b.dataset.h===S.hz;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});mkbar()}
 // "My status" filter: selected option, counts (with the other filters applied) and a clear "filter on" state.
 function mkbar(){const n={all:0,interested:0,applied:0,skip:0,none:0,noskip:0};
-  DATA.forEach(r=>{if(!match(r,false,true))return;const m=mark(r);n.all++;n[m||"none"]++;if(m!=="skip")n.noskip++});
+  DATA.forEach(r=>{if((!SHOW_HIDDEN&&!ACTIVE.includes(r.category))||!match(r,false,true))return;const m=mark(r);n.all++;n[m||"none"]++;if(m!=="skip")n.noskip++});
   document.querySelectorAll("#mk button").forEach(b=>{const v=b.dataset.mk,on=v===S.mk;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.querySelector(".n").textContent=`(${n[v]})`});
   const f=S.mk!=="all";$("#mkF").classList.toggle("filtering",f);$("#mkClr").hidden=!f}
-function render(){CUR=DATA.filter(r=>match(r)).sort(SORT[S.sort]);syncUI();cats();timeline(CUR);network(CUR);list(CUR);
-  $("#cnt").textContent=`Showing ${CUR.length} of ${DATA.length}`}
+function render(){const shown=DATA.filter(r=>SHOW_HIDDEN||ACTIVE.includes(r.category));CUR=shown.filter(r=>match(r)).sort(SORT[S.sort]);syncUI();cats();timeline(CUR);network(CUR);list(CUR);
+  $("#cnt").innerHTML=`Showing ${CUR.length} of ${shown.length}`+(HIDDEN.length?` · <span class="mut">${HIDDEN.length} listings hidden by your profile (grant types: ${esc(ALLCATS.filter(c=>!ACTIVE.includes(c)).join(", "))}) <button class="linkbtn" id="showHidden">${SHOW_HIDDEN?"Hide":"Show"}</button></span>`:"");
+  const b=$("#showHidden");if(b)b.onclick=()=>{SHOW_HIDDEN=!SHOW_HIDDEN;CATS=ALLCATS.filter(c=>(SHOW_HIDDEN||ACTIVE.includes(c))&&DATA.some(r=>r.category===c));S.cats=new Set(CATS);render()}}
 function reset(){S=S0();render()}
 function jump(i){const r=DATA[i];if(!match(r))S=S0();render();const el=$("#it"+i);el.classList.add("open","flash");el.querySelector(".row").setAttribute("aria-expanded","true");
   el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>el.classList.remove("flash"),1900)}

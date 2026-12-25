@@ -190,5 +190,37 @@
     "description": "SERI offers research scholarships in Switzerland with a Swiss supervisor. Denmark qualifies for Research Fellowship and PhD awards in the 2027/28 call. For enrolled PhD students, the Research Fellowship option (6–12 months) funds a research stay at a Swiss institution.",
     "link": "https://www.sbfi.admin.ch/sbfi/en/home/education/scholarships-and-grants/swiss-government-excellence-scholarships.html",
     "source_verified": true
+  },
+  {
+    "foundation": "Campus France (France Excellence Eiffel)",
+    "program": "France Excellence Eiffel – doctorate (2027 call)",
+    "category": "PhD scholarship",
+    "deadline": "2027-01-06",
+    "deadline_note": "Institutional deadline: 6 January 2027. A French institution must apply. Internal deadlines are earlier and may already be past. Examples: Sorbonne, 23 November 2026, and Paris-Saclay, 6 November 2026, for PhD applications.",
+    "amount_text": "Monthly allowance. The amount was not found in this search. Excludes tuition.",
+    "amount_max_dkk": null,
+    "duration": "12, 18 or 36 months from 1 September 2027. The 36-month option is only for new first-year PhD students.",
+    "destination": "France",
+    "eligibility": "International students under 35 admitted to a French PhD program. Only applications from French institutions are accepted.",
+    "research_field": "Campus France priority fields. The list for biochemistry is unverified.",
+    "description": "French scholarship program for non-French PhD students. A French institution must support and submit the application.",
+    "link": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+    "source_verified": true
+  },
+  {
+    "foundation": "MEXT (Japanese Government Scholarship, university route)",
+    "program": "Japanese Government (MEXT) Scholarship – research students through a Japanese university (2027)",
+    "category": "PhD scholarship",
+    "deadline": "2027-01-15",
+    "deadline_note": "University route windows: 4–15 January 2027 for April arrival, and 19 February–4 March 2027 for October arrival. The university may set a different deadline. The 2027 embassy route is closed. The 2028 call is not announced.",
+    "amount_text": "Stipend and tuition waiver. The amount was not verified in this search.",
+    "amount_max_dkk": null,
+    "duration": "Unverified. Research student at a Japanese university.",
+    "destination": "Japan",
+    "eligibility": "Non-Japanese citizens nominated by a Japanese university. Apply through the host university.",
+    "research_field": "All fields",
+    "description": "Funds research studies at Japanese universities. The Japanese host university nominates the applicant to MEXT.",
+    "link": "https://www.mext.go.jp/a_menu/koutou/ryugaku/06032818.htm",
+    "source_verified": true
   }
 ]

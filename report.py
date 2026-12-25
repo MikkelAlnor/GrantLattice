@@ -7,7 +7,7 @@ import json, sys
 from datetime import date
 from pathlib import Path
 
-from build import configure_stdout, load, notice_days, project_meta
+from build import configure_stdout, load, notice_days, project_meta, visible
 
 ROOT = Path(__file__).parent
 SNAP = ROOT / "state" / "snapshot.json"
@@ -47,6 +47,8 @@ def main():
         "program": r.get("program", ""), "category": r.get("category", ""),
         "link": r.get("link", ""),
     } for r in rows}
+    shown, hidden = visible(rows)
+    active = set(project_meta()["active_categories"])
     SNAP.parent.mkdir(exist_ok=True)
     if "--baseline" in sys.argv or not SNAP.exists():
         SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -57,20 +59,22 @@ def main():
     else:
         prev = json.loads(SNAP.read_text(encoding="utf-8"))
 
-    new = [r for r in rows if key(r) not in prev]
+    new = [r for r in shown if key(r) not in prev]
     current_keys = {key(r) for r in rows}
-    removed_keys = [k for k in prev if k not in current_keys]
+    # Removed listings whose grant type the profile hides are not reported.
+    removed_keys = [k for k in prev if k not in current_keys
+                    and (snapshot_row(prev[k])[1] or {}).get("category", "") in active | {""}]
     removed_deadline = []
-    for r in rows:
+    for r in shown:
         k = key(r)
         if k not in prev or r["deadline"] is not None:
             continue
         previous, _ = snapshot_row(prev[k])
         if previous and date.fromisoformat(previous) >= today:
             removed_deadline.append((r, previous))
-    changed = [r for r in rows if key(r) in prev and r["deadline"] and
+    changed = [r for r in shown if key(r) in prev and r["deadline"] and
                snapshot_row(prev[key(r)])[0] != r["deadline"]]
-    upcoming = [r for r in rows if r["deadline"] and (date.fromisoformat(r["deadline"]) - today).days <= NOTICE_DAYS]
+    upcoming = [r for r in shown if r["deadline"] and (date.fromisoformat(r["deadline"]) - today).days <= NOTICE_DAYS]
 
     def removed_line(k):
         _, details = snapshot_row(prev[k])
@@ -79,7 +83,8 @@ def main():
         return f"- **{details.get('foundation', '')} – {details.get('program', '')}** [{details.get('category', '')}] · {details.get('link', '')}"
 
     out = [f"# {report_title()} · {today.isoformat()}", "",
-           f"{len(rows)} listings in total · {sum(1 for r in rows if r['deadline'])} with a known deadline", "",
+           *([f"{len(hidden)} listings hidden by your profile (grant types: {', '.join(dict.fromkeys(r['category'] for r in hidden))}).", ""] if hidden else []),
+           f"{len(shown)} listings in total · {sum(1 for r in shown if r['deadline'])} with a known deadline", "",
            f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(line, upcoming), "",
            f"## New listings since the last scan ({len(new)})", *map(line, new), "",
            f"## Removed since the last scan ({len(removed_keys)})", *[removed_line(k) for k in removed_keys], "",

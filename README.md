@@ -100,7 +100,7 @@ The default profile is biochemistry, molecular biology and natural sciences at t
 
 ## Search settings
 
-Your search profile is in `settings.local.md`. Git ignores this file, so your field, university and travel plans stay on your computer and never reach GitHub. `settings.md` holds the shared defaults, and the scripts use it only when `settings.local.md` does not exist. During setup, OpenCode copies the defaults to `settings.local.md` and fills in your answers.
+Your search profile is in `settings.local.md`. Git ignores this file, so your field, university and travel plans stay on your computer and never reach GitHub. `settings.md` holds the shared defaults, and the scripts use it only when `settings.local.md` does not exist. During setup, OpenCode copies the defaults to `settings.local.md` and fills in your answers. The private profile hides listings in the dashboard and report, but does not delete them from `data/`.
 
 You don't need to edit either file: tell OpenCode what to change, and it updates `settings.local.md` and shows you the changes. Changes apply from the next scan. The dashboard header and categories follow your profile. The dashboard filters only hide listings; they don't change the search.
 
