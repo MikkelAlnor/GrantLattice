@@ -76,7 +76,7 @@ class PipelineTests(unittest.TestCase):
         with patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", self.today):
             with contextlib.redirect_stdout(io.StringIO()):
                 build.main()
-        html = (self.root / "dashboard.html").read_text()
+        html = (self.root / "dashboard.html").read_text(encoding="utf-8")
         self.assertNotIn("</script><script>alert", html)
         self.assertEqual(html.count("</script>"), html.count("<script"))
         data_text = html.split("const DATA=", 1)[1].split(";const META=", 1)[0]
@@ -118,13 +118,13 @@ class PipelineTests(unittest.TestCase):
         snapshot.write_text(json.dumps({old_key: {
             "deadline": None, "foundation": "Gone Foundation", "program": "Gone Program",
             "category": "Other", "link": "https://example.org/gone",
-        }}))
+        }}), encoding="utf-8")
         with patch.object(build, "ROOT", self.root), patch.object(report, "ROOT", self.root):
             with patch.object(report, "SNAP", snapshot), patch.object(report, "load", return_value=[]):
                 with contextlib.redirect_stdout(io.StringIO()):
                     report.main()
-        text = (self.root / "reports" / f"{date.today()}.md").read_text()
-        scan = json.loads((self.root / "state" / "last_scan.json").read_text())
+        text = (self.root / "reports" / f"{date.today()}.md").read_text(encoding="utf-8")
+        scan = json.loads((self.root / "state" / "last_scan.json").read_text(encoding="utf-8"))
         self.assertIn("## Removed since the last scan (1)", text)
         self.assertIn("Gone Foundation – Gone Program", text)
         self.assertEqual(scan["removed"], [old_key])
@@ -137,12 +137,12 @@ class PipelineTests(unittest.TestCase):
             report.key(removed): {"deadline": "2999-01-01", "foundation": removed["foundation"],
                                   "program": removed["program"], "category": removed["category"], "link": removed["link"]},
             report.key(expired): "2000-01-01",
-        }))
+        }), encoding="utf-8")
         with patch.object(build, "ROOT", self.root), patch.object(report, "ROOT", self.root):
             with patch.object(report, "SNAP", snapshot), patch.object(report, "load", return_value=[removed, expired]):
                 with contextlib.redirect_stdout(io.StringIO()):
                     report.main()
-        text = (self.root / "reports" / f"{date.today()}.md").read_text()
+        text = (self.root / "reports" / f"{date.today()}.md").read_text(encoding="utf-8")
         self.assertIn("## Deadline removed (1)", text)
         self.assertIn("(previously: 2999-01-01)", text)
         self.assertNotIn("(previously: 2000-01-01)", text)

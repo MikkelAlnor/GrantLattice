@@ -106,7 +106,7 @@ class ValidateTests(unittest.TestCase):
             {"eu.json": 21, "sdu.json": 5}, {"eu.json": 22, "sdu.json": 6}), [])
 
     def test_repo_python_path_text_calls_specify_encoding(self):
-        for path in ROOT.glob("*.py"):
+        for path in [*ROOT.glob("*.py"), *(ROOT / "tests").glob("*.py")]:
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             for node in ast.walk(tree):
                 if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
