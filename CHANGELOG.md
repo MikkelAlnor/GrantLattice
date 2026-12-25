@@ -6,6 +6,7 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 
 ### Added
 - **At a glance.** A compact overview next to the bubble chart: next deadline, deadlines soon and the busiest month, grant types, destinations, amounts, changes since the last scan, unconfirmed listings and your shortlist. It follows the filters. Click a highlighted part to filter or to open the listing.
+- **Save reminder for marks.** When 3 or more listings have marks or notes that are not in a saved file yet, a note under **Save my marks** reminds you to save them, and the button stands out. Marks that match `state/marks.json` count as saved. **Later** hides the note until 3 more listings change.
 
 ### Changed
 - **Bubble chart instead of the network graph.** One circle per category (or destination, with "By destination"), with the foundations and one dot per listing inside. Click a circle: it opens into a panel with the full foundation names, as large as the space allows. "Show these in the list" filters the list. "← All groups", Esc or a click on the background goes back to all groups. **↺ Reset** next to the title always returns to the starting view: all groups by category, no filters.

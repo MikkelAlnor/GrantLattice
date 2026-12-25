@@ -269,6 +269,9 @@ body.nodata .layout{display:none}
 .mkio{display:inline-flex;gap:6px;order:3}
 .mkio .linkbtn{border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--card)}
 .mkhint{flex:1 1 100%;order:3;font-size:11px;color:var(--mut);line-height:1.45}
+.mkrem{flex:1 1 100%;order:3;font-size:12px;line-height:1.45;color:var(--ink);background:var(--soft);border-left:3px solid var(--ink);border-radius:4px;padding:7px 10px}
+.mkrem .linkbtn{font-size:12px;margin-left:2px}
+.mkf.unsaved #mkSave{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .results>#listH{margin:22px 0 2px;align-items:center}
 .rh-act{display:flex;gap:8px;flex-wrap:wrap}
 .btn2{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:600}
@@ -276,7 +279,7 @@ body.nodata .layout{display:none}
 .cntline{font-size:12px;color:var(--mut);margin-bottom:4px}
 .results>.legend{margin:6px 0 0}
 @media(max-width:1020px){.toolbar{position:static}}
-@media print{.rh-act,.mkio,.mkhint{display:none}}
+@media print{.rh-act,.mkio,.mkhint,.mkrem{display:none}}
 @media screen and (min-width:1021px){
   .wrap{max-width:1320px}
   .layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:24px;align-items:start;margin-top:34px}
@@ -294,7 +297,7 @@ body.nodata .layout{display:none}
   .layout .tog,body.dark .layout .tog{border:0;background:none;padding:3px 0}
   .layout .mkclr{margin-top:6px;align-self:flex-start}
   .layout .mkio{display:flex;margin-top:8px}.layout .mkio .linkbtn{flex:1;padding:5px 6px}
-  .layout .mkhint{margin-top:6px}
+  .layout .mkhint,.layout .mkrem{margin-top:6px}
   .layout .cats{flex-direction:column;align-items:stretch;gap:1px;margin-top:0}
   .layout .cat,body.dark .layout .cat{border:0;background:none;border-radius:8px;padding:5px 8px;justify-content:flex-start}
   .layout .cat:hover{background:var(--soft)}
@@ -368,6 +371,7 @@ body.nodata .layout{display:none}
     <label class="tog"><input type="checkbox" id="verified"> Verified only</label>
     <div class="mkf" id="mkF"><span class="mkl" id="mkL" aria-hidden="true">My status</span><div class="seg" id="mk" role="group" aria-label="Filter by my status"></div><button type="button" class="mkclr" id="mkClr" hidden>✕ Show all</button>
       <div class="mkio"><button type="button" class="linkbtn" id="mkSave" title="Download your marks and notes as grantlattice-marks.json">Save my marks</button><button type="button" class="linkbtn" id="mkLoad" title="Merge marks and notes from a saved file">Load my marks</button><input type="file" id="mkFile" accept=".json,application/json" hidden aria-label="Choose a marks file"></div>
+      <div class="mkrem" id="mkRem" role="status" hidden><span id="mkRemT"></span> <button type="button" class="linkbtn" id="mkRemLater" title="Hide this until 3 more listings change">Later</button></div>
       <div class="mkhint">Save the file as <code>state/marks.json</code> in the GrantLattice folder. The next build and the weekly report then use your marks, and other browsers get them too. <span id="mkMsg" role="status"></span></div></div>
     <div class="fl" aria-hidden="true">Categories</div>
     <div class="cats" id="cats" role="group" aria-label="Categories"></div>
@@ -413,7 +417,20 @@ const MKL={interested:"Interested",applied:"Applied",skip:"Skip"};
 const isoDay=()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")};
 function cleanEnt(v){if(typeof v==="string")v={mark:v};if(!v||typeof v!=="object"||Array.isArray(v))return null;
   return{mark:MKL[v.mark]?v.mark:"",note:typeof v.note==="string"?v.note.slice(0,5000):"",updated:/^\d{4}-\d{2}-\d{2}$/.test(v.updated)?v.updated:""}}
-function saveMarks(){try{localStorage.setItem(MK_KEY,JSON.stringify(MARKS))}catch(e){}}
+function saveMarks(){try{localStorage.setItem(MK_KEY,JSON.stringify(MARKS))}catch(e){}if(typeof mkRemind==="function")mkRemind()}
+// Save reminder. A listing counts as saved when its mark and note match the last "Save my marks" or state/marks.json.
+const MK_SAVED_KEY="grantlattice-marks-saved",MK_LATER_KEY="grantlattice-marks-later",MK_REMIND=3;
+const mkNorm=e=>(e&&e.mark||"")+"\u0001"+(e&&e.note||"");
+const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function mkSnap(add){const o=lsGet(MK_SAVED_KEY,{});for(const k of Object.keys(add))o[k]=mkNorm(add[k]);lsSet(MK_SAVED_KEY,o)}
+function mkUnsaved(){const snap=lsGet(MK_SAVED_KEY,{}),file=META.saved_marks||{};let n=0;
+  for(const k of new Set([...Object.keys(MARKS),...Object.keys(snap)])){const v=mkNorm(MARKS[k]);
+    if(v!==(snap[k]??mkNorm(null))&&!(k in file&&v===mkNorm(file[k])))n++}
+  return n}
+function mkRemind(){const box=document.getElementById("mkRem");if(!box)return;const n=mkUnsaved(),later=+lsGet(MK_LATER_KEY,0)||0;
+  const show=n>=MK_REMIND&&n>=later+MK_REMIND;box.hidden=!show;$("#mkF").classList.toggle("unsaved",show);
+  if(show)$("#mkRemT").innerHTML=`<b>${n} listings</b> have marks that are not saved to a file yet. Click <b>Save my marks</b> to keep a copy.`}
 // Merge entries from a file: the newer "updated" wins and local entries missing from the file are kept. Returns the number of entries taken.
 function mergeMarks(src){let n=0;if(!src||typeof src!=="object"||Array.isArray(src))return 0;
   for(const k of Object.keys(src)){const e=cleanEnt(src[k]);if(!e)continue;const l=MARKS[k];
@@ -620,13 +637,15 @@ $("#list").addEventListener("input",e=>{const t=e.target.closest("[data-note]");
 const mkMsg=t=>{$("#mkMsg").textContent=t};
 $("#mkSave").onclick=()=>{const marks={};for(const k of Object.keys(MARKS)){const e=MARKS[k];marks[k]={mark:e.mark||null,note:e.note,updated:e.updated||isoDay()}}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,exported:isoDay(),marks},null,1)],{type:"application/json"}));
-  a.download="grantlattice-marks.json";a.click();mkMsg(`Saved ${Object.keys(marks).length} entries. Put the file in the GrantLattice folder as state/marks.json.`)};
+  a.download="grantlattice-marks.json";a.click();lsSet(MK_SAVED_KEY,null);mkSnap(MARKS);lsSet(MK_LATER_KEY,null);mkRemind();mkMsg(`Saved ${Object.keys(marks).length} entries. Put the file in the GrantLattice folder as state/marks.json.`)};
 $("#mkLoad").onclick=()=>$("#mkFile").click();
+$("#mkRemLater").onclick=()=>{lsSet(MK_LATER_KEY,mkUnsaved());mkRemind()};
+mkRemind();
 $("#mkFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   const bad=()=>mkMsg("This is not a GrantLattice marks file. Nothing was changed.");
   const rd=new FileReader();rd.onerror=bad;rd.onload=()=>{let o;try{o=JSON.parse(rd.result)}catch(_){return bad()}
     if(!o||o.version!==1||!o.marks||typeof o.marks!=="object"||Array.isArray(o.marks))return bad();
-    const n=mergeMarks(o.marks);render();mkMsg(n?`Loaded ${n} newer ${n===1?"entry":"entries"} from the file.`:"The file has nothing newer than what this browser already has.")};
+    const n=mergeMarks(o.marks);mkSnap(o.marks);mkRemind();render();mkMsg(n?`Loaded ${n} newer ${n===1?"entry":"entries"} from the file.`:"The file has nothing newer than what this browser already has.")};
   rd.readAsText(f)};
 // Keyboard: Enter or Space activates elements with role="button" that are not real buttons.
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const el=e.target;

@@ -126,6 +126,12 @@ class ShortlistTests(unittest.TestCase):
             self.assertIn(needle, html)
         self.assertNotIn("saved only in this browser", html.lower())
 
+    def test_template_reminds_about_unsaved_marks(self):
+        html = (ROOT / "template.html").read_text(encoding="utf-8")
+        for needle in ('id="mkRem"', 'id="mkRemLater"', "MK_REMIND=3", "grantlattice-marks-saved",
+                       "not saved to a file yet"):
+            self.assertIn(needle, html)
+
 
 if __name__ == "__main__":
     unittest.main()
