@@ -372,6 +372,7 @@ function cats(){
 
 function rowHTML(r){
   const d=r._d,n=r._days,u=!d?"none":n<=14?"u1":n<=30?"u2":"";
+  const link=r.link&&/^https?:\/\//i.test(r.link)?r.link:"";
   const date=d?`<div class="date ${u}"><div class="mm">${mon(d)}</div><div class="dd">${d.getDate()}</div><div class="yy">${d.getFullYear()}</div></div>`:`<div class="date none"><div class="dd">?</div><div class="mm">no deadline</div></div>`;
   const badges=(r.status==="new"?'<span class="b-new">NEW</span>':r.status?`<span class="b-chg" title="Previous deadline: ${esc(r.previous_deadline||"none")}">CHANGED DEADLINE</span>`:"")+
     (r.source_verified?"":'<span class="b-unv" title="Information from a secondary source">unverified</span>')+
@@ -385,9 +386,9 @@ function rowHTML(r){
    <div class="ttl"><div class="f">${esc(r.foundation)}</div><div class="p" title="${esc(r.program)}">${esc(r.program)}</div><div class="tags"><span class="tag" title="${esc(DESC[r.category])}">${r.category}</span>${r.region&&r.region!=="Unspecified"?`<span class="dest" title="${esc(r.destination)}">🌍 ${esc(r.region)}</span>`:""}${badges}</div></div>
    <div class="k amt"><div class="l">Maximum amount</div><div class="v">${amt||'<span class="mut" style="font-weight:500;font-size:12px">see listing</span>'}</div><div class="s" title="${esc(r.duration)}">${esc(r.duration)}</div></div>
    <div class="k added"><div class="l">Added</div><div class="v">${fmtD(r.added)}</div></div>
-   <div class="act">${r.link?`<a class="go" href="${esc(r.link)}" target="_blank" rel="noopener" aria-label="Open the official page for ${esc(r.program)} (new tab)">Open ↗</a>`:""}${star}${CHEV}</div></div>
+   <div class="act">${link?`<a class="go" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open the official page for ${esc(r.program)} (new tab)">Open ↗</a>`:""}${star}${CHEV}</div></div>
    <div class="det" id="det${r._i}"><div style="grid-column:1/-1"><h4>My status</h4><div class="mine" role="group" aria-label="My status for this listing">${Object.entries(MKL).map(([v,l])=>`<button type="button" data-mark="${v}" data-i="${r._i}" aria-pressed="${mark(r)===v}"><span aria-hidden="true">${MKI[v]}</span> ${l}</button>`).join("")}<span class="mut" style="font-size:11px">Click again to clear. Saved only in this browser.</span></div></div>${dt("Eligibility",r.eligibility)}${dt("Description",r.description)}${dt("Amount",r.amount_text)}${dt("Deadline",deadlineDetails)}${dt("Destination",r.destination)}${dt("Research field",r.research_field)}${dt("Duration",r.duration)}
-    <div><h4>Source · added ${fmtD(r.added)}</h4><p>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(host(r.link))}</a>`:"–"} · ${r.source_verified?"verified on the official website":"not verified on the official website"}</p></div></div></div>`;
+     <div><h4>Source · added ${fmtD(r.added)}</h4><p>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(host(link))}</a>`:"–"} · ${r.source_verified?"verified on the official website":"not verified on the official website"}</p></div></div></div>`;
 }
 
 const SORT={deadline:(a,b)=>(a._d==null)-(b._d==null)||(a._d-b._d)||a.foundation.localeCompare(b.foundation,"en"),

@@ -28,6 +28,12 @@ PROJECT = {
 }
 CATS = [c[0] for c in PROJECT["categories"]]
 
+
+def js_json(obj):
+    """Return JSON that is safe to embed in an inline script."""
+    return (json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+            .replace("&", "\\u0026").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
 # Infer the region from the destination. The first match wins.
 REGIONS = [
     ("Worldwide", r"worldwide|any country|all countries|global|internationally|abroad|\bworld\b|anywhere|"
@@ -160,8 +166,13 @@ def main():
               "source_verified", "source_file"]
     with open(ROOT / "grants.csv", "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fields, extrasaction="ignore", delimiter=";"); w.writeheader(); w.writerows(rows)
-    html = (ROOT / "template.html").read_text(encoding="utf-8").replace("/*DATA*/[]", json.dumps(rows, ensure_ascii=False)) \
-        .replace("{{TODAY}}", TODAY.isoformat()).replace("/*META*/{}", json.dumps(meta, ensure_ascii=False))
+    template = (ROOT / "template.html").read_text(encoding="utf-8")
+    replacements = {"/*DATA*/[]": js_json(rows), "{{TODAY}}": TODAY.isoformat(), "/*META*/{}": js_json(meta)}
+    for marker in replacements:
+        if marker not in template:
+            raise ValueError(f"Template is missing required marker: {marker}")
+    html = re.sub("|".join(re.escape(marker) for marker in replacements),
+                  lambda match: replacements[match.group(0)], template)
     (ROOT / "dashboard.html").write_text(html, encoding="utf-8")
     print(len(rows), "listings;", sum(1 for r in rows if r["deadline"]), "with a known deadline")
 

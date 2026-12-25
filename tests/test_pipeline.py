@@ -68,6 +68,27 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("/*META*/{}", html)
         self.assertNotIn("{{TODAY}}", html)
 
+    def test_build_escapes_script_data_and_substitutes_markers_once(self):
+        hostile = '</script><script>alert(1)</script> <!-- {{TODAY}} /*META*/{} \u2028'
+        row = self.record()
+        row.update(foundation=hostile, program=hostile, description=hostile)
+        self.write_data([row])
+        with patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", self.today):
+            with contextlib.redirect_stdout(io.StringIO()):
+                build.main()
+        html = (self.root / "dashboard.html").read_text()
+        self.assertNotIn("</script><script>alert", html)
+        self.assertEqual(html.count("</script>"), html.count("<script"))
+        data_text = html.split("const DATA=", 1)[1].split(";const META=", 1)[0]
+        data = json.loads(data_text)
+        self.assertEqual(data[0]["foundation"], hostile)
+        self.assertEqual(data[0]["program"], hostile)
+        self.assertEqual(data[0]["description"], hostile)
+        meta_text = html.split(";const META=", 1)[1].split(";", 1)[0]
+        self.assertEqual(json.loads(meta_text)["built"], self.today.isoformat())
+        self.assertIn(f'const BUILT=D("{self.today.isoformat()}")', html)
+        self.assertIn("\\u2028", data_text)
+
     def test_report_distinguishes_new_changed_and_unchanged(self):
         future = (date.today() + timedelta(days=10)).isoformat()
         prior = (date.today() + timedelta(days=5)).isoformat()
