@@ -2,6 +2,8 @@
 
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -41,6 +43,27 @@ class ValidateTests(unittest.TestCase):
             json.dumps(records), encoding="utf-8"
         )
 
+    def git(self, *args):
+        return subprocess.check_output(
+            ["git", "-C", str(self.root), *args], text=True,
+            stderr=subprocess.DEVNULL,
+        )
+
+    def commit(self, message):
+        self.git("add", "data")
+        subprocess.check_call(
+            ["git", "-C", str(self.root), "-c", "user.name=t", "-c",
+             "user.email=t@example.invalid", "commit", "-m", message],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+
+    def initialize_git(self):
+        self.git("init", "-q")
+
+    def records(self, count):
+        return [dict(self.record(), program=f"Research visit {index}")
+                for index in range(count)]
+
     def test_valid_record_and_null_optional_values(self):
         row = self.record()
         row["deadline"] = None
@@ -48,7 +71,7 @@ class ValidateTests(unittest.TestCase):
         self.write([row])
         errors, warnings = validate.validate(self.root)
         self.assertEqual(errors, [])
-        self.assertEqual(warnings, [])
+        self.assertTrue(any("Shrink check skipped:" in warning for warning in warnings))
 
     def test_rejects_schema_errors_and_duplicate_keys(self):
         first = self.record()
@@ -80,6 +103,37 @@ class ValidateTests(unittest.TestCase):
         # Small edits are not reported.
         self.assertEqual(validate.suspicious_group_size_changes(
             {"eu.json": 21, "sdu.json": 5}, {"eu.json": 22, "sdu.json": 6}), [])
+
+    @unittest.skipUnless(shutil.which("git"), "git is not installed")
+    def test_git_shrink_warning_and_new_file_do_not_disable_check(self):
+        self.initialize_git()
+        self.write(self.records(12), "group.json")
+        self.commit("baseline")
+        self.write(self.records(4), "group.json")
+        self.write(self.records(1), "new.json")
+
+        _, warnings = validate.validate(self.root)
+        self.assertIn("group.json: group size changed from 12 to 4", warnings)
+
+    @unittest.skipUnless(shutil.which("git"), "git is not installed")
+    def test_git_deleted_file_warning(self):
+        self.initialize_git()
+        self.write(self.records(5), "deleted.json")
+        self.commit("baseline")
+        (self.root / "data" / "deleted.json").unlink()
+        self.write(self.records(1), "remaining.json")
+
+        _, warnings = validate.validate(self.root)
+        self.assertIn("data/deleted.json: group file was deleted (had 5 listings)", warnings)
+
+    @unittest.skipUnless(shutil.which("git"), "git is not installed")
+    def test_single_commit_reports_skipped_shrink_check(self):
+        self.initialize_git()
+        self.write(self.records(1))
+        self.commit("only commit")
+
+        _, warnings = validate.validate(self.root)
+        self.assertTrue(any("Shrink check skipped:" in warning for warning in warnings))
 
 
 if __name__ == "__main__":
