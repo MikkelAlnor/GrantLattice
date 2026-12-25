@@ -39,6 +39,7 @@ section{margin-top:30px}
 .sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .sh h2{margin:0;font-size:18px;letter-spacing:-.015em}
 .sh .mut{font-size:12px}
+.sh.sh-l{justify-content:flex-start;align-items:center}
 /* profile */
 .profile{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--ink2);box-shadow:var(--shadow)}
 .profile .h{font-weight:800;color:var(--ink);font-size:12px;display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
@@ -347,7 +348,7 @@ body.dark .ov{--teal:#2dd4bf}
 
   <section id="tlSec" aria-labelledby="tlH"><div class="sh"><h2 id="tlH">Deadlines in the next 12 months</h2><span class="mut">One dot = one listing · size = maximum amount · uses the filters below</span></div><div class="panel" id="tl"></div></section>
 
-  <section id="netSec"><div class="sh"><h2>Groups and overview</h2><div class="seg" id="netMode" role="group" aria-label="Group the bubbles"><button data-m="cat" class="on" aria-pressed="true">By category</button><button data-m="dest" aria-pressed="false">By destination</button></div></div>
+  <section id="netSec"><div class="sh sh-l"><h2>Groups and overview</h2><div class="seg" id="netMode" role="group" aria-label="Group the bubbles"><button data-m="cat" class="on" aria-pressed="true">By category</button><button data-m="dest" aria-pressed="false">By destination</button></div><button type="button" class="btn2" id="netReset" title="Close the open group, show all groups by category and clear all filters">↺ Reset</button></div>
   <div class="netrow"><div class="panel gb" id="net"><svg id="netSvg" role="img" aria-label="Bubble chart of the listings grouped by category and foundation. The same listings are in the list below."></svg></div>
   <aside class="ov" id="ov" aria-label="Overview of the listings shown"></aside></div></section>
 
@@ -930,8 +931,10 @@ function collapse(){
     others.forEach(o=>o.style.opacity=1-e);inner.style.opacity=Math.max(0,1-q/.35);circ.style.opacity=0},-1,end)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&EXP&&!ANIM){e.preventDefault();collapse()}});
 // mode buttons
-const nm=$("#netMode");
-nm.onclick=e=>{const b=e.target.closest("button");if(!b)return;GM=b.dataset.m;nm.querySelectorAll("button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b))});network(CUR)};
+const nm=$("#netMode"),setMode=m=>{GM=m;nm.querySelectorAll("button").forEach(x=>{const on=x.dataset.m===m;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))})};
+nm.onclick=e=>{const b=e.target.closest("button");if(!b)return;setMode(b.dataset.m);network(CUR)};
+// Reset: back to the starting view from any state (open group, other mode, any filter, a running animation).
+$("#netReset").onclick=()=>{cancelAnimationFrame(NET.gbRaf);ANIM=0;EXP=null;hideTip();setMode("cat");reset()};
 })();
 
 // ---------- overview next to the bubble chart (follows the filters) ----------
