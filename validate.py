@@ -224,6 +224,7 @@ def _git_previous_sizes(root: Path) -> dict[str, int] | None:
             subprocess.check_output(
                 ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
                 text=True,
+                encoding="utf-8",
                 stderr=subprocess.DEVNULL,
             ).strip()
         )
@@ -240,6 +241,7 @@ def _git_previous_sizes(root: Path) -> dict[str, int] | None:
             raw = subprocess.check_output(
                 ["git", "-C", str(top), "show", f"{base}:{relative}"],
                 text=True,
+                encoding="utf-8",
                 stderr=subprocess.DEVNULL,
             )
             records = json.loads(raw)
@@ -282,6 +284,8 @@ def validate(
 
 
 def main(argv: Iterable[str] | None = None) -> int:
+    from build import configure_stdout
+    configure_stdout()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--previous-dir",

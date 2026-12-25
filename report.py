@@ -7,7 +7,7 @@ import json, sys
 from datetime import date
 from pathlib import Path
 
-from build import load, notice_days, project_meta
+from build import configure_stdout, load, notice_days, project_meta
 
 ROOT = Path(__file__).parent
 SNAP = ROOT / "state" / "snapshot.json"
@@ -33,17 +33,18 @@ def report_title():
 
 
 def main():
+    configure_stdout()
     rows, today = load(), date.today()
     snap_now = {key(r): r["deadline"] for r in rows}
     SNAP.parent.mkdir(exist_ok=True)
     if "--baseline" in sys.argv or not SNAP.exists():
-        SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1))
+        SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"Snapshot saved ({len(rows)} listings).")
         if "--baseline" in sys.argv:
             return
         prev = snap_now
     else:
-        prev = json.loads(SNAP.read_text())
+        prev = json.loads(SNAP.read_text(encoding="utf-8"))
 
     new = [r for r in rows if key(r) not in prev]
     changed = [r for r in rows if key(r) in prev and r["deadline"] and prev[key(r)] != r["deadline"]]
@@ -60,8 +61,8 @@ def main():
     report.write_text("\n".join(out), encoding="utf-8")
     (ROOT / "state" / "last_scan.json").write_text(json.dumps({
         "date": today.isoformat(), "new": [key(r) for r in new],
-        "changed": {key(r): prev[key(r)] for r in changed}}, ensure_ascii=False, indent=1))
-    SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1))
+        "changed": {key(r): prev[key(r)] for r in changed}}, ensure_ascii=False, indent=1), encoding="utf-8")
+    SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1), encoding="utf-8")
     print("\n".join(out))
     print(f"\nReport saved: {report}")
 
