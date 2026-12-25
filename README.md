@@ -34,7 +34,7 @@ Open OpenCode → **Open project** → select the `GrantLattice` folder → star
 Read SETUP.md. Configure the weekly scan.
 ```
 
-Answer the questions about your field, planned stay and grant types, or skip them. OpenCode builds the dashboard, schedules the weekly scan and shows when the next scan runs.
+Answer the questions about your field, planned stay and grant types, or skip them. OpenCode builds the dashboard with your profile, schedules the weekly scan and shows when the next scan runs.
 
 > [!IMPORTANT]
 > **Keep this session.** OpenCode sends the weekly reports to it.

@@ -44,7 +44,7 @@ settings in the active file and at the top of `dashboard.html`.
 1. Run `python3 validate.py` in the project folder. Fix any reported data errors before continuing.
 2. Run `python3 build.py`.
 3. Run `python3 report.py --baseline`. This saves the current data as the baseline.
-4. Create the automation with `automation.create` in Code Mode:
+4. List the automations first, e.g. with `automation.list`. If "Weekly scan – GrantLattice" already exists, do not create another one; otherwise create it with `automation.create` in Code Mode:
    ```js
    await tools.automation.create({
      name: "Weekly scan – GrantLattice",
@@ -63,8 +63,9 @@ settings in the active file and at the top of `dashboard.html`.
    - Are you enrolled in a PhD program, or are you seeking a PhD scholarship?
    - Should the search scope be narrow, normal or broad?
 6. If `settings.local.md` does not exist, copy `settings.md` to `settings.local.md`. Update `settings.local.md` with the answers. This file contains private, user-specific preferences; do not upload or commit it.
-7. Confirm the search profile and the next scan time. Explain that the user can pause, change or delete the automation through the session. They can also change the search there.
-8. Offer a test scan: "Run the weekly scan as described in WEEKLY_SCAN.md."
+7. Run `python3 build.py` again. Tell the user to reload `dashboard.html` so its header and profile show the new settings.
+8. Compare the profile with the defaults in `settings.md`. If the research field, university, destinations, grant types or search scope differ, strongly recommend a first scan now: "Run the weekly scan as described in WEEKLY_SCAN.md." The shipped results were collected for the default SDU profile. If the profile matches the defaults, offer the same command as an optional test scan now.
+9. Confirm the search profile and the next scan time. Explain that the user can pause, change or delete the automation through the session. They can also change the search there.
 
 ## Instructions for the OpenCode agent: change the search
 
