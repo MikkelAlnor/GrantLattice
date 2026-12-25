@@ -216,6 +216,73 @@ body.dark .star:hover,body.dark .star[aria-pressed="true"]{color:#bfdbfe;backgro
 @media(max-width:1020px){.kpis{grid-template-columns:repeat(3,1fr)}.row{grid-template-columns:60px minmax(0,1fr) 130px}.added,.act{display:none}.lg{grid-template-columns:1fr 1fr}.det{padding-left:14px}.item.open .det{grid-template-columns:1fr}.pills{align-items:flex-start}}
 @media(max-width:640px){.wrap{padding:0 16px}.pill{white-space:normal}.profile .f{max-width:100%;flex-wrap:wrap}.profile .hint{margin-left:0}.upcoming{grid-auto-columns:minmax(200px,80%)}.tb>*{flex:1 1 100%}.tb .tog{flex:1 1 auto}.kpis{grid-template-columns:1fr 1fr}.row{grid-template-columns:56px minmax(0,1fr)}.amt{display:none}.lg{grid-template-columns:1fr}.hero h1{font-size:26px}}
 @media print{.toolbar,.pills,#tlSec,#netSec,#upSec,details.legend{display:none}.item .det{display:grid!important}.hero{padding:20px 0}.kpis{margin-top:10px}}
+/* list area: filters + results. Wide screens: filters in a sticky sidebar. Narrow screens: filter bar above the list. */
+body.nodata .layout{display:none}
+.fh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.fh h2{margin:0;font-size:15px;letter-spacing:-.01em}
+.fl{display:none}
+.mkio{display:inline-flex;gap:6px;order:3}
+.mkio .linkbtn{border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--card)}
+.mkhint{flex:1 1 100%;order:3;font-size:11px;color:var(--mut);line-height:1.45}
+.results>#listH{margin:22px 0 2px;align-items:center}
+.rh-act{display:flex;gap:8px;flex-wrap:wrap}
+.btn2{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:9px;padding:6px 11px;font-size:12px;font-weight:600}
+.btn2:hover{border-color:var(--accent);color:var(--accent)}
+.cntline{font-size:12px;color:var(--mut);margin-bottom:4px}
+.results>.legend{margin:6px 0 0}
+@media(max-width:1020px){.toolbar{position:static}}
+@media print{.rh-act,.mkio,.mkhint{display:none}}
+@media screen and (min-width:1021px){
+  .wrap{max-width:1320px}
+  .layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:24px;align-items:start;margin-top:34px}
+  .layout>.toolbar{position:sticky;top:16px;margin:0;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none;max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain}
+  body.dark .layout>.toolbar{background:var(--card)}
+  .layout .tb{flex-direction:column;align-items:stretch;gap:0}
+  .layout .tb>*{flex:none}
+  .fl,.layout .mkl{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--mut);margin:16px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
+  .layout .mkf{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .layout .mkf.filtering .mkl{color:var(--accent)}
+  .layout .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:100%}
+  .layout #mk{grid-template-columns:1fr 1fr}
+  .layout .seg button{padding:6px 4px;white-space:nowrap}
+  .layout select{width:100%}
+  .layout .tog,body.dark .layout .tog{border:0;background:none;padding:3px 0}
+  .layout .mkclr{margin-top:6px;align-self:flex-start}
+  .layout .mkio{display:flex;margin-top:8px}.layout .mkio .linkbtn{flex:1;padding:5px 6px}
+  .layout .mkhint{margin-top:6px}
+  .layout .cats{flex-direction:column;align-items:stretch;gap:1px;margin-top:0}
+  .layout .cat,body.dark .layout .cat{border:0;background:none;border-radius:8px;padding:5px 8px;justify-content:flex-start}
+  .layout .cat:hover{background:var(--soft)}
+  .layout .cat b{margin-left:auto}
+  .layout .cats>:not(.cat){margin:4px 8px 0;font-size:11px}
+  .results>#listH{margin-top:0}
+  .results .group:first-of-type{margin-top:14px}
+  .results .row{grid-template-columns:60px minmax(0,1fr) 150px 92px 132px;gap:14px}
+  .results .go{white-space:nowrap}
+}
+/* overview next to the network (follows the filters) */
+.netrow{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch}
+.ov{--teal:#0f766e;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px}
+body.dark .ov{--teal:#2dd4bf}
+.ov-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ov-top h3{margin:0;font-size:14px;letter-spacing:-.01em}
+.ov-f{font-size:11px;color:var(--mut)}
+.ov-lead{font-size:12px;color:var(--mut);margin:2px 0 8px}
+.ov-lead b{color:var(--ink)}
+.ov dl{margin:0;display:grid;grid-template-columns:74px minmax(0,1fr);font-size:12.5px;line-height:1.45}
+.ov dt,.ov dd{margin:0;padding:7px 0;border-top:1px solid var(--line)}
+.ov dt{font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--mut);padding-top:9px}
+.ov dd{color:var(--ink2);min-width:0}
+.ov b{color:var(--ink)}
+.ov .a{display:inline;text-align:left;background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--c,var(--accent));cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:2px}
+.ov .a:hover{text-decoration-color:currentColor}
+.ov .one{display:flex;min-width:0;white-space:nowrap}.ov .one .a{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ov .sep{color:var(--mut);opacity:.6;margin:0 3px}
+.ov .stack{display:flex;height:6px;border-radius:99px;overflow:hidden;margin:3px 0 4px;background:var(--soft)}
+.ov .stack i{display:block;height:100%;cursor:pointer}
+.ov .stack i+i{box-shadow:-1px 0 0 var(--card)}
+.ov .warn{color:var(--amber)}
+@media(max-width:1020px){.netrow{grid-template-columns:1fr}}
 </style></head><body>
 <a class="skip-link" href="#listTop">Skip to the listings</a>
 
@@ -240,17 +307,32 @@ body.dark .star:hover,body.dark .star[aria-pressed="true"]{color:#bfdbfe;backgro
 
   <section id="tlSec" aria-labelledby="tlH"><div class="sh"><h2 id="tlH">Deadlines in the next 12 months</h2><span class="mut">One dot = one listing · size = maximum amount · uses the filters below</span></div><div class="panel" id="tl"></div></section>
 
-  <section id="netSec"><div class="sh"><h2>Network</h2><div class="seg" id="netMode" role="group" aria-label="Group the network"><button data-m="foundation" class="on" aria-pressed="true">By foundation</button><button data-m="cat" aria-pressed="false">By category</button><button data-m="dest" aria-pressed="false">By destination</button><button data-m="foundationCategory" aria-pressed="false">Foundation ↔ category</button></div></div>
-  <div class="panel" id="net"><svg id="netSvg" role="img" aria-label="Network of foundations and listings. The same listings are in the list below."></svg><div class="netinfo" id="netInfo"></div><div class="netlg" id="netLg"></div></div></section>
+  <section id="netSec"><div class="sh"><h2>Network and overview</h2><div class="seg" id="netMode" role="group" aria-label="Group the network"><button data-m="foundation" class="on" aria-pressed="true">By foundation</button><button data-m="cat" aria-pressed="false">By category</button><button data-m="dest" aria-pressed="false">By destination</button><button data-m="foundationCategory" aria-pressed="false">Foundation ↔ category</button></div></div>
+  <div class="netrow"><div class="panel" id="net"><svg id="netSvg" role="img" aria-label="Network of foundations and listings. The same listings are in the list below."></svg><div class="netinfo" id="netInfo"></div><div class="netlg" id="netLg"></div></div>
+  <aside class="ov" id="ov" aria-label="Overview of the listings shown"></aside></div></section>
 
-  <div class="toolbar" id="listTop"><div class="tb">
-    <div class="search"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" aria-label="Search the listings" placeholder="Search foundation, program, country or research field …"></div>
+  <div class="layout">
+  <aside class="toolbar" id="listTop" aria-label="Filters">
+  <div class="fh"><h2>Filters</h2><button type="button" class="linkbtn" id="reset">Reset filters</button></div>
+  <div class="tb">
+    <div class="search"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" aria-label="Search the listings" placeholder="Search foundation, country, field …"></div>
+    <div class="fl" aria-hidden="true">Deadline</div>
     <div class="seg" id="hz" role="group" aria-label="Deadline time range"></div>
+    <div class="fl" aria-hidden="true">Sort by</div>
     <select id="sort" aria-label="Sort the listings"><option value="deadline">Sort: deadline</option><option value="added">Sort: recently added</option><option value="amount">Sort: highest amount</option><option value="foundation">Sort: foundation A–Z</option></select>
+    <div class="fl" aria-hidden="true">Show only</div>
     <label class="tog"><input type="checkbox" id="onlynew"> New/changed only</label>
     <label class="tog"><input type="checkbox" id="verified"> Verified only</label>
-    <div class="mkf" id="mkF"><span class="mkl" id="mkL" aria-hidden="true">My status</span><div class="seg" id="mk" role="group" aria-label="Filter by my status"></div><button type="button" class="mkclr" id="mkClr" hidden>✕ Show all</button></div>
-  </div><div class="cats" id="cats" role="group" aria-label="Categories"></div></div>
+    <div class="mkf" id="mkF"><span class="mkl" id="mkL" aria-hidden="true">My status</span><div class="seg" id="mk" role="group" aria-label="Filter by my status"></div><button type="button" class="mkclr" id="mkClr" hidden>✕ Show all</button>
+      <div class="mkio"><button type="button" class="linkbtn" id="mkSave" title="Download your marks and notes as grantlattice-marks.json">Save my marks</button><button type="button" class="linkbtn" id="mkLoad" title="Merge marks and notes from a saved file">Load my marks</button><input type="file" id="mkFile" accept=".json,application/json" hidden aria-label="Choose a marks file"></div>
+      <div class="mkhint">Save the file as <code>state/marks.json</code> in the GrantLattice folder. The next build and the weekly report then use your marks, and other browsers get them too. <span id="mkMsg" role="status"></span></div></div>
+    <div class="fl" aria-hidden="true">Categories</div>
+    <div class="cats" id="cats" role="group" aria-label="Categories"></div>
+  </div></aside>
+
+  <div class="results">
+  <div class="sh" id="listH"><h2>All listings</h2><div class="rh-act"><button type="button" class="btn2" id="csv" title="Download the listings shown as a CSV file">⤓ Export CSV</button><button type="button" class="btn2" id="ics" title="Download the deadlines of the listings shown as calendar events">📅 Add to calendar</button></div></div>
+  <div class="cntline"><span id="cnt" aria-live="polite"></span></div>
 
   <details class="legend"><summary>ⓘ What do the categories and labels mean?</summary>
     <div class="lg" id="lg"></div>
@@ -264,9 +346,8 @@ body.dark .star:hover,body.dark .star[aria-pressed="true"]{color:#bfdbfe;backgro
     </div>
   </details>
 
-  <div class="sh" id="listH" style="margin-top:22px"><h2>All listings</h2><span class="mut"><span id="cnt" aria-live="polite"></span> · <button class="linkbtn" id="csv">Export selection (CSV)</button> · <button class="linkbtn" id="ics" title="Download the deadlines of the listings shown as calendar events">Export to calendar (.ics)</button> · <button class="linkbtn" id="mkSave" title="Download your marks and notes as grantlattice-marks.json">Save my marks</button> · <button class="linkbtn" id="mkLoad" title="Merge marks and notes from a saved file">Load my marks</button><input type="file" id="mkFile" accept=".json,application/json" hidden aria-label="Choose a marks file"> · <button class="linkbtn" id="reset">Reset filters</button></span></div>
-  <div class="mut" style="font-size:11px;margin:-4px 0 8px;text-align:right">Save the marks file as <code>state/marks.json</code> in the GrantLattice folder. The next build and the weekly report then use it, and other browsers get your marks too. <span id="mkMsg" role="status"></span></div>
   <div id="list"></div>
+  </div></div>
 
   <footer>OpenCode research agents collect data and update it every <span id="footer-schedule">Monday at 07:00</span>.<br>
   Amounts use these DKK exchange rates: <span id="footer-rates">EUR×7.46 · USD×6.9 · GBP×8.6 · CHF×7.9 · JPY×0.046</span>. Always check deadlines, amounts and requirements on the official website before applying.<br>
@@ -450,7 +531,7 @@ function mkbar(){const n={all:0,interested:0,applied:0,skip:0,none:0,noskip:0};
   DATA.forEach(r=>{if(!isShown(r)||!match(r,false,true))return;const m=mark(r);n.all++;n[m||"none"]++;if(m!=="skip")n.noskip++});
   document.querySelectorAll("#mk button").forEach(b=>{const v=b.dataset.mk,on=v===S.mk;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.querySelector(".n").textContent=`(${n[v]})`});
   const f=S.mk!=="all";$("#mkF").classList.toggle("filtering",f);$("#mkClr").hidden=!f}
-function render(){const shown=DATA.filter(isShown);CUR=shown.filter(r=>match(r)).sort(SORT[S.sort]);syncUI();cats();timeline(CUR);network(CUR);list(CUR);
+function render(){const shown=DATA.filter(isShown);CUR=shown.filter(r=>match(r)).sort(SORT[S.sort]);syncUI();cats();timeline(CUR);overview(CUR);network(CUR);list(CUR);
   $("#cnt").innerHTML=`Showing ${CUR.length} of ${shown.length}`+(HIDDEN.length?` · <span class="mut">${HIDDEN.length} listings hidden by your profile (${esc(hiddenWhy())}) <button class="linkbtn" id="showHidden">${SHOW_HIDDEN?"Hide":"Show"}</button></span>`:"");
   const b=$("#showHidden");if(b)b.onclick=()=>{SHOW_HIDDEN=!SHOW_HIDDEN;CATS=catsNow();S.cats=new Set(CATS);render()}}
 function reset(){S=S0();render()}
@@ -543,7 +624,7 @@ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{timeli
 let NM="foundation",NET={raf:0};const NP={hh:80,hl:15,ll:6,gx:.04,gy:.07,k:.06,kl:.25,hub:60,hubFK:100};const POS=new Map();
 function network(rows){
   cancelAnimationFrame(NET.raf);
-  const el=$("#net"),svg=$("#netSvg"),W=Math.max(320,el.clientWidth),H=W<700?520:Math.round(Math.min(660,Math.max(480,W*.5)));
+  const el=$("#net"),svg=$("#netSvg"),W=Math.max(320,el.clientWidth),ovH=matchMedia("(min-width:1021px)").matches?$("#ov").offsetHeight-2:0,H=Math.max(ovH,W<700?520:Math.round(Math.min(660,Math.max(480,W*.5))));
   const V=NOTICE,nodes=[],links=[],idx={},lm={};
   const hub=(id,label,type,color)=>{if(!(id in idx)){idx[id]=nodes.length;nodes.push({id,label,type,color,n:0})}return nodes[idx[id]]};
   rows.forEach(r=>{
@@ -607,6 +688,39 @@ function network(rows){
   svg.onpointerleave=()=>{if(!drag){hi(null);tip.style.display="none"}};
 }
 $("#netMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;NM=b.dataset.m;document.querySelectorAll("#netMode button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b))});network(CUR)};
+
+// ---------- overview next to the network (follows the filters) ----------
+function overview(R){
+  const el=$("#ov"),shown=DATA.filter(isShown),SEP='<span class="sep">·</span>';
+  const pl=(n,w)=>`${n} ${n===1?w:w+"s"}`,A=(act,txt,c)=>`<button type="button" class="a" data-act="${esc(act)}"${c?` style="--c:${c}"`:""}>${txt}</button>`;
+  let h=`<div class="ov-top"><h3>At a glance</h3><span class="ov-f">${R.length!==shown.length?`Filtered: ${R.length} of ${shown.length} · ${A("reset","show all")}`:"All listings"}</span></div>`;
+  if(!R.length){el.innerHTML=h+`<p class="ov-lead">No listings match the filters.</p>`;return}
+  const withD=R.filter(r=>r._d).sort((a,b)=>a._d-b._d),noD=R.length-withD.length,row=(k,v)=>{h+=`<dt>${k}</dt><dd>${v}</dd>`};
+  h+=`<p class="ov-lead"><b>${pl(R.length,"listing")}</b> from <b>${pl(new Set(R.map(r=>r.foundation)).size,"foundation")}</b> · ${withD.length} with a deadline${noD?`, ${A("hz:none",noD+" open")}`:""}</p><dl>`;
+  const next=withD[0],soon=withD.filter(r=>r._days<=NOTICE).length;
+  if(next)row("Next",`<div class="one">${A("jump:"+next._i,esc(next.foundation))}</div>${fmtD(next._d,{day:"numeric",month:"short"})} (${cdText(next._days)})`);
+  const mc=Array(12).fill(0);withD.forEach(r=>{const m=(r._d.getFullYear()-TODAY.getFullYear())*12+r._d.getMonth()-TODAY.getMonth();if(m>=0&&m<12)mc[m]++});
+  const mx=Math.max(...mc),busy=new Date(TODAY.getFullYear(),TODAY.getMonth()+mc.indexOf(mx),1).toLocaleDateString("en-GB",{month:"long"});
+  row("Soon",(soon?A("hz:"+NOTICE,`${soon} in ${NOTICE} days`,"var(--red)"):`none in ${NOTICE} days`)+(mx>1?`${SEP}busiest: <b>${busy}</b> (${mx})`:""));
+  const cc={};R.forEach(r=>cc[r.category]=(cc[r.category]||0)+1);const ce=Object.entries(cc).sort((a,b)=>b[1]-a[1]);
+  row("Type",`<div class="stack" aria-hidden="true">${ce.map(([c,n])=>`<i data-act="cat:${esc(c)}" title="${esc(c)}: ${n}" style="width:${n/R.length*100}%;background:${COL[c]}"></i>`).join("")}</div>`+
+    ce.slice(0,3).map(([c,n])=>A("cat:"+c,`${esc(c)} ${n}`,COL[c])).join(SEP)+(ce.length>3?`${SEP}+${ce.length-3} more`:""));
+  const rc={};R.forEach(r=>{const g=r.region||"Unspecified";rc[g]=(rc[g]||0)+1});const ww=rc.Worldwide||0;
+  const re=Object.entries(rc).filter(([g])=>g!=="Worldwide"&&g!=="Unspecified").sort((a,b)=>b[1]-a[1]).slice(0,3);
+  row("Where",[ww&&A("q:Worldwide",`${ww} worldwide`,"var(--teal)"),...re.map(([g,n])=>A("q:"+g,`${esc(g)} ${n}`,"var(--teal)"))].filter(Boolean).join(SEP)||"–");
+  const am=R.map(r=>r.amount_max_dkk).filter(v=>v>0).sort((a,b)=>a-b);
+  if(am.length){const top=R.find(r=>r.amount_max_dkk===am[am.length-1]);row("Amount",`typical <b>${fmtK(am[Math.floor((am.length-1)/2)])}</b>${SEP}max ${A("jump:"+top._i,fmtK(top.amount_max_dkk))}`)}
+  const nw=R.filter(r=>r.status==="new").length,ch=R.filter(r=>r.status&&r.status!=="new").length,un=R.filter(r=>!r.source_verified).length;
+  row("Changed",nw||ch?A("new",[nw&&`${nw} new`,ch&&pl(ch,"changed deadline")].filter(Boolean).join(", "),"var(--green)")+" since last scan":"nothing since last scan");
+  if(un)row("Check",`<b class="warn">${un}</b> not confirmed on the official site`);
+  const mi=R.filter(r=>mark(r)==="interested").length,ma=R.filter(r=>mark(r)==="applied").length;
+  row("Shortlist",mi||ma?[mi&&A("mk:interested",`★ ${mi} interested`),ma&&A("mk:applied",`✓ ${ma} applied`)].filter(Boolean).join(SEP):`empty <span class="mut">· click ☆ on a listing</span>`);
+  el.innerHTML=h+"</dl>"}
+// Clicking a highlighted part applies that filter (or opens the listing). The page does not scroll, so the change is visible here.
+$("#ov").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;const [k,...v]=b.dataset.act.split(":"),x=v.join(":");
+  if(k==="jump")return jump(+x);if(k==="reset")return reset();
+  if(k==="hz")S.hz=x;else if(k==="cat")S.cats=new Set([x]);else if(k==="q")S.q=x;else if(k==="new")S.onlynew=true;else if(k==="mk")S.mk=x;
+  render()};
 
 if(!DATA.length){document.body.classList.add("nodata");$("#first").hidden=false}
 header();render();

@@ -2,6 +2,15 @@
 
 All notable changes to GrantLattice are in this file. The newest version is first. The version number is in the `VERSION` file.
 
+## [Unreleased]
+
+### Added
+- **At a glance.** A compact overview next to the network: next deadline, deadlines soon and the busiest month, grant types, destinations, amounts, changes since the last scan, unconfirmed listings and your shortlist. It follows the filters. Click a highlighted part to filter or to open the listing.
+
+### Changed
+- **Filters in a sidebar.** On wide screens the filters are in a sticky panel to the left of the list, in labelled groups. "Save my marks" and "Load my marks" are now in the My status group. On narrow screens the filter bar stays above the list.
+- The list header has **Export CSV** and **Add to calendar** buttons. The page is a little wider (1320 px).
+
 ## [1.0.2] - 2026-12-25
 
 ### Added
