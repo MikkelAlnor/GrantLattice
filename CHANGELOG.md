@@ -11,6 +11,12 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 - **Bubble chart instead of the network graph.** One circle per category (or destination, with "By destination"), with the foundations and one dot per listing inside. Click a circle: it opens into a panel with the full foundation names, as large as the space allows. "Show these in the list" filters the list. "← All groups", Esc or a click on the background goes back to all groups. **↺ Reset** next to the title always returns to the starting view: all groups by category, no filters.
 - **Filters in a sidebar.** On wide screens the filters are in a sticky panel to the left of the list, in labelled groups. "Save my marks" and "Load my marks" are now in the My status group. On narrow screens the filter bar stays above the list.
 - The list header has **Export CSV** and **Add to calendar** buttons. The page is a little wider (1320 px).
+- **One meaning per colour.** Colours now show only the grant type, and red means the deadline is soon (solid red within the urgent days, light red within the notice days). Orange dates are gone. Badges, marks, links, buttons, destinations and the header are neutral grey or black. The user guide follows the same rule.
+- **Grey dark mode.** Dark mode uses neutral greys instead of blue-grey. Grant-type names are lighter in dark mode, so they are easier to read.
+- **General header.** The header now explains what GrantLattice does. It no longer shows your research fields or your university. The weekly report title still names your research fields.
+- **Search profile in the header.** The search profile is a button next to Last scan, Next scan and the theme button. Click it to see the full profile. The four buttons form a 2 × 2 grid.
+- **Shorter top of the page.** The five key numbers are one slim strip. Upcoming deadlines are five compact cards plus a "in the next 3 months" card that filters the list. "Groups and overview" (bubble chart and At a glance) is folded by default; click the title to open it. The dashboard remembers when you open it.
+- The README images (preview, quick start, logo) show the new look.
 
 ## [1.0.2] - 2026-12-25
 

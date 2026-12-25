@@ -4,7 +4,7 @@
 
 GrantLattice collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) runs a weekly scan: AI agents check the foundations' websites and update your listings. GrantLattice starts with no listings. The first scan collects them for your own search profile.
 
-<p align="center"><img src="docs/preview.png" alt="GrantLattice dashboard: key numbers, upcoming deadlines and a 12-month timeline" width="100%"></p>
+<p align="center"><img src="docs/preview.png" alt="GrantLattice dashboard: key numbers, upcoming deadlines, a 12-month timeline and the list of listings with filters" width="100%"></p>
 
 ## Quick start
 
@@ -23,12 +23,14 @@ You need the OpenCode desktop app with a model that can search the web, and Pyth
 
 | Feature | What it does |
 |---|---|
-| **Upcoming deadlines** | The next deadlines as cards, with counts for the next 30 days and 3 months. |
-| **12-month timeline and bubble chart** | One dot per listing on the timeline. The bubble chart groups the foundations by category or destination. Click a group to see all foundation names. An *At a glance* card sums up the listings shown. |
+| **Upcoming deadlines** | The next five deadlines as cards. A strip above them counts deadlines in the next 30 days and 3 months, new and changed listings, and the totals. |
+| **12-month timeline and bubble chart** | One dot per listing on the timeline. Open *Groups and overview* to see the bubble chart, which groups the foundations by category or destination. Click a group to see all foundation names. An *At a glance* card sums up the listings shown. |
 | **Searchable list** | Search and filter by foundation, country, field, time range or category. Each listing links to the official website. Export the selection to CSV or to a calendar file (`.ics`). |
 | **Your shortlist** | Mark listings as Interested, Applied or Skip, and add notes. Save your marks to `state/marks.json` to keep them. |
 | **What changed** | `NEW` and `CHANGED DEADLINE` badges show what the latest scan changed. |
 | **Deadline types** | Badges show listings with recurring or rolling deadlines. |
+| **Search profile** | The 🔎 *Search profile* button in the header shows the search your listings follow. |
+| **Clear colours** | Each colour shows a grant type. Red means the deadline is soon. Light and dark mode. |
 | **Weekly scan** | Every Monday at 07:00 by default, you get a report on new listings, changed deadlines and deadlines in the next 30 days. |
 
 Grant types: research stays abroad, conferences, courses and summer schools, PhD scholarships and project costs. Coverage: Danish, Nordic, European and international programs, plus internal university funds. The default search profile is biochemistry and natural sciences at SDU. You can change the field and the university by telling OpenCode. Listings that your search profile excludes stay in your data. The dashboard hides them, and the **Show** button displays them again.

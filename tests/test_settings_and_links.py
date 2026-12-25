@@ -43,20 +43,22 @@ class SettingsTests(unittest.TestCase):
         with patch.object(build, "ROOT", self.root):
             meta = build.project_meta()
             title = report.report_title()
-        self.assertEqual(meta["eyebrow"], "For PhD students · history, art history, archaeology")
-        self.assertNotIn("SDU", meta["subtitle"])
-        self.assertNotIn("internal funds", meta["subtitle"])
+        self.assertEqual(meta["focus"], "history, art history, archaeology")
+        # The dashboard header is general and has nothing from the profile.
+        self.assertEqual(meta["eyebrow"], build.PROJECT["eyebrow"])
+        self.assertEqual(meta["subtitle"], build.PROJECT["subtitle"])
+        self.assertNotIn("history", meta["eyebrow"] + meta["subtitle"])
         self.assertEqual(meta["active_categories"], ["Research stay abroad", "Conference/travel"])
         self.assertIn("GrantLattice", title)
         self.assertIn("history", title)
 
-    def test_internal_funds_name_the_university(self):
+    def test_header_does_not_name_the_university(self):
         (self.root / "settings.md").write_text(
             "- **University / faculty:** University of Copenhagen – SCIENCE\n- **Internal university funds:** yes\n",
             encoding="utf-8")
         with patch.object(build, "ROOT", self.root):
             meta = build.project_meta()
-        self.assertIn("internal funds at the University of Copenhagen.", meta["subtitle"])
+        self.assertNotIn("Copenhagen", meta["eyebrow"] + meta["subtitle"])
         self.assertEqual(meta["active_categories"], build.CATS)
 
     def test_schedule_defaults_and_meta(self):

@@ -62,7 +62,7 @@ def snapshot_row(value):
 def report_title():
     """Build the report title from the project name and the active profile."""
     p = project_meta()
-    focus = p["eyebrow"].split("·", 1)[-1].strip()
+    focus = p["focus"]
     return f"{p['title']} weekly report ({focus})"
 
 

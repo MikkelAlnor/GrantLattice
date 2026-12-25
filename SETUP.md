@@ -72,7 +72,7 @@ The project ships `opencode.json`. It pre-approves what the weekly scan needs: t
    Rules for users outside SDU:
    - If the user's university is not SDU, keep the `sdu` group on. It then covers the internal funds of the user's own university (see WEEKLY_SCAN.md). Keep **Internal university funds** at `yes` unless the user says no.
    - The `dk_major` and `dk_grants` groups hold Danish foundations. If the user's university is outside Denmark, tell the user that these groups may not apply. The user can switch them off.
-5. Run `python3 build.py` again, so the dashboard header and profile show the new settings.
+5. Run `python3 build.py` again, so the search profile in the dashboard shows the new settings.
 6. Create the automation. List the automations first, e.g. with `automation.list`. If "Weekly scan – GrantLattice" already exists, do not create another one. Update it with `automation.update` if its schedule differs from the settings. Otherwise create it with `automation.create` in Code Mode.
    Build the cron from the Schedule section of the active settings file:
    - Minute and hour come from **Scan time** (HH:MM).

@@ -15,9 +15,13 @@ RATES = {"EUR": 7.46, "USD": 6.9, "GBP": 8.6, "CHF": 7.9, "JPY": 0.046}
 # ---------------------------------------------------------------- project settings
 PROJECT = {
     "title": "GrantLattice",
-    "eyebrow": "For PhD students · natural sciences, biochemistry & molecular biology",
-    "subtitle": "Grants for research stays abroad, conferences, courses and PhD projects. "
-                "Includes Danish, Nordic, European and international programs, plus internal university funds.",
+    # The dashboard header is general: it explains the app and has nothing from the search profile.
+    "eyebrow": "Grant finder for PhD students",
+    "subtitle": "Find grants for your PhD in one place: research stays abroad, conferences, courses, scholarships "
+                "and project costs. Every week, GrantLattice checks the foundations' websites, updates the list "
+                "and shows your upcoming deadlines.",
+    # Research fields of the active profile. Only the weekly report title uses them.
+    "focus": "natural sciences, biochemistry & molecular biology",
     "hint": 'Change the search in OpenCode. Example: "Search only for stays in the USA."',
     "categories": [
         ["Research stay abroad", "#2563eb", "Research or exchange at a laboratory abroad, usually for 1–12 months. "
@@ -26,7 +30,7 @@ PROJECT = {
         ["Course/summer school", "#0891b2", "Fees, travel and accommodation for PhD courses, workshops, summer schools and training schools."],
         ["PhD scholarship", "#7c3aed", "Funding for the PhD program, including salary or a stipend. The student or supervisor applies."],
         ["Project costs", "#059669", "Funding for consumables, analyses, access to facilities and small equipment for the PhD project."],
-        ["Other", "#64748b", "Awards, networks and programs outside the other categories."],
+        ["Other", "#737373", "Awards, networks and programs outside the other categories."],
     ],
     "profile_fields": [["Research fields", "Research fields"], ["Planned stay", "Planned stay"],
                        ["Destinations", "Destinations"], ["Grant types", "Grant types"],
@@ -113,20 +117,13 @@ def read_version():
 
 
 def project_meta(s=None):
-    """Return PROJECT with the header text and active categories taken from the settings."""
+    """Return PROJECT with the profile focus (for the report title) and the active categories from the settings."""
     s = settings() if s is None else s
     p = dict(PROJECT)
     fields = re.sub(r"\s*\(.*?\)", "", s.get("Research fields", ""))
     parts = [x.strip() for x in re.split(r",|\band\b", fields) if x.strip()]
     if parts:
-        p["eyebrow"] = "For PhD students · " + ", ".join(parts[:3]) + (" and more" if len(parts) > 3 else "")
-    uni = re.split(r"\s+[–—-]\s+", s.get("University / faculty", ""))[0].strip()
-    if uni.lower().startswith("university"):
-        uni = "the " + uni
-    internal = next((v for k, v in s.items() if k.lower().startswith("internal")), "yes")
-    p["subtitle"] = ("Grants for research stays abroad, conferences, courses and PhD projects. "
-                     "Includes Danish, Nordic, European and international programs"
-                     + (f", plus internal funds at {uni}." if uni and internal.lower().startswith("y") else "."))
+        p["focus"] = ", ".join(parts[:3]) + (" and more" if len(parts) > 3 else "")
     types = s.get("Grant types", "")
     active = [c for c in CATS if c.lower() in types.lower()]
     p["active_categories"] = active or CATS
