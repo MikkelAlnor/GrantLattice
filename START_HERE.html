@@ -57,6 +57,7 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 <li>Copy this command into the session. Then push Enter:
 <div class="cmd"><span id="c1">Read SETUP.md. Configure the weekly scan.</span><button onclick="cp('c1',this)">Copy</button></div></li>
 <li>Answer the questions about your field, your planned stay abroad and the grant types that you want. You can also skip the questions. Your answers become your search profile.</li>
+<li>Choose a foundation list. The <b>standard list</b> is made for biochemistry and natural sciences in Denmark. If you choose <b>Build a list from my goal</b>, describe your goal in 1–3 sentences. OpenCode then finds foundations for your field and university and shows you the list. You can accept it or change it.</li>
 <li>The file <code>opencode.json</code> pre-approves what the weekly scan needs, so it can run without questions. If OpenCode still asks for permission during setup, click <b>Allow</b>. This can happen if your own global OpenCode settings are stricter.</li>
 <li>OpenCode tells you the date of the next weekly scan.</li>
 <li>Then OpenCode asks if it should run the first scan now. Choose <b>Yes</b>. The first scan takes about 10–20 minutes. When it is done, open <code>dashboard.html</code> in your browser.</li>
@@ -96,14 +97,16 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 <div class="cmd"><span id="c5">I am a PhD student in history at Aarhus University. Search for humanities grants. Exclude internal university funds.</span><button onclick="cp('c5',this)">Copy</button></div>
 <div class="cmd"><span id="c6">Warn me 60 days before a deadline.</span><button onclick="cp('c6',this)">Copy</button></div>
 <div class="cmd"><span id="c7">Run the weekly scan on Fridays at 09:00.</span><button onclick="cp('c7',this)">Copy</button></div>
-<div class="cmd"><span id="c8">Search wider. Also find new foundations that are not on the list.</span><button onclick="cp('c8',this)">Copy</button></div></li>
+<div class="cmd"><span id="c8">Search wider. Also find new foundations that are not on the list.</span><button onclick="cp('c8',this)">Copy</button></div>
+<div class="cmd"><span id="c9">Build a new foundation list. My goal: a 6-month stay in a structural biology lab in the USA.</span><button onclick="cp('c9',this)">Copy</button></div></li>
 <li>Read the change that OpenCode shows you.</li>
 <li>If you want new results now, write: <i>"Run the scan now."</i></li>
 </ol>
 <p>The <b>search scope</b> sets how widely the scan searches:</p>
-<ul><li><b>narrow:</b> Update only foundations already on the list.</li>
-<li><b>normal:</b> Update known foundations. Find relevant new listings within the foundation groups.</li>
-<li><b>broad:</b> Search actively for new grants and programs, including those outside the known groups.</li></ul>
+<ul><li><b>narrow:</b> Update only the foundations on your list. The scan adds at most 3 new foundations.</li>
+<li><b>normal:</b> Update the foundations on your list and add new programs within each group. The scan adds at most 10 new foundations.</li>
+<li><b>broad:</b> Like normal, but the search for new foundations uses more sources. The scan adds at most 25 new foundations.</li></ul>
+<p>Every scan looks for <b>new foundations</b> that match your profile. The weekly report lists them under "New foundations". To stop one, write <i>"Exclude &lt;foundation&gt;"</i>. To stop the search for new foundations, write <i>"Stop the search for new foundations."</i></p>
 <div class="note"><b>NOTE:</b> The default search profile is for biochemistry and natural sciences at SDU. You can change the field and the university. The change starts at the next scan. Your search profile is in <code>settings.local.md</code>. This file stays on your computer. You can also see it at the top of the dashboard.</div>
 </section>
 
@@ -132,8 +135,8 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 </section>
 
 <section><h2>9. What it costs</h2>
-<p>GrantLattice is free. The AI models cost money. The weekly scan starts 7 research agents in parallel. 5 agents use a small model (such as Claude Haiku). 2 agents use a mid-size model (such as Claude Sonnet). If these models are not available, OpenCode uses the cheapest model that can fetch web pages and search the web.</p>
-<p>One real scan (2026-12-23) used these amounts for the 7 agents together:</p>
+<p>GrantLattice is free. The AI models cost money. The weekly scan starts up to 8 research agents in parallel. 5 agents use a small model (such as Claude Haiku). 3 agents use a mid-size model (such as Claude Sonnet). One of them looks for new foundations. If these models are not available, OpenCode uses the cheapest model that can fetch web pages and search the web.</p>
+<p>One real scan with 7 agents (2026-12-23, before the search for new foundations existed) used these amounts together:</p>
 <ul><li>About 1.8 million cached input tokens.</li><li>About 0.3 million cache-write tokens.</li><li>About 30,000 output tokens.</li></ul>
 <p>The coordinating session adds more. The amount depends on its model.</p>
 <ul><li><b>Pay-as-you-go API pricing:</b> A weekly scan costs roughly USD 1–3. It costs more if the coordinating session uses a large model. The first scan can cost more, because it builds every list from scratch.</li>

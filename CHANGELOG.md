@@ -5,10 +5,14 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 ## [Unreleased]
 
 ### Added
+- **Foundation lists in the profile.** The foundations of each group are now part of the search profile instead of the scan instructions. Setup asks for a foundation list: the **standard list** (biochemistry and natural sciences in Denmark) or **Build a list from my goal**. With the second option, you describe your goal and a research agent builds lists for your field and university. You confirm the list before the first scan. Later you can say "Build a new foundation list", "Use the standard foundation list" or "Add <foundation> to my list".
+- **Search for new foundations on every scan.** A new `discovered` group has one agent that looks for foundations outside your list. It adds at most 3 (narrow), 10 (normal) or 25 (broad) per scan to `data/discovered.json`. The weekly report has a new "New foundations" section. Say "Exclude <foundation>" to stop one, or "Stop the search for new foundations" to switch the group off.
+- The search profile in the dashboard shows **Goal** and **Foundation list**.
 - **At a glance.** A compact overview next to the bubble chart: next deadline, deadlines soon and the busiest month, grant types, destinations, amounts, changes since the last scan, unconfirmed listings and your shortlist. It follows the filters. Click a highlighted part to filter or to open the listing.
 - **Save reminder for marks.** When 3 or more listings have marks or notes that are not in a saved file yet, a note under **Save my marks** reminds you to save them, and the button stands out. Marks that match `state/marks.json` count as saved. **Later** hides the note until 3 more listings change.
 
 ### Changed
+- The scan instructions no longer name biochemistry fields or foundations. The agents search for the fields, university and goal in your profile. A settings file without foundation lists (from an earlier version) uses the standard list, and the search for new foundations is on.
 - **Bubble chart instead of the network graph.** One circle per category (or destination, with "By destination"), with the foundations and one dot per listing inside. Click a circle: it opens into a panel with the full foundation names, as large as the space allows. "Show these in the list" filters the list. "← All groups", Esc or a click on the background goes back to all groups. **↺ Reset** next to the title always returns to the starting view: all groups by category, no filters.
 - **Filters in a sidebar.** On wide screens the filters are in a sticky panel to the left of the list, in labelled groups. "Save my marks" and "Load my marks" are now in the My status group. On narrow screens the filter bar stays above the list.
 - The list header has **Export CSV** and **Add to calendar** buttons. The page is a little wider (1320 px).

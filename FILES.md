@@ -15,9 +15,9 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 
 | File or folder | Purpose |
 |---|---|
-| `data/*.json` | Your listings, one file per foundation group. The first scan creates them. Git ignores them. |
+| `data/*.json` | Your listings, one file per foundation group. `data/discovered.json` holds the new foundations that the scan finds. The first scan creates the files. Git ignores them. |
 | `settings.local.md` | Your private search profile. Git ignores it. |
-| `settings.md` | The shared default search profile. The scripts use it only when `settings.local.md` is missing. It also defines the search scope (narrow, normal, broad). |
+| `settings.md` | The shared default search profile. The scripts use it only when `settings.local.md` is missing. It holds the standard foundation list and defines the search scope (narrow, normal, broad). |
 | `state/` | Scan history. Git ignores this folder. See below. |
 
 ### The `state/` folder

@@ -34,9 +34,12 @@ PROJECT = {
     ],
     "profile_fields": [["Research fields", "Research fields"], ["Planned stay", "Planned stay"],
                        ["Destinations", "Destinations"], ["Grant types", "Grant types"],
-                       ["Stay duration", "Stay duration"], ["Search scope", "Search scope"]],
+                       ["Stay duration", "Stay duration"], ["Search scope", "Search scope"],
+                       ["Goal", "Goal"], ["Foundation list", "Foundation list"]],
 }
 CATS = [c[0] for c in PROJECT["categories"]]
+# Shown when the settings file has no such line. Settings files without foundation lists use the standard list.
+PROFILE_DEFAULTS = {"Foundation list": "standard"}
 
 
 def js_json(obj):
@@ -402,7 +405,7 @@ def main():
         why = hide_reason(r, pf)
         if why: r["hidden"] = why
     meta = {"version": read_version(), "built": TODAY.isoformat(), "last_scan": scan["date"], **scan_meta(s, notice), "project": project_meta(s),
-            "profile": [[label, s.get(k, "")] for k, label in PROJECT["profile_fields"]]}
+            "profile": [[label, s.get(k) or PROFILE_DEFAULTS.get(k, "")] for k, label in PROJECT["profile_fields"]]}
     marks = saved_marks()
     if marks:
         meta["saved_marks"] = marks

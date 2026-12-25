@@ -20,7 +20,7 @@ Requirements: Python 3.8 or newer and an OpenCode model with web search. Current
 Every week, the session receives the prompt below. By default this is Monday at **07:00 (Europe/Copenhagen)**. The Schedule section of the settings sets the day, time and time zone. The prompt is: "Run the weekly scan as described in WEEKLY_SCAN.md."
 
 OpenCode:
-1. Starts research agents using Haiku or Sonnet.
+1. Starts research agents using Haiku or Sonnet. One agent per foundation group checks the known foundations. One more agent looks for new foundations that match the profile.
 2. Updates `data/`.
 3. Rebuilds the dashboard.
 4. Sends a report to the session.
@@ -28,7 +28,7 @@ OpenCode:
 
 The computer and OpenCode must be on. A missed scan runs when OpenCode next starts.
 
-**Cost:** The scan runs 7 research agents in parallel: 5 on a small model (such as Claude Haiku) and 2 on a mid-size model (such as Claude Sonnet). A real scan used about 1.8 million cached input tokens, 0.3 million cache-write tokens and 30,000 output tokens for the 7 agents. The coordinating session adds more. With pay-as-you-go API pricing, a weekly scan costs roughly USD 1–3. It costs more if the coordinating session uses a large model. The first scan can cost more, because it builds every list from scratch. With a subscription plan, the scan counts toward the usage limits of the plan. These numbers are estimates. The usage page of the provider shows the real cost.
+**Cost:** The scan runs up to 8 research agents in parallel: 5 on a small model (such as Claude Haiku) and 3 on a mid-size model (such as Claude Sonnet). A real scan with 7 agents, before the search for new foundations existed, used about 1.8 million cached input tokens, 0.3 million cache-write tokens and 30,000 output tokens. The agent that looks for new foundations adds to this. The coordinating session adds more. With pay-as-you-go API pricing, a weekly scan costs roughly USD 1–3. It costs more if the coordinating session uses a large model. The first scan can cost more, because it builds every list from scratch. With a subscription plan, the scan counts toward the usage limits of the plan. These numbers are estimates. The usage page of the provider shows the real cost.
 
 ## Change the search
 
@@ -36,6 +36,7 @@ Write your changes in the session. Examples:
 - "I will visit Japan for 3 months in spring 2027."
 - "Exclude PhD scholarships. I am already employed."
 - "Notify me 60 days before each deadline."
+- "Build a new foundation list. My goal: a 6-month stay in a structural biology lab in the USA."
 
 OpenCode updates the active settings file. If `settings.local.md` exists, it is used
 for the private profile; otherwise `settings.md` is used. The local file is
@@ -53,6 +54,8 @@ The project ships `opencode.json`. It pre-approves what the weekly scan needs: t
    - Where and when do you plan to travel? How long will you stay? "Not known yet" is an acceptable answer.
    - Which grant types are relevant: research stays abroad, conferences/travel, courses/summer schools, PhD scholarships or project costs?
    - Are you enrolled in a PhD program, or are you seeking a PhD scholarship?
+   - Which foundation list do you want? Options: "Standard list (biochemistry and natural sciences in Denmark)" and "Build a list from my goal".
+     - If the user selects "Build a list from my goal", ask: "Describe your goal in 1–3 sentences. Example: I need funding for a 3-month stay in a structural biology lab in Germany in 2027."
    - Should the search scope be narrow, normal or broad?
    - Optional: On which day and at what time should the weekly scan run? The default is Monday at 07:00 in your time zone.
 4. If `settings.local.md` does not exist, copy `settings.md` to `settings.local.md`. Write the answers into `settings.local.md`, and update its *Last changed* date. This file contains private, user-specific preferences; do not upload or commit it. Map the answers to the settings lines like this:
@@ -66,12 +69,15 @@ The project ships `opencode.json`. It pre-approves what the weekly scan needs: t
    | Grant types | **Grant types**. Remove the types the user does not want. Example: no PhD scholarships, so remove `PhD scholarship`. |
    | Enrolled or seeking | **PhD status** |
    | Minimum amount | **Minimum amount**. Use `none` or a value such as `DKK 10,000`. |
+   | Foundation list | **Foundation list**: `standard`, or `custom (built from your goal on YYYY-MM-DD)` |
+   | Goal | **Goal**. Use the user's words. Use `(not specified)` if the user selected the standard list. |
    | Search scope | **Search scope** (`narrow`, `normal` or `broad`) |
    | Scan day, time and time zone | **Scan day**, **Scan time** (HH:MM) and **Time zone** in the Schedule section. Use the user's time zone if the user gave none. |
 
    Rules for users outside SDU:
    - If the user's university is not SDU, keep the `sdu` group on. It then covers the internal funds of the user's own university (see WEEKLY_SCAN.md). Keep **Internal university funds** at `yes` unless the user says no.
    - The `dk_major` and `dk_grants` groups hold Danish foundations. If the user's university is outside Denmark, tell the user that these groups may not apply. The user can switch them off.
+   If the user selected "Build a list from my goal", build the list now. Follow "Instructions for the OpenCode agent: build a foundation list" below.
 5. Run `python3 build.py` again, so the search profile in the dashboard shows the new settings.
 6. Create the automation. List the automations first, e.g. with `automation.list`. If "Weekly scan – GrantLattice" already exists, do not create another one. Update it with `automation.update` if its schedule differs from the settings. Otherwise create it with `automation.create` in Code Mode.
    Build the cron from the Schedule section of the active settings file:
@@ -109,15 +115,51 @@ The user can change the search at any time. Examples:
 - "Always include the Knud Højgaard Foundation."
 - "Notify me 60 days before each deadline."
 - "Search more broadly."
+- "Build a new foundation list from my goal: …"
+- "Use the standard foundation list."
+- "Add the Carlsberg Foundation to my list."
+- "Stop the search for new foundations."
 
 1. If `settings.local.md` does not exist, copy `settings.md` to `settings.local.md`.
 2. Update the relevant lines in `settings.local.md` and its *Last changed* date. Keep user-specific settings in this ignored file. Do not change the generic `settings.md`, `WEEKLY_SCAN.md` or the agent instructions.
 3. Show a short before-and-after summary.
 4. Explain that the changes apply from the next scan. Offer to run the scan now.
-5. For display-only changes, direct the user to the filters in `dashboard.html`. They can filter by country or category without changing the search.
-6. If the Schedule section changes (**Scan day**, **Scan time** or **Time zone**), find the automation ID with `automation.list`. Then update the automation with `automation.update`. Build the cron as in the setup steps above.
+5. Foundation lists:
+   - "Build a new foundation list": update **Goal**. Then follow "Instructions for the OpenCode agent: build a foundation list" below.
+   - "Use the standard foundation list": copy the group lines and their *Foundations* and *Note* lines from `settings.md` into `settings.local.md`. Keep the user's yes/no choices. Set **Foundation list** to `standard`.
+   - "Add <foundation> to my list": add the name to the *Foundations* list of the group that fits best.
+   - "Stop the search for new foundations": set the `discovered` group to `no`.
+6. For display-only changes, direct the user to the filters in `dashboard.html`. They can filter by country or category without changing the search.
+7. If the Schedule section changes (**Scan day**, **Scan time** or **Time zone**), find the automation ID with `automation.list`. Then update the automation with `automation.update`. Build the cron as in the setup steps above.
 
 The scripts read the notification threshold from **Notice (days)** in the active settings file.
+
+## Instructions for the OpenCode agent: build a foundation list
+
+Use these steps during setup when the user selects "Build a list from my goal", and when the user asks for a new list.
+
+1. Start one subagent of type `general`. Use a Sonnet model. If no Sonnet model is available, use the cheapest model that supports webfetch and websearch. Give it:
+   - the *Profile* and *What to include* sections of `settings.local.md`, including **Goal**.
+   - the *Foundation groups* section of `settings.md` as an example of the format.
+   - the instructions in step 2.
+2. Instructions for the subagent:
+   - Find foundations and programs that match the goal, the research fields, the university, the PhD status and the destinations. Use websearch and webfetch.
+   - Keep the 7 group names: `dk_major`, `dk_grants`, `sdu`, `phd_project`, `bilateral`, `eu` and `international`. Write a new description in brackets for each group, adapted to the user's country and field:
+     - `dk_major`: large private foundations in the user's country.
+     - `dk_grants`: smaller grants and professional societies.
+     - `sdu`: internal funds of the user's university. Keep the name `sdu` for every university.
+     - `phd_project`: PhD scholarships and project costs.
+     - `bilateral`: programs for stays in one specific country.
+     - `eu`: European programs.
+     - `international`: international societies and conferences.
+   - List 3–15 foundations in each group. Add a foundation only if its official website exists and PhD students can apply. Put each foundation in one group only.
+   - If a group has no relevant foundations, set it to `no` and write `Foundations: (none)`.
+   - Add a *Note* line only for a search rule, such as a grant database to use.
+   - Return only the group lines in the format of `settings.md`. Do not return the `discovered` line.
+3. Replace the group lines in the *Foundation groups* section of `settings.local.md` with the result. Keep the `discovered` line. Set **Foundation list** to `custom (built from your goal on YYYY-MM-DD)`. Update *Last changed*.
+4. Show the user a short summary: each group with its number of foundations and 3 example names.
+5. Ask: "Use this foundation list?" Use the question tool if available. Options: "Yes, use this list (recommended)" and "Use the standard list instead". The user can also type changes, such as "Remove X" or "Add Y". Apply the answer.
+6. The new list applies from the next scan. During setup, the first scan uses it.
 
 ## Instructions for the OpenCode agent: update GrantLattice
 

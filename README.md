@@ -13,7 +13,7 @@ GrantLattice collects grants that PhD students can apply for and shows them in a
 1. Download the project: `git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice`, or the ZIP from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest).
 2. Open the `GrantLattice` folder in the [OpenCode](https://opencode.ai) desktop app and start a new session.
 3. Type: `Read SETUP.md. Configure the weekly scan.`
-4. Answer the questions about your field, planned stay and grant types, or skip them. Keep this session.
+4. Answer the questions about your field, planned stay and grant types, or skip them. Choose the standard foundation list, or describe your goal and let OpenCode build a list for you. Keep this session.
 5. Say yes when OpenCode asks to run the first scan (10–20 minutes).
 6. Open `dashboard.html` in your browser.
 
@@ -31,7 +31,8 @@ You need the OpenCode desktop app with a model that can search the web, and Pyth
 | **Deadline types** | Badges show listings with recurring or rolling deadlines. |
 | **Search profile** | The 🔎 *Search profile* button in the header shows the search your listings follow. |
 | **Clear colours** | Each colour shows a grant type. Red means the deadline is soon. Light and dark mode. |
-| **Weekly scan** | Every Monday at 07:00 by default, you get a report on new listings, changed deadlines and deadlines in the next 30 days. |
+| **Weekly scan** | Every Monday at 07:00 by default, AI agents check the foundations on your list and look for new foundations that match your profile. You get a report on new foundations, new listings, changed deadlines and deadlines in the next 30 days. |
+| **Your foundation list** | Use the standard list (biochemistry and natural sciences in Denmark), or describe your goal during setup and OpenCode builds a list for your field and university. |
 
 Grant types: research stays abroad, conferences, courses and summer schools, PhD scholarships and project costs. Coverage: Danish, Nordic, European and international programs, plus internal university funds. The default search profile is biochemistry and natural sciences at SDU. You can change the field and the university by telling OpenCode. Listings that your search profile excludes stay in your data. The dashboard hides them, and the **Show** button displays them again.
 
@@ -43,7 +44,7 @@ Your listings, dashboard, search profile, shortlist and reports stay on your com
 
 ## Cost
 
-GrantLattice is free. The AI models cost money. The weekly scan runs 7 research agents in parallel: 5 on a small model (such as Claude Haiku) and 2 on a mid-size model (such as Claude Sonnet). One real scan (2026-12-23) used about 1.8 million cached input tokens, 0.3 million cache-write tokens and 30,000 output tokens for the 7 agents. The coordinating session adds more.
+GrantLattice is free. The AI models cost money. The weekly scan runs up to 8 research agents in parallel: 5 on a small model (such as Claude Haiku) and 3 on a mid-size model (such as Claude Sonnet). One real scan with 7 agents (2026-12-23, before the search for new foundations existed) used about 1.8 million cached input tokens, 0.3 million cache-write tokens and 30,000 output tokens. The agent that looks for new foundations and the coordinating session add more.
 
 - With pay-as-you-go API pricing, a weekly scan costs roughly USD 1–3. It costs more if the coordinating session uses a large model. The first scan can cost more, because it builds every list from scratch.
 - With a subscription plan, the scan counts toward the usage limits of the plan.
@@ -61,7 +62,7 @@ Users do not need these scripts. OpenCode runs them.
 | `python3 validate.py` | Checks the data files. `--backup` saves a copy before a scan. |
 | `python3 check_links.py` | Checks that every link still opens. |
 
-See [`FILES.md`](FILES.md) for the file overview. The listing schema is in [`WEEKLY_SCAN.md`](WEEKLY_SCAN.md). `settings.md` holds the default search profile and the definition of the search scope. Scripts use `settings.local.md` instead when it exists. The version number is in `VERSION`, and `CHANGELOG.md` lists the changes.
+See [`FILES.md`](FILES.md) for the file overview. The listing schema is in [`WEEKLY_SCAN.md`](WEEKLY_SCAN.md). `settings.md` holds the default search profile, the standard foundation list and the definition of the search scope. Scripts use `settings.local.md` instead when it exists. The version number is in `VERSION`, and `CHANGELOG.md` lists the changes.
 
 ## Contributing
 

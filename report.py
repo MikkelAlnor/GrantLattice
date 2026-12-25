@@ -112,6 +112,30 @@ def also(n, what, reasons):
     return [f"Also {n} {one if n == 1 else many} hidden by your profile ({breakdown(reasons)}).", ""] if n else []
 
 
+def foundation_of(k):
+    """Return the foundation part of a listing key ('foundation|program', lower case)."""
+    return k.split("|", 1)[0]
+
+
+def new_foundations(rows, prev):
+    """Return {foundation key: [rows]} for foundations that have no listing in the previous snapshot."""
+    known = {foundation_of(k) for k in prev}
+    out = {}
+    for r in rows:
+        f = foundation_of(key(r))
+        if f and f not in known:
+            out.setdefault(f, []).append(r)
+    return out
+
+
+def foundation_line(rs):
+    """One report line for a new foundation: name, programs and where the listing came from."""
+    r = rs[0]
+    found = " · found by the search for new foundations" if any(x.get("source_file") == "discovered" for x in rs) else ""
+    progs = "; ".join(x.get("program", "") for x in rs[:3]) + (f" (+{len(rs) - 3} more)" if len(rs) > 3 else "")
+    return f"- **{r.get('foundation', '')}**: {progs}{found}"
+
+
 def new_report_path(folder, day):
     """Return reports/DAY.md, or DAY-2.md, DAY-3.md ... if the file exists, so a report is never overwritten."""
     path, n = folder / f"{day}.md", 1
@@ -146,6 +170,8 @@ def main():
     first = not prev
 
     new = [] if first else [r for r in shown if key(r) not in prev]
+    new_found = {} if first else new_foundations(shown, prev)
+    hidden_found = {} if first else {f: rs for f, rs in new_foundations(hidden, prev).items() if f not in new_found}
     current_keys = {key(r) for r in rows}
     # Removed listings whose grant type the profile hides are not reported.
     removed_keys = [k for k in prev if k not in current_keys
@@ -185,7 +211,10 @@ def main():
            f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(line, upcoming), "",
            *([f"## First scan: {len(rows)} listings found", f"{len(shown)} shown" + (f", {len(hidden)} hidden by your profile" if hidden else "")
               + ". Open `dashboard.html` to see them all.", ""] if first else
-             [f"## New listings since the last scan ({len(new)})", *map(line, new), "",
+             [f"## New foundations since the last scan ({len(new_found)})", *map(foundation_line, new_found.values()),
+              *(["To stop a foundation, tell OpenCode: \"Exclude <foundation>\"."] if new_found else []), "",
+              *also(len(hidden_found), "new foundation/new foundations", why(rs[0] for rs in hidden_found.values())),
+              f"## New listings since the last scan ({len(new)})", *map(line, new), "",
               *also(len(hidden_new), "new listing/new listings", why(hidden_new))]),
            f"## Removed since the last scan ({len(removed_keys)})", *[removed_line(k) for k in removed_keys], "",
            *also(len(hidden_removed), "removed listing/removed listings", [f"grant type: {c}" for c in hidden_removed]),
@@ -200,6 +229,7 @@ def main():
     report.write_text("\n".join(out), encoding="utf-8")
     (ROOT / "state" / "last_scan.json").write_text(json.dumps({
         "date": today.isoformat(), "new": [key(r) for r in new],
+        "new_foundations": sorted(rs[0].get("foundation", "") for rs in new_found.values()),
         "changed": {key(r): snapshot_row(prev[key(r)])[0] for r in changed},
         "removed": removed_keys}, ensure_ascii=False, indent=1), encoding="utf-8")
     SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1), encoding="utf-8")
