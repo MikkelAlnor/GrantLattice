@@ -72,7 +72,7 @@ The default profile is biochemistry, molecular biology and natural sciences at t
 | **Searchable list** | Search and filter by foundation, country, field, time range or category. Each listing shows the amount, requirements and duration, with a link to the official website. Export the current selection to CSV for Excel, or to a calendar file (`.ics`) with a reminder 7 days before each deadline. |
 | **Your shortlist** | Click ☆ on a listing to mark it **Interested**, or open a listing and mark it **Interested**, **Applied** or **Skip**. Filter the list with *My status*. Skipped listings are dimmed. The marks are saved only in your browser. |
 | **What changed** | `NEW` marks listings found in the latest scan. `CHANGED DEADLINE` marks a deadline that was added or changed. Use **New/changed only** to see only these. |
-| **Data checks** | Each scan runs `validate.py`, which checks every listing and warns if a foundation group suddenly shrinks, and `check_links.py`, which finds broken links. The same checks run on GitHub for every push. |
+| **Data checks** | Each scan runs `validate.py` and `check_links.py`; GitHub runs the unit tests and `validate.py`, while `check_links.py` runs only locally during the scan. |
 | **Weekly scan** | Every Monday at 07:00 by default (you can change the day and time), AI agents check the official websites, update deadlines and amounts, find new listings and rebuild the dashboard. You get a short report on new grants, changed deadlines and deadlines in the next 30 days. |
 
 ---

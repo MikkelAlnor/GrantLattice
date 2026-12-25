@@ -216,40 +216,53 @@ def suspicious_group_size_changes(
     return warnings
 
 
-def _git_previous_sizes(root: Path) -> dict[str, int] | None:
+def _git_previous_sizes(root: Path) -> tuple[dict[str, int] | None, list[str]]:
     """Read group sizes from the previous commit when it is available."""
 
+    root = root.resolve()
     try:
-        top = Path(
-            subprocess.check_output(
-                ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
-                text=True,
-                encoding="utf-8",
-                stderr=subprocess.DEVNULL,
-            ).strip()
-        )
-        # Uncommitted data changes (a local scan) are compared with HEAD.
-        # Otherwise (for example in CI) compare the last commit with its parent.
+        top = Path(subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+            text=True, encoding="utf-8", stderr=subprocess.DEVNULL,
+        ).strip())
         dirty = subprocess.run(
             ["git", "-C", str(top), "diff", "--quiet", "HEAD", "--", "data"],
             stderr=subprocess.DEVNULL,
         ).returncode != 0
         base = "HEAD" if dirty else "HEAD^"
-        previous_sizes = {}
-        for path in sorted((root / "data").glob("*.json")):
-            relative = path.relative_to(top).as_posix()
+        subprocess.check_call(
+            ["git", "-C", str(top), "rev-parse", "--verify", base],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        data_path = (root / "data").relative_to(top).as_posix()
+        names = subprocess.check_output(
+            ["git", "-C", str(top), "ls-tree", "-r", "--name-only", base, "--", data_path],
+            text=True, encoding="utf-8", stderr=subprocess.DEVNULL,
+        ).splitlines()
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return None, ["Shrink check skipped: no previous commit to compare with (shallow clone?)"]
+
+    current_names = {path.name for path in (root / "data").glob("*.json")}
+    previous_sizes = {}
+    warnings = []
+    for relative in names:
+        name = Path(relative).name
+        if not name.endswith(".json"):
+            continue
+        try:
             raw = subprocess.check_output(
                 ["git", "-C", str(top), "show", f"{base}:{relative}"],
-                text=True,
-                encoding="utf-8",
-                stderr=subprocess.DEVNULL,
+                text=True, encoding="utf-8", stderr=subprocess.DEVNULL,
             )
             records = json.loads(raw)
-            if isinstance(records, list):
-                previous_sizes[path.name] = len(records)
-        return previous_sizes
-    except (OSError, ValueError, subprocess.CalledProcessError, json.JSONDecodeError):
-        return None
+        except (OSError, ValueError, subprocess.CalledProcessError, json.JSONDecodeError):
+            continue
+        if isinstance(records, list):
+            previous_sizes[name] = len(records)
+            if name not in current_names:
+                warnings.append(f"data/{name}: group file was deleted (had {len(records)} listings)")
+                previous_sizes.pop(name)
+    return previous_sizes, warnings
 
 
 def validate(
@@ -271,11 +284,11 @@ def validate(
         errors.extend(validate_file(path, seen))
 
     warnings = []
-    previous = (
-        group_sizes(previous_root)
-        if previous_root is not None
-        else _git_previous_sizes(root)
-    )
+    if previous_root is not None:
+        previous = group_sizes(previous_root)
+    else:
+        previous, git_warnings = _git_previous_sizes(root)
+        warnings.extend(git_warnings)
     if previous is not None:
         warnings.extend(
             suspicious_group_size_changes(group_sizes(root), previous)
