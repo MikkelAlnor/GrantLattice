@@ -7,7 +7,7 @@ import json, sys
 from datetime import date
 from pathlib import Path
 
-from build import load, notice_days, project_meta
+from build import load, notice_days, project_meta, visible
 
 ROOT = Path(__file__).parent
 SNAP = ROOT / "state" / "snapshot.json"
@@ -35,6 +35,7 @@ def report_title():
 def main():
     rows, today = load(), date.today()
     snap_now = {key(r): r["deadline"] for r in rows}
+    shown, hidden = visible(rows)
     SNAP.parent.mkdir(exist_ok=True)
     if "--baseline" in sys.argv or not SNAP.exists():
         SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1))
@@ -45,12 +46,13 @@ def main():
     else:
         prev = json.loads(SNAP.read_text())
 
-    new = [r for r in rows if key(r) not in prev]
-    changed = [r for r in rows if key(r) in prev and r["deadline"] and prev[key(r)] != r["deadline"]]
-    upcoming = [r for r in rows if r["deadline"] and (date.fromisoformat(r["deadline"]) - today).days <= NOTICE_DAYS]
+    new = [r for r in shown if key(r) not in prev]
+    changed = [r for r in shown if key(r) in prev and r["deadline"] and prev[key(r)] != r["deadline"]]
+    upcoming = [r for r in shown if r["deadline"] and (date.fromisoformat(r["deadline"]) - today).days <= NOTICE_DAYS]
 
     out = [f"# {report_title()} · {today.isoformat()}", "",
-           f"{len(rows)} listings in total · {sum(1 for r in rows if r['deadline'])} with a known deadline", "",
+           *([f"{len(hidden)} listings hidden by your profile (grant types: {', '.join(dict.fromkeys(r['category'] for r in hidden))}).", ""] if hidden else []),
+           f"{len(shown)} listings in total · {sum(1 for r in shown if r['deadline'])} with a known deadline", "",
            f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(line, upcoming), "",
            f"## New listings since the last scan ({len(new)})", *map(line, new), "",
            f"## New or changed deadlines ({len(changed)})",

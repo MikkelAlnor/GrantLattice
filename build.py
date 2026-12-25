@@ -105,6 +105,14 @@ def project_meta(s=None):
     return p
 
 
+def visible(rows, meta_or_settings=None):
+    """Split listings by the active grant-type profile."""
+    value = meta_or_settings if meta_or_settings is not None else project_meta()
+    active = value.get("active_categories") if "active_categories" in value else project_meta(value)["active_categories"]
+    return ([r for r in rows if r.get("category") in active],
+            [r for r in rows if r.get("category") not in active])
+
+
 def notice_days():
     m = re.search(r"\d+", settings().get("Notice (days)", ""))
     return int(m.group()) if m else 30

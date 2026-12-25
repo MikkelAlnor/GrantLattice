@@ -1,5 +1,6 @@
 """Tests for private settings, profile-driven header text and link checking."""
 from pathlib import Path
+import json
 import socket
 import sys
 import tempfile
@@ -55,6 +56,49 @@ class SettingsTests(unittest.TestCase):
             meta = build.project_meta()
         self.assertIn("internal funds at the University of Copenhagen.", meta["subtitle"])
         self.assertEqual(meta["active_categories"], build.CATS)
+
+    def test_visible_rows_follow_grant_types(self):
+        rows = [{"category": "PhD scholarship"}, {"category": "Research stay abroad"}]
+        allowed = [c for c in build.CATS if c != "PhD scholarship"]
+        (self.root / "settings.local.md").write_text(
+            "- **Grant types:** " + ", ".join(allowed) + "\n", encoding="utf-8")
+        with patch.object(build, "ROOT", self.root):
+            shown, hidden = build.visible(rows)
+        self.assertEqual([r["category"] for r in shown], ["Research stay abroad"])
+        self.assertEqual([r["category"] for r in hidden], ["PhD scholarship"])
+        with patch.object(build, "ROOT", self.root):
+            shown, hidden = build.visible(rows, {"Grant types": "Research stay abroad"})
+        self.assertEqual(len(hidden), 1)
+        (self.root / "settings.local.md").unlink()
+        (self.root / "settings.md").write_text(
+            "- **Grant types:** " + ", ".join(build.CATS) + "\n", encoding="utf-8")
+        with patch.object(build, "ROOT", self.root):
+            shown, hidden = build.visible(rows)
+        self.assertEqual(len(shown), 2)
+        self.assertEqual(hidden, [])
+
+    def test_report_hides_excluded_grant_types_but_snapshots_all(self):
+        rows = [{"foundation": "A", "program": "PhD", "category": "PhD scholarship",
+                 "deadline": None, "region": "Unspecified", "amount_text": "", "link": ""},
+                {"foundation": "B", "program": "Stay", "category": "Research stay abroad",
+                 "deadline": None, "region": "Unspecified", "amount_text": "", "link": ""}]
+        (self.root / "settings.local.md").write_text(
+            "- **Grant types:** " + ", ".join(c for c in build.CATS if c != "PhD scholarship") + "\n",
+            encoding="utf-8")
+        with patch.object(report, "ROOT", self.root), \
+             patch.object(report, "SNAP", self.root / "state" / "snapshot.json"), \
+             patch.object(report, "load", return_value=rows), \
+             patch.object(report, "notice_days", return_value=30), \
+             patch.object(build, "ROOT", self.root), \
+             patch("sys.argv", ["report.py", "--baseline"]):
+            report.main()
+            with patch("sys.argv", ["report.py"]):
+                report.main()
+        text = (self.root / "reports" / f"{report.date.today().isoformat()}.md").read_text()
+        self.assertIn("1 listings hidden by your profile", text)
+        self.assertNotIn("A – PhD", text)
+        snap = json.loads((self.root / "state" / "snapshot.json").read_text())
+        self.assertEqual(len(snap), 2)
 
 
 class LinkCheckTests(unittest.TestCase):

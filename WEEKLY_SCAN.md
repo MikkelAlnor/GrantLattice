@@ -6,8 +6,8 @@ OpenCode reads this file when the automation runs on Monday at 07:00. You coordi
 
 1. **Read the active settings file.** Read `settings.local.md` if it exists;
    otherwise read `settings.md`. The local file is private and ignored by Git.
-   The user's search profile overrides the default scope below.
-   - For a foundation group set to "no", do not start an agent. Write `[]` to that group's `data/<file>.json`.
+   The private profile prioritises the search but does not change what belongs in `data/`.
+   - For a foundation group set to "no", do not start an agent. Leave that group's `data/<file>.json` unchanged.
    - Include these sections in every subagent's instructions under **USER SETTINGS**: *Profile*, *What to include*, *Foundations to always include*, and *Foundations to exclude*.
    - If *Planned stay* contains a destination and dates, prioritize matching programs. State in `deadline_note` whether the applicant can meet the deadline before departure.
    - **narrow:** Update existing listings. Add listings only from foundations already in the file.
@@ -36,7 +36,7 @@ Update `FILE` with grants for PhD students at Danish universities. Include:
 
 The default fields are biochemistry, molecular biology, biomedicine and general natural sciences. Include grants open to all fields.
 
-Follow **USER SETTINGS** below. These settings override the default scope. Remove listings with an excluded grant type, destination, research field or foundation. Remove grants below the minimum amount. Always include the required foundations that belong to your group. Include only programs that PhD students can apply for, not programs limited to postdoctoral researchers or principal investigators.
+Use the defaults in `settings.md` to decide what to keep or remove. The private profile in `settings.local.md` is only for search priorities and notes, such as whether a planned stay can meet a deadline. Keep listings excluded by the private profile in `data/`; the dashboard and report hide excluded grant types. Always include the required foundations that belong to your group. Include only programs that PhD students can apply for, not programs limited to postdoctoral researchers or principal investigators.
 
 Read the existing file first. Check each foundation's official website. Update the deadline, amount and link. Add relevant new listings. Remove discontinued programs and programs that exclude PhD students. Keep `foundation` and `program` unchanged for existing listings. These fields identify new listings.
 
