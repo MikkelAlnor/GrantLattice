@@ -56,6 +56,24 @@ class SettingsTests(unittest.TestCase):
         self.assertIn("internal funds at the University of Copenhagen.", meta["subtitle"])
         self.assertEqual(meta["active_categories"], build.CATS)
 
+    def test_schedule_defaults_and_meta(self):
+        with patch.object(build, "ROOT", self.root):
+            self.assertEqual(build.schedule({}), {"day": "Monday", "time": "07:00", "tz": "Europe/Copenhagen"})
+            meta = build.scan_meta({}, 30)
+        self.assertEqual(meta["urgent"], 14)
+        self.assertEqual(meta["notice"], 30)
+        self.assertIn("JPY", meta["rates"])
+        self.assertEqual(meta["rates"], build.RATES)
+
+    def test_schedule_custom_and_invalid_values(self):
+        self.assertEqual(build.schedule({"Scan day": "friday", "Scan time": "18:05", "Time zone": "Asia/Tokyo"}),
+                         {"day": "Friday", "time": "18:05", "tz": "Asia/Tokyo"})
+        self.assertEqual(build.schedule({"Scan day": "Funday", "Scan time": "24:00", "Time zone": "Europe/Paris"}),
+                         {"day": "Monday", "time": "07:00", "tz": "Europe/Paris"})
+        self.assertEqual(build.schedule({"Scan day": "Saturday", "Scan time": "7:00"}),
+                         {"day": "Saturday", "time": "07:00", "tz": "Europe/Copenhagen"})
+        self.assertEqual(build.scan_meta({}, 9)["urgent"], 9)
+
 
 class LinkCheckTests(unittest.TestCase):
     def test_classifies_answers(self):

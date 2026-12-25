@@ -45,6 +45,7 @@ settings in the active file and at the top of `dashboard.html`.
 2. Run `python3 build.py`.
 3. Run `python3 report.py --baseline`. This saves the current data as the baseline.
 4. Create the automation with `automation.create` in Code Mode:
+   The cron and time zone follow the Schedule section of the active settings file.
    ```js
    await tools.automation.create({
      name: "Weekly scan – GrantLattice",

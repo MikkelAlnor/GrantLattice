@@ -46,6 +46,14 @@ Search scope:
 
 - (none)
 
+## Schedule
+
+- **Scan day:** Monday
+- **Scan time:** 07:00
+- **Time zone:** Europe/Copenhagen
+
+OpenCode updates the automation when these change.
+
 ## Notifications
 
 - **Notice (days):** 30
