@@ -32,7 +32,7 @@ main.wrap{overflow-x:clip}
 .pill b{color:#fff}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
 /* kpis */
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;margin-top:-30px;position:relative;background:var(--line);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:-30px;position:relative;background:var(--line);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
 .kpi{background:var(--card);padding:9px 14px;cursor:pointer;transition:background .12s;display:flex;align-items:center;gap:8px;min-width:0}
 .kpi:hover{background:var(--soft)}
 .kpi:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
@@ -60,8 +60,7 @@ section{margin-top:30px}
 .profile .pb b{font-weight:600;color:var(--ink)}
 .profile .hint{grid-column:1/-1;margin-top:6px;padding-top:8px;border-top:1px solid var(--line);color:var(--mut);font-style:italic}
 .hero{padding-bottom:62px}
-@media(min-width:641px) and (max-width:1020px){main .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.kpis .kpi{grid-column:span 2}.kpis .kpi:nth-child(n+4){grid-column:span 3}}
-@media(max-width:640px){.kpi{padding:8px 10px}.kpi .n{font-size:16px}.kpi .l{font-size:11.5px;white-space:normal}.kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:640px){.kpi{padding:8px 10px}.kpi .n{font-size:16px}.kpi .l{font-size:11.5px;white-space:normal}}
 @media print{.kpi:before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* upcoming */
 .upcoming{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:2px}
@@ -260,7 +259,7 @@ body.dark .mk-skip{background:#262626}
 .row:focus-visible,.uc:focus-visible,.cat:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.kpi:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(max-width:1020px){.row{grid-template-columns:60px minmax(0,1fr) 130px}.added,.act{display:none}.lg{grid-template-columns:1fr 1fr}.det{padding-left:14px}.item.open .det{grid-template-columns:1fr}.pills{align-self:flex-start}.profile .pb{right:auto;left:0}}
-@media(max-width:640px){.wrap{padding:0 16px}.pill{white-space:normal}.tb>*{flex:1 1 100%}.tb .tog{flex:1 1 auto}main .kpis{grid-template-columns:1fr 1fr}.row{grid-template-columns:56px minmax(0,1fr)}.amt{display:none}.lg{grid-template-columns:1fr}.hero h1{font-size:26px}}
+@media(max-width:640px){.wrap{padding:0 16px}.pill{white-space:normal}.tb>*{flex:1 1 100%}.tb .tog{flex:1 1 auto}.row{grid-template-columns:56px minmax(0,1fr)}.amt{display:none}.lg{grid-template-columns:1fr}.hero h1{font-size:26px}}
 @media print{.toolbar,.pills,#tlSec,#netSec,#upSec,details.legend{display:none}.item .det{display:grid!important}.hero{padding:20px 0}.kpis{margin-top:10px}}
 /* list area: filters + results. Wide screens: filters in a sticky sidebar. Narrow screens: filter bar above the list. */
 body.nodata .layout{display:none}
@@ -489,9 +488,8 @@ function header(){
   $("#footer-schedule").textContent=`${SCHEDULE.day} at ${SCHEDULE.time||"07:00"}`;
   $("#footer-version").textContent=META.version?`GrantLattice ${META.version}`:"GrantLattice";
   $("#footer-rates").textContent=Object.entries(RATES).map(([k,v])=>`${k}×${v}`).join(" · ");
-  const K=[[n30,`Deadline within ${V} days`,"var(--red)",String(V)],[n90,"Deadline within 3 months","","90"],
-   [shown.filter(r=>r.status).length,"New / changed since last scan","","new"],[shown.length,"Total listings","","all"],
-   [new Set(shown.map(r=>r.foundation)).size,"Distinct foundations","","all"]];
+  const K=[[n30,`Deadline within ${V} days`,"var(--red)",String(V)],
+    [shown.filter(r=>r.status).length,"New / changed since last scan","","new"],[shown.length,"Total listings","","all"]];
   $("#kpis").innerHTML=K.map(([n,l,c,a])=>`<div class="kpi${c?"":" nc"}" data-a="${a}" style="--c:${c||"transparent"}" title="Click to filter" role="button" tabindex="0" aria-label="${n} ${esc(l)}. Show these listings"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
   // Upcoming deadlines: the next 5 as compact cards, then a tile that shows the next 3 months in the list.
   const dated=shown.filter(r=>r._d).sort((a,b)=>a._d-b._d),up=dated.slice(0,5);

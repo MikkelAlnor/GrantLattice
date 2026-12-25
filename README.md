@@ -23,7 +23,7 @@ You need the OpenCode desktop app with a model that can search the web, and Pyth
 
 | Feature | What it does |
 |---|---|
-| **Upcoming deadlines** | The next five deadlines as cards. A strip above them counts deadlines in the next 30 days and 3 months, new and changed listings, and the totals. |
+| **Upcoming deadlines** | The next five deadlines as cards. A strip above them shows the deadlines in the next 30 days, the new and changed listings, and the total. Click a number to filter the list. |
 | **12-month timeline and bubble chart** | One dot per listing on the timeline. Open *Groups and overview* to see the bubble chart, which groups the foundations by category or destination. Click a group to see all foundation names. An *At a glance* card sums up the listings shown. |
 | **Searchable list** | Search and filter by foundation, country, field, time range or category. Each listing links to the official website. Export the selection to CSV or to a calendar file (`.ics`). |
 | **Your shortlist** | Mark listings as Interested, Applied or Skip, and add notes. Save your marks to `state/marks.json` to keep them. |
