@@ -5,9 +5,10 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 ## [Unreleased]
 
 ### Added
-- **At a glance.** A compact overview next to the network: next deadline, deadlines soon and the busiest month, grant types, destinations, amounts, changes since the last scan, unconfirmed listings and your shortlist. It follows the filters. Click a highlighted part to filter or to open the listing.
+- **At a glance.** A compact overview next to the bubble chart: next deadline, deadlines soon and the busiest month, grant types, destinations, amounts, changes since the last scan, unconfirmed listings and your shortlist. It follows the filters. Click a highlighted part to filter or to open the listing.
 
 ### Changed
+- **Bubble chart instead of the network graph.** One circle per category (or destination, with "By destination"), with the foundations and one dot per listing inside. Click a circle: it opens into a panel with the full foundation names, as large as the space allows. "Show these in the list" filters the list. "← All groups", Esc or a click on the background goes back to all groups.
 - **Filters in a sidebar.** On wide screens the filters are in a sticky panel to the left of the list, in labelled groups. "Save my marks" and "Load my marks" are now in the My status group. On narrow screens the filter bar stays above the list.
 - The list header has **Export CSV** and **Add to calendar** buttons. The page is a little wider (1320 px).
 

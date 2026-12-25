@@ -84,17 +84,60 @@ body.dark .profile>summary:hover{background:var(--soft)}
 #tl text{font-size:11px;fill:var(--mut)}
 #tl circle{cursor:pointer;transition:r .1s}
 #tl circle:hover{stroke-width:3}
-/* network */
+/* bubble chart (next to the overview) */
+/* ---- Concept A: grouped bubbles (circle packing) ---- */
+#net.gb{display:flex;flex-direction:column}
+#net.gb .gb-scroll{overflow-x:auto;overflow-y:hidden;flex:1 1 auto;background:radial-gradient(ellipse at 50% 42%,var(--card) 0%,var(--soft) 100%)}
+#net.gb #netSvg{background:none;touch-action:auto;display:block;margin:0 auto}
+#net.gb .netfoot{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:7px 12px 8px;border-top:1px solid var(--line);font-size:11px;color:var(--ink2);background:var(--card)}
+#net.gb .netfoot .lgi{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#net.gb .netfoot svg{flex:none;overflow:visible}
+#net.gb .netfoot .inf{margin-left:auto;color:var(--mut);white-space:nowrap}
+#netSvg .gb-c,#netSvg .gb-f,#netSvg .gb-d{cursor:pointer}
+#netSvg .gb-c>rect{stroke-width:1.4;transition:stroke-width .12s}
+#netSvg .gb-c:hover>rect{stroke-width:2.6}
+#netSvg .gb-f>circle{fill:var(--card);stroke-width:1;transition:stroke .12s,stroke-width .12s}
+#netSvg .gb-f>.hit{fill:transparent;transition:fill .12s}
+#netSvg .gb-f:hover>.hit{fill:color-mix(in srgb,var(--c) 14%,transparent)}
+#netSvg .gb-f:hover>circle{stroke:var(--c);stroke-width:1.6}
+#netSvg .gb-f:focus-visible>.hit{fill:transparent;stroke:var(--accent);stroke-width:2}
+#netSvg .gb-d:hover>.dc{stroke:var(--ink);stroke-width:1.6}
+#netSvg [tabindex]:focus,#netSvg [tabindex]:focus-visible{outline:none}
+#netSvg .gb-c:focus-visible>rect{stroke:var(--accent)!important;stroke-width:3!important}
+#netSvg .gb-d:focus-visible>.dc{stroke:var(--accent)!important;stroke-width:2.5!important}
+#net.gb #netSvg text{stroke:none;paint-order:normal;pointer-events:none}
+#net.gb #netSvg text.gb-ct{font-size:12px;font-weight:750;letter-spacing:.01em}
+#net.gb #netSvg text.gb-ct .n{font-weight:600;opacity:.75}
+#net.gb #netSvg text.gb-ft{font-size:11px;font-weight:550;fill:var(--ink2)}
+#net.gb #netSvg text.gb-empty{font-size:13px;font-weight:500;fill:var(--mut)}
+#net.gb .gb-scroll{position:relative}
+/* expanded group */
+#net.gb .gx{position:absolute;display:flex;flex-direction:column;gap:8px;padding:12px 14px 12px;box-sizing:border-box;opacity:0;pointer-events:none;color:var(--ink)}
+#net.gb .gx.on{opacity:1;pointer-events:auto}
+#net.gb .gx-h{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;flex:none}
+#net.gb .gx-h h3{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.01em;font-weight:800;flex:1 1 auto;min-width:0}
+#net.gb .gx-h h3 small{font-size:13px;font-weight:600;color:var(--mut);margin-left:6px;white-space:nowrap}
+#net.gb .gx-h button{font:inherit;font-size:12.5px;font-weight:600;border-radius:9px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+#net.gb .gx-back{background:var(--card);color:var(--ink2);border:1px solid var(--line)}
+#net.gb .gx-back:hover{border-color:var(--mut)}
+#net.gb .gx-list{background:var(--brand);color:#fff;border:1px solid var(--brand)}
+body.dark #net.gb .gx-list{color:#0f172a}
+#net.gb .gx-b{flex:1 1 auto;min-height:0;display:grid;align-content:center;justify-content:center;row-gap:.12em;overflow:hidden}
+#net.gb .gx.narrow .gx-h h3{order:3;flex-basis:100%}
+#net.gb .gx.narrow .gx-h .gx-list{margin-left:auto}
+#net.gb .gx-b.scroll{overflow-y:auto;align-content:start}
+#net.gb .gx-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.5em;padding:.16em .45em;border-radius:.5em;cursor:pointer;min-width:0;transition:background .12s}
+#net.gb .gx-it:hover{background:color-mix(in srgb,var(--c) 13%,transparent)}
+#net.gb .gx-dw{width:var(--dw);display:flex;justify-content:center;align-items:center}
+#net.gb .gx-dots{display:block;overflow:visible}
+#net.gb .gx-n{font-weight:600;line-height:1.2;color:var(--ink);display:-webkit-box;-webkit-line-clamp:var(--lc,2);-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;outline-offset:2px;border-radius:3px}
+#net.gb .gx-k{font-size:.72em;font-weight:700;color:var(--ink2);background:var(--card);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:999px;padding:.05em .55em;font-variant-numeric:tabular-nums}
+#net.gb .gx .gb-d{cursor:pointer}
+#net.gb .gx .gb-d:hover>.dc{stroke:var(--ink);stroke-width:1.6}
+#net.gb .gx .gb-d:focus{outline:none}
+#net.gb .gx .gb-d:focus-visible>.dc{stroke:var(--accent);stroke-width:2.5}
+#netSvg .gb-grp{transition:none}
 #net{padding:0;overflow:hidden;position:relative}
-#netSvg{display:block;width:100%;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#fff 0%,#f8fafc 70%,#f1f5f9 100%)}
-#netSvg circle{cursor:pointer;transition:opacity .15s}
-#netSvg line{transition:opacity .15s}
-#netSvg text{font-size:11px;font-weight:600;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;transition:opacity .15s}
-#netSvg text.big{font-size:13px;font-weight:800}
-#netSvg .dim{opacity:.1}
-.netlg{position:absolute;left:12px;bottom:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--ink2);background:rgba(255,255,255,.9);padding:6px 10px;border-radius:8px;border:1px solid var(--line);max-width:calc(100% - 24px)}
-.netlg i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:4px}
-.netinfo{position:absolute;right:12px;top:10px;font-size:11px;color:var(--mut);background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px}
 /* toolbar */
 .toolbar{position:sticky;top:0;z-index:5;background:rgba(244,246,251,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:14px 0 12px;margin-top:30px;border-bottom:1px solid var(--line)}
 .tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -170,9 +213,6 @@ footer{margin:48px 0 32px;color:var(--mut);font-size:12px;text-align:center;line
 body.dark .toolbar{background:rgba(15,23,42,.9)}
 body.dark .search input,body.dark .seg,body.dark select,body.dark .tog,body.dark .cat,body.dark .lg div,body.dark .profile,body.dark .empty{background:var(--card);color:var(--ink);border-color:var(--line)}
 body.dark .profile .h{color:var(--ink)}
-body.dark #netSvg{background:radial-gradient(ellipse at 50% 45%,#1e293b 0%,#172033 70%,#0f172a 100%)}
-body.dark #netSvg text{stroke:#0f172a}
-body.dark .netlg,body.dark .netinfo{background:rgba(23,32,51,.92)}
 body.dark .tag{background:color-mix(in srgb,var(--c) 18%,var(--card));border-color:color-mix(in srgb,var(--c) 45%,var(--card));color:color-mix(in srgb,var(--c) 60%,#fff)}
 body.dark .dest{background:#134e4a;border-color:#0f766e;color:#99f6e4}
 body.dark .date.u1{background:#450a0a;border-color:#7f1d1d}body.dark .date.u1 .dd{color:#fca5a5}
@@ -260,7 +300,7 @@ body.nodata .layout{display:none}
   .results .row{grid-template-columns:60px minmax(0,1fr) 150px 92px 132px;gap:14px}
   .results .go{white-space:nowrap}
 }
-/* overview next to the network (follows the filters) */
+/* overview next to the bubble chart (follows the filters) */
 .netrow{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch}
 .ov{--teal:#0f766e;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px}
 body.dark .ov{--teal:#2dd4bf}
@@ -307,8 +347,8 @@ body.dark .ov{--teal:#2dd4bf}
 
   <section id="tlSec" aria-labelledby="tlH"><div class="sh"><h2 id="tlH">Deadlines in the next 12 months</h2><span class="mut">One dot = one listing · size = maximum amount · uses the filters below</span></div><div class="panel" id="tl"></div></section>
 
-  <section id="netSec"><div class="sh"><h2>Network and overview</h2><div class="seg" id="netMode" role="group" aria-label="Group the network"><button data-m="foundation" class="on" aria-pressed="true">By foundation</button><button data-m="cat" aria-pressed="false">By category</button><button data-m="dest" aria-pressed="false">By destination</button><button data-m="foundationCategory" aria-pressed="false">Foundation ↔ category</button></div></div>
-  <div class="netrow"><div class="panel" id="net"><svg id="netSvg" role="img" aria-label="Network of foundations and listings. The same listings are in the list below."></svg><div class="netinfo" id="netInfo"></div><div class="netlg" id="netLg"></div></div>
+  <section id="netSec"><div class="sh"><h2>Groups and overview</h2><div class="seg" id="netMode" role="group" aria-label="Group the bubbles"><button data-m="cat" class="on" aria-pressed="true">By category</button><button data-m="dest" aria-pressed="false">By destination</button></div></div>
+  <div class="netrow"><div class="panel gb" id="net"><svg id="netSvg" role="img" aria-label="Bubble chart of the listings grouped by category and foundation. The same listings are in the list below."></svg></div>
   <aside class="ov" id="ov" aria-label="Overview of the listings shown"></aside></div></section>
 
   <div class="layout">
@@ -362,7 +402,7 @@ const D=s=>s?new Date(String(s).slice(0,10)+"T00:00:00"):null;
 const BUILT=D("{{TODAY}}");const _now=new Date();const TODAY=new Date(_now.getFullYear(),_now.getMonth(),_now.getDate());
 const PJ=META.project;
 const ALLCATS=PJ.categories.map(c=>c[0]),COL=Object.fromEntries(PJ.categories.map(c=>[c[0],c[1]])),DESC=Object.fromEntries(PJ.categories.map(c=>[c[0],c[2]]));
-const RCOL="#0f766e";const FCOL=()=>document.body.classList.contains("dark")?"#cbd5e1":"#0b2545";
+const RCOL="#0f766e";
 // ---------- my status (saved in this browser) ----------
 const MK_KEY="grantlattice-marks";
 const MKL={interested:"Interested",applied:"Applied",skip:"Skip"};
@@ -620,76 +660,281 @@ $("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
   a.download="grant-deadlines.ics";a.click()};
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{timeline(CUR);network(CUR)},150)});
 
-// ---------- network graph ----------
-let NM="foundation",NET={raf:0};const NP={hh:80,hl:15,ll:6,gx:.04,gy:.07,k:.06,kl:.25,hub:60,hubFK:100};const POS=new Map();
-function network(rows){
-  cancelAnimationFrame(NET.raf);
-  const el=$("#net"),svg=$("#netSvg"),W=Math.max(320,el.clientWidth),ovH=matchMedia("(min-width:1021px)").matches?$("#ov").offsetHeight-2:0,H=Math.max(ovH,W<700?520:Math.round(Math.min(660,Math.max(480,W*.5))));
-  const V=NOTICE,nodes=[],links=[],idx={},lm={};
-  const hub=(id,label,type,color)=>{if(!(id in idx)){idx[id]=nodes.length;nodes.push({id,label,type,color,n:0})}return nodes[idx[id]]};
-  rows.forEach(r=>{
-    const F=()=>hub("f:"+r.foundation,r.foundation,"foundation",FCOL()),C=()=>hub("c:"+r.category,r.category,"cat",COL[r.category]);
-    if(NM==="foundationCategory"){const a=F(),b=C();a.n++;b.n++;const k=a.id+"|"+b.id;if(!lm[k]){lm[k]={s:a,t:b,w:0,color:COL[r.category]};links.push(lm[k])}lm[k].w++;return}
-    const h=NM==="foundation"?F():NM==="dest"?hub("d:"+r.region,r.region,"dest",RCOL):C();h.n++;const o={id:"o"+r._i,type:"listing",r,color:COL[r.category],label:r.program};nodes.push(o);
-    links.push({s:h,t:o,w:1,color:NM==="cat"?COL[r.category]:"#94a3b8"})});
-  const foundationCount=nodes.filter(n=>n.type==="foundation").length;
-  $("#netInfo").textContent=rows.length?(()=>{const f=new Set(rows.map(r=>r.foundation)).size;return `${rows.length} listings · ${f} ${f===1?"foundation":"foundations"}`})():"";
-  $("#netLg").innerHTML=NM==="foundationCategory"
-    ?`<span><i style="background:${FCOL()}"></i>Foundation (size = listing count)</span><span><i style="background:linear-gradient(90deg,${CATS.map(c=>COL[c]).join(",")})"></i>Category</span><span>Line thickness = listing count</span><span class="mut">Click to filter · drag to move</span>`
-    :`<span><i style="background:${NM==="foundation"?FCOL():NM==="dest"?RCOL:"linear-gradient(90deg,"+CATS.map(c=>COL[c]).join(",")+")"}"></i>${NM==="foundation"?"Foundation":NM==="dest"?"Destination/region":"Category"}</span><span><i style="background:#94a3b8"></i>Listing (color = category, size = amount)</span><span><i style="background:#fff;border:2px solid var(--red)"></i>Deadline within ${V} days</span><span class="mut">Click a listing for details · click ${NM==="foundation"?"a foundation":NM==="dest"?"a region":"a category"} to filter · drag to move</span>`;
-  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);
-  if(!rows.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" style="fill:var(--mut)">No listings match the filters</text>`;return}
-  const cx=W/2,cy=H/2;
-  nodes.forEach(n=>{n.rad=n.type==="listing"?(n.r.amount_max_dkk?Math.max(3.5,Math.min(9,2+1.6*Math.log10(n.r.amount_max_dkk/1e4+1))):3.5)
-      :n.type==="cat"||n.type==="dest"?13+2.2*Math.sqrt(n.n):(NM==="foundationCategory"?5:5)+2.6*Math.sqrt(n.n);
-    n.nb=new Set([n]);n.vx=n.vy=0;if(n.type==="cat"){const k=CATS.indexOf(n.label),a=-Math.PI/2+k*2*Math.PI/CATS.length,R=NM==="foundationCategory"?.36:.3;n.ax=cx+Math.cos(a)*W*R*.85;n.ay=cy+Math.sin(a)*H*R*1.05}
-    const p=POS.get(NM+n.id);
-    if(p){n.x=p.x;n.y=p.y}else if(n.ax!=null){n.fresh=1;n.x=n.ax;n.y=n.ay}else{n.fresh=1;const a=Math.random()*6.283,d=Math.random()*Math.min(W,H)*.38;n.x=cx+Math.cos(a)*d*W/H;n.y=cy+Math.sin(a)*d}});
-  links.forEach(l=>{l.s.nb.add(l.t);l.t.nb.add(l.s);if(l.t.fresh&&l.t.type==="listing"){l.t.x=l.s.x+(Math.random()-.5)*30;l.t.y=l.s.y+(Math.random()-.5)*30}});
-  const lw=l=>NM==="foundationCategory"?1+1.5*Math.sqrt(l.w):1.2;
-  const lbl=n=>n.type==="cat"||n.type==="dest"||(n.type==="foundation"&&n.n>=3);
-  svg.innerHTML=`<g>${links.map(l=>`<line stroke="${l.color}" stroke-opacity="${NM==="foundationCategory"?.5:.45}" stroke-width="${lw(l)}" stroke-linecap="round"/>`).join("")}</g><g>${nodes.map((n,i)=>{
-      if(n.type==="listing"){const u=n.r._days!=null&&n.r._days<=V;return `<circle data-n="${i}" r="${n.rad}" fill="${n.color}" fill-opacity="${n.r.amount_max_dkk?.85:.35}" stroke="${u?"#dc2626":"#fff"}" stroke-width="${u?2.2:1}"/>`}
-      return `<circle data-n="${i}" r="${n.rad}" fill="${n.color}" stroke="#fff" stroke-width="${n.type==="cat"||n.type==="dest"?3:2}" style="filter:drop-shadow(0 2px 3px rgba(15,23,42,.25))"/>`}).join("")}</g>
-    <g>${nodes.map((n,i)=>lbl(n)?`<text data-t="${i}" text-anchor="middle" class="${n.type==="cat"||n.type==="dest"?"big":""}">${esc(n.label.length>30?n.label.slice(0,29)+"…":n.label)}${n.type==="cat"||n.type==="dest"?" ("+n.n+")":""}</text>`:"").join("")}</g>`;
-  const LE=[...svg.querySelectorAll("line")],CE=[...svg.querySelectorAll("circle")],TE={};svg.querySelectorAll("text").forEach(t=>TE[t.dataset.t]=t);
-  const N=nodes.length;let alpha=1;
-  function step(){
-    for(let i=0;i<N;i++){const a=nodes[i];for(let j=i+1;j<N;j++){const b=nodes[j];let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
-      if(d2<.25){dx=Math.random()-.5;dy=Math.random()-.5;d2=.5}const d=Math.sqrt(d2),ho=a.type!=="listing",hb=b.type!=="listing";
-      let f=(ho&&hb?NP.hh:ho||hb?NP.hl:NP.ll)/d2;const min=a.rad+b.rad+3;if(d<min)f+=(min-d)*.5/d;
-      a.vx-=dx*f;a.vy-=dy*f;b.vx+=dx*f;b.vy+=dy*f}}
-    links.forEach(l=>{const s=l.s,t=l.t,dx=t.x-s.x,dy=t.y-s.y,d=Math.sqrt(dx*dx+dy*dy)||1;
-      const L=t.type==="listing"?s.rad+t.rad+(NM==="cat"||NM==="dest"?6:12):(NM==="foundationCategory"?NP.hubFK:NP.hub)-Math.min(40,l.w*5),f=(d-L)/d*(t.type==="listing"?NP.kl:NP.k);
-      s.vx+=dx*f;s.vy+=dy*f;t.vx-=dx*f;t.vy-=dy*f});
-    nodes.forEach(n=>{if(n.ax!=null){n.vx+=(n.ax-n.x)*.12;n.vy+=(n.ay-n.y)*.12}else{const g=n.type==="listing"?.5:1;n.vx+=(cx-n.x)*NP.gx*g;n.vy+=(cy-n.y)*NP.gy*g}
-      if(n.fixed){n.vx=n.vy=0;return}n.vx*=.6;n.vy*=.6;const sp=Math.hypot(n.vx,n.vy);if(sp>25){n.vx*=25/sp;n.vy*=25/sp}
-      n.x=Math.max(n.rad+2,Math.min(W-n.rad-2,n.x+n.vx*alpha));n.y=Math.max(n.rad+2,Math.min(H-n.rad-16,n.y+n.vy*alpha))});
-    alpha*=.985}
-  function draw(){links.forEach((l,i)=>{const e=LE[i];e.setAttribute("x1",l.s.x);e.setAttribute("y1",l.s.y);e.setAttribute("x2",l.t.x);e.setAttribute("y2",l.t.y)});
-    nodes.forEach((n,i)=>{CE[i].setAttribute("cx",n.x);CE[i].setAttribute("cy",n.y);const t=TE[i];if(t){t.setAttribute("x",n.x);t.setAttribute("y",n.y+n.rad+(n.type==="cat"?15:12))}POS.set(NM+n.id,{x:n.x,y:n.y})})}
-  function loop(){step();draw();if(alpha>.02)NET.raf=requestAnimationFrame(loop)}
-  const fresh=nodes.some(n=>n.fresh);for(let k=0;k<(fresh?140:20);k++)step();alpha=fresh?alpha:.25;draw();NET.raf=requestAnimationFrame(loop);
-  NET.reheat=()=>{if(alpha<=.02){alpha=.3;cancelAnimationFrame(NET.raf);NET.raf=requestAnimationFrame(loop)}else alpha=Math.max(alpha,.3)};
-  // interaction
-  const pt=e=>{const b=svg.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]};
-  let drag=null,moved=0;
-  const hi=n=>{CE.forEach((c,i)=>c.classList.toggle("dim",!!n&&!n.nb.has(nodes[i])));LE.forEach((e,i)=>e.classList.toggle("dim",!!n&&links[i].s!==n&&links[i].t!==n));
-    Object.entries(TE).forEach(([i,t])=>t.classList.toggle("dim",!!n&&!n.nb.has(nodes[i])))};
-  svg.onpointerdown=e=>{const c=e.target.closest("circle");if(!c)return;drag=nodes[+c.dataset.n];moved=0;drag.fixed=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}};
-  svg.onpointermove=e=>{if(drag){const [x,y]=pt(e);moved+=Math.abs(x-drag.x)+Math.abs(y-drag.y);drag.x=x;drag.y=y;tip.style.display="none";NET.reheat();return}
-    const c=e.target.closest("circle");if(!c){hi(null);tip.style.display="none";return}const n=nodes[+c.dataset.n];hi(n);
-    tip.innerHTML=n.type==="listing"?`<b>${esc(n.r.foundation)}</b><br>${esc(n.r.program)}<br><span class="t">${n.r._d?fmtD(n.r._d)+" · "+cdText(n.r._days):"no known deadline"}${n.r.amount_max_dkk?" · "+fmtK(n.r.amount_max_dkk):""}</span>`
-      :`<b>${esc(n.label)}</b><br><span class="t">${n.n} listings${n.type==="cat"?"":" · "+[...n.nb].filter(x=>x!==n&&x.type==="cat").map(x=>x.label).join(", ")} · click to filter</span>`;
-    tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-320)+"px";tip.style.top=e.clientY+14+"px"};
-  svg.onpointerup=e=>{if(!drag)return;const n=drag;n.fixed=false;drag=null;if(moved>4)return;tip.style.display="none";
-    if(n.type==="listing")return jump(n.r._i);
-    if(n.type==="foundation"||n.type==="dest")S.q=n.type==="dest"?n.region||n.label:n.label;else S.cats=new Set([n.label]);render();$("#listTop").scrollIntoView({behavior:"smooth"})};
-  svg.onpointerleave=()=>{if(!drag){hi(null);tip.style.display="none"}};
-}
-$("#netMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;NM=b.dataset.m;document.querySelectorAll("#netMode button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b))});network(CUR)};
+// ---------- bubble chart: groups (category or destination) → foundations → listings ----------
+// Click a group: it morphs into a panel with the full foundation names. "All groups", Esc or the background close it.
+let network;const NET={};
+(()=>{
+let GM="cat";
+const RING=19;                       // px inside a group circle reserved for its curved label
+const fnt=getComputedStyle(document.body).fontFamily,CF=`750 12px ${fnt}`,FF=`600 11px ${fnt}`,LH=12.5;
+const ctx=document.createElement("canvas").getContext("2d");
+const tw=(s,f)=>{ctx.font=f;return ctx.measureText(s).width};
+const fit=(s,f,w)=>{if(tw(s,f)<=w)return s;let a=0,b=s.length;while(a<b){const m=(a+b+1)>>1;tw(s.slice(0,m).trimEnd()+"…",f)<=w?a=m:b=m-1}return a?s.slice(0,a).trimEnd()+"…":"…"};
+const REG=()=>document.body.classList.contains("dark")?"#2dd4bf":RCOL;
+// px radius of one listing dot (amount known: 3.4–7 px by amount; unknown: small ring)
+const dotR=r=>r.amount_max_dkk?3.4+3.6*Math.min(1,Math.log10(r.amount_max_dkk/1e4+1)/1.8):3;
 
-// ---------- overview next to the network (follows the filters) ----------
+// Foundation name: the full name if it fits; else "(ABC)"; else the part before " – "; else with common words shortened; else truncated with …
+const ABR=[[/^The\s+/,""],[/\bFoundation\b/g,"Fdn."],[/\bSociety\b/g,"Soc."],[/\bSocieties\b/g,"Socs."],[/\bFaculty\b/g,"Fac."],[/\bUniversity\b/g,"Univ."],
+  [/\bResearch\b/g,"Res."],[/\bInternational\b/g,"Intl."],[/\bEuropean\b/g,"Eur."],[/\bFederation\b/g,"Fed."],[/\bOrgani[sz]ation\b/g,"Org."],
+  [/\bAssociation\b/g,"Assoc."],[/\bInstitute\b/g,"Inst."],[/\bSciences?\b/g,"Sci."],[/\bBiology\b/g,"Biol."],[/\bMolecular\b/g,"Mol."],[/\bMinistry\b/g,"Min."],
+  [/\bProgram(me)?\b/g,"Prog."],[/\bConferences?\b/g,"Conf."],[/\bFellowships?\b/g,"Fellow."],[/\bProfessor\b/g,"Prof."],[/\bDirector\b/g,"Dir."],[/\bDanish\b/g,"Dan."],[/\s+and\s+/g," & "]];
+const abbr=s=>ABR.reduce((t,[re,to])=>t.replace(re,to),s);
+function shortName(name,w){const ok=t=>t&&tw(t,FF)<=w;
+  const ab=(name.match(/\(([^()]{2,18})\)\s*$/)||[])[1],pre=name.split(/\s+[–—:-]\s+|,\s+|\s+\(/)[0];
+  const c=[name,ab,pre,abbr(name),abbr(pre)].find(ok);return c||fit(abbr(pre),FF,w)}
+// Flow the foundation tokens (circle + name) in centred rows inside a group circle of radius R. null = does not fit.
+let CG=9;const RG=3,TG=4;
+// E > 0 makes the shape a "stadium": two half circles of radius R joined by straight sides of length E (used on narrow screens).
+function flow(items,R,start,lw,E=0){const rows=[],e=E/2,ph=Math.min(Math.PI,lw/(R-14)/2+.12),yl=-e-(R-20)*Math.cos(ph);let y=start,i=0;
+  const off=v=>v<-e?v+e:v>e?v-e:0;
+  while(i<items.length){const h=items[i].h,y1=y+h;if(y1>R+e-10)return null;
+    // rows that reach the curved label's band stay inside radius R-23; all others inside R-9
+    const Ri=y<yl?R-23:R-9,ya=Math.max(Math.abs(off(y)),Math.abs(off(y1))),avail=2*Math.sqrt(Math.max(0,Ri*Ri-ya*ya));
+    let ws=0;const row=[];while(i<items.length){const add=(row.length?CG:0)+items[i].w;if(ws+add>avail)break;row.push(items[i]);ws+=add;i++}
+    if(!row.length){y+=3;continue}
+    rows.push({y,h,row,ws});y=y1+RG}
+  return{rows,end:y-RG}}
+// Greedy circle packing: each circle goes to the free tangent spot with the lowest cost.
+function place(cs,gap,cost,extra){
+  const P=[];
+  for(const c of cs){
+    if(!P.length){c.x=0;c.y=0;P.push(c);continue}
+    let best=null,bd=Infinity;
+    const test=(x,y)=>{for(const p of P){const dx=x-p.x,dy=y-p.y,m=p.r+c.r+gap-1e-6;if(dx*dx+dy*dy<m*m)return}
+      const d=cost(x,y,c.r,P);if(d<bd-1e-9){bd=d;best=[x,y]}};
+    if(P.length===1||extra)for(const p of P)for(let k=0;k<24;k++){const a=k*Math.PI/12,R=p.r+c.r+gap;test(p.x+R*Math.cos(a),p.y+R*Math.sin(a))}
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+      const a=P[i],b=P[j],R1=a.r+c.r+gap,R2=b.r+c.r+gap,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+      if(d>R1+R2||d<Math.abs(R1-R2)||d===0)continue;
+      const l=(R1*R1-R2*R2+d*d)/(2*d),h=Math.sqrt(Math.max(0,R1*R1-l*l)),mx=a.x+dx*l/d,my=a.y+dy*l/d;
+      test(mx-dy*h/d,my+dx*h/d);test(mx+dy*h/d,my-dx*h/d)}
+    if(!best){let X=0;P.forEach(p=>X=Math.max(X,p.x+p.r));best=[X+gap+c.r,0]}
+    c.x=best[0];c.y=best[1];P.push(c)}
+}
+// Smallest enclosing circle (approximate, Badoiu–Clarkson); moves the children so the centre is (0,0).
+function enclose(cs){
+  let x=0,y=0;cs.forEach(c=>{x+=c.x;y+=c.y});x/=cs.length;y/=cs.length;
+  for(let i=1;i<400;i++){let far=null,fd=-1;for(const c of cs){const d=Math.hypot(c.x-x,c.y-y)+c.r;if(d>fd){fd=d;far=c}}
+    const d=Math.hypot(far.x-x,far.y-y)||1,px=far.x+(far.x-x)/d*far.r,py=far.y+(far.y-y)/d*far.r;x+=(px-x)/(i+1);y+=(py-y)/(i+1)}
+  let R=0;cs.forEach(c=>{c.x-=x;c.y-=y;R=Math.max(R,Math.hypot(c.x,c.y)+c.r)});return R}
+const round=(x,y,r)=>Math.hypot(x,y)+r;
+
+function build(rows,LW,Rmax=Infinity){
+  const G=new Map();
+  rows.forEach(r=>{const k=GM==="cat"?r.category:(r.region||"Unspecified");
+    if(!G.has(k))G.set(k,{key:k,F:new Map(),n:0,color:GM==="cat"?COL[k]:REG()});const g=G.get(k);g.n++;
+    if(!g.F.has(r.foundation))g.F.set(r.foundation,{name:r.foundation,rows:[],g});g.F.get(r.foundation).rows.push(r)});
+  const groups=[...G.values()].map(g=>({...g,F:[...g.F.values()]}));
+  groups.forEach(g=>{
+    g.F.forEach(f=>{f.dots=f.rows.map(r=>({r:dotR(r),row:r})).sort((a,b)=>b.r-a.r||a.row._i-b.row._i);
+      place(f.dots,1.4,round);f.r=Math.max(6.5,enclose(f.dots)+(f.dots.length>1?2.6:2.2));
+      f.lab=shortName(f.name,LW);f.tw=tw(f.lab,FF);f.w=2*f.r+TG+f.tw;f.h=Math.max(2*f.r,15)});
+    g.F.sort((a,b)=>b.rows.length-a.rows.length||b.r-a.r||a.name.localeCompare(b.name,"en"));
+    g.lw=tw(g.key+" · "+g.n,CF);                         // the full group label must fit on the top arc
+    const area=g.F.reduce((s,f)=>s+(f.w+CG)*(f.h+RG),0),t0=(R,E=0)=>-R-E/2+RING+5;
+    let lo=Math.max(g.lw/(Math.PI*.74)+14,Math.sqrt(area/Math.PI)),hi=lo*3+60,E=0;
+    if(flow(g.F,lo,t0(lo),g.lw))hi=lo;else{for(let i=0;i<22;i++){const m=(lo+hi)/2;flow(g.F,m,t0(m),g.lw)?hi=m:lo=m}}
+    let R=Math.ceil(hi);
+    if(R>Rmax){R=Math.floor(Rmax);while(!flow(g.F,R,t0(R,E),g.lw,E))E+=6}           // too wide: stretch into a stadium
+    else while(!flow(g.F,R,t0(R),g.lw))R+=2;
+    let s1=t0(R,E);while(flow(g.F,R,s1+2,g.lw,E))s1+=2;                         // centre the rows vertically
+    g.r=R;g.E=E;g.fl=flow(g.F,R,(t0(R,E)+s1)/2,g.lw,E)||flow(g.F,R,t0(R,E),g.lw,E)});
+  return groups}
+// Narrow screens: shelves from top to bottom (largest first), as many groups per shelf as fit the width.
+function shelves(groups,W){const top=groups.slice().sort((a,b)=>b.r-a.r||a.key.localeCompare(b.key)),S=[];
+  top.forEach(g=>{const w=2*g.r,sh=S[S.length-1];if(sh&&sh.w+12+w<=W-16){sh.g.push(g);sh.w+=12+w}else S.push({g:[g],w})});
+  let y=0;S.forEach(sh=>{const h=Math.max(...sh.g.map(g=>2*g.r+g.E));let x=-sh.w/2;sh.g.forEach(g=>{g.x=x+g.r;g.y=y+h/2;x+=2*g.r+12});y+=h+12});
+  groups.bb=[-W/2+8,W/2-8,0,y-12]}
+// Top level: choose spots that keep the bounding box close to the panel's shape. Returns the scale that fits W×H.
+function arrange(groups,W,H){
+  const top=groups.slice().sort((a,b)=>b.r-a.r||a.key.localeCompare(b.key)),asp=W/H;
+  place(top,12,(x,y,r,P)=>{let x0=x-r,x1=x+r,y0=y-r,y1=y+r;P.forEach(q=>{x0=Math.min(x0,q.x-q.r);x1=Math.max(x1,q.x+q.r);y0=Math.min(y0,q.y-q.r);y1=Math.max(y1,q.y+q.r)});
+    return Math.max((x1-x0)/asp,y1-y0)+.02*Math.hypot(x/asp,y)},true);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;top.forEach(q=>{x0=Math.min(x0,q.x-q.r);x1=Math.max(x1,q.x+q.r);y0=Math.min(y0,q.y-q.r);y1=Math.max(y1,q.y+q.r)});
+  groups.bb=[x0,x1,y0,y1];return Math.min((W-16)/(x1-x0),(H-16)/(y1-y0))}
+
+// ---------- state for the expanded group (survives render()) ----------
+let EXP=null,ANIM=0,CTX=null;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const amt=rs=>{const a=rs.map(r=>r.amount_max_dkk).filter(v=>v>0);return a.length?"up to "+fmtK(Math.max(...a)):"amount unknown"};
+const nextD=rs=>{const d=rs.filter(r=>r._d&&r._days>=0).sort((a,b)=>a._d-b._d)[0];return d?"next deadline "+fmtD(d._d)+" ("+cdText(d._days)+")":"no known deadline"};
+const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-320)+"px";tip.style.top=e.clientY+14+"px"};
+const hideTip=()=>{tip.style.display="none"};
+const dTip=r=>`<b>${esc(r.foundation)}</b><br>${esc(r.program)}<br><span class="t">${r._d?fmtD(r._d)+" · "+cdText(r._days):"no known deadline"}${r.amount_max_dkk?" · "+fmtK(r.amount_max_dkk):" · amount unknown"} · ${esc(r.category)}</span>`;
+const fTip=o=>{const n=o.rows.length;return `<b>${esc(o.name)}</b><br><span class="t">${n} ${n===1?"listing":"listings"} · ${amt(o.rows)}<br>${nextD(o.rows)}<br>click to search for this foundation</span>`};
+const dAria=r=>`${esc(r.foundation)}: ${esc(r.program)}. ${r._d?"Deadline "+esc(fmtD(r._d))+", "+esc(cdText(r._days)):"No known deadline"}${r.amount_max_dkk?", up to "+esc(fmtK(r.amount_max_dkk)):""}. Open in the list.`;
+const dotSVG=(d,dx,dy,s=1)=>{const r=d.row,cc=COL[r.category],u=r._days!=null&&r._days>=0&&r._days<=NOTICE,n1=v=>v.toFixed(1);
+  return (u?`<circle cx="${n1(dx)}" cy="${n1(dy)}" r="${n1(d.r+2.2)}" fill="none" stroke="var(--red)" stroke-width="1.6"/>`:"")+
+    `<circle class="dc" cx="${n1(dx)}" cy="${n1(dy)}" r="${n1(d.r)}" `+(r.amount_max_dkk?`fill="${cc}" stroke="var(--card)" stroke-width=".8"`:`fill="var(--card)" stroke="${cc}" stroke-width="1.4"`)+`/>`};
+// SVG elements have no .click(): Enter/Space on them is handled here, before the page-wide handler.
+const svgKeys=root=>e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target.closest&&e.target.closest("[role=button]");
+  if(!t||!root.contains(t)||!(t instanceof SVGElement))return;e.preventDefault();e.stopPropagation();t.dispatchEvent(new MouseEvent("click",{bubbles:true}))};
+
+network=function(rows){
+  cancelAnimationFrame(NET.gbRaf);ANIM=0;
+  const el=$("#net"),svg=$("#netSvg");
+  el.classList.add("gb");
+  let sc=el.querySelector(".gb-scroll");if(!sc){sc=document.createElement("div");sc.className="gb-scroll";svg.before(sc);sc.appendChild(svg)}
+  sc.querySelectorAll(".gx").forEach(x=>x.remove());
+  let foot=el.querySelector(".netfoot");if(!foot){foot=document.createElement("div");foot.className="netfoot";el.appendChild(foot)}
+  const W=Math.max(300,el.clientWidth),wide=matchMedia("(min-width:1021px)").matches;
+  const nf=new Set(rows.map(r=>r.foundation)).size;
+  const dotI=(fill,stroke,r,extra="")=>`<svg width="${2*r+6}" height="${2*r+6}" viewBox="${-r-3} ${-r-3} ${2*r+6} ${2*r+6}" aria-hidden="true">${extra}<circle r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/></svg>`;
+  const gc=GM==="cat"?"var(--accent)":REG();
+  foot.innerHTML=`<span class="lgi">${dotI(`color-mix(in srgb,${gc} 12%,var(--card))`,`color-mix(in srgb,${gc} 55%,transparent)`,6)}${GM==="cat"?"Category (click to open)":"Destination (click to open)"}</span>`+
+    `<span class="lgi">${dotI("var(--card)","var(--mut)",5)}Foundation</span>`+
+    `<span class="lgi">${dotI("var(--mut)","none",2.5)}${dotI("var(--mut)","none",4.5)}Listing (size = max amount)</span>`+
+    `<span class="lgi">${dotI("var(--card)","var(--mut)",3)}amount unknown</span>`+
+    `<span class="lgi">${dotI("var(--mut)","none",3,`<circle r="5.2" fill="none" stroke="var(--red)" stroke-width="1.6"/>`)}deadline ≤ ${NOTICE} days</span>`+
+    `<span class="inf">${rows.length?`${rows.length} listings · ${nf} ${nf===1?"foundation":"foundations"}`:""}</span>`;
+  const fh=foot.offsetHeight,H0=Math.max(300,(wide?$("#ov").offsetHeight-2:Math.round(Math.min(640,Math.max(420,W*1.1))))-fh);
+  svg.setAttribute("aria-label",`Bubble chart: ${rows.length} listings grouped by ${GM==="cat"?"category":"destination"} and foundation. The same listings are in the list below.`);
+  if(!rows.length){EXP=null;CTX=null;svg.setAttribute("viewBox",`0 0 ${W} ${H0}`);svg.setAttribute("height",H0);svg.setAttribute("width",W);svg.style.width=W+"px";
+    svg.innerHTML=`<text class="gb-empty" x="${W/2}" y="${H0/2}" text-anchor="middle">No listings match the filters</text>`;return}
+  // Text never shrinks below 11px. Wide: the widest names that fit the card height, else the drawing grows taller.
+  // Narrow: groups stacked; big groups stretch into a stadium shape.
+  const narrow=W<600;CG=narrow?7:9;
+  let groups,H=H0,f=1;
+  if(narrow){groups=build(rows,Math.max(80,Math.floor((W-16-18-CG)/2-22)),(W-16)/2);shelves(groups,W);H=Math.ceil(groups.bb[3]+20)}
+  else{
+    for(const lw of [170,150,132,116,104,94]){groups=build(rows,lw);f=arrange(groups,W,H);if(f>=1)break}
+    for(let i=0;i<40&&f<1;i++){H=Math.round(H*1.06);f=arrange(groups,W,H)}}
+  const [x0,x1,y0,y1]=groups.bb;
+  if(!narrow&&H>H0)H=Math.max(H0,Math.ceil(y1-y0+18));
+  const VW=W;
+  svg.setAttribute("viewBox",`0 0 ${VW} ${H}`);svg.setAttribute("height",H);svg.setAttribute("width",VW);svg.style.width=VW+"px";
+  const ox=VW/2-(x0+x1)/2,oy=H/2-(y0+y1)/2,n1=v=>v.toFixed(1);
+  const F=[],D=[];let out="";
+  groups.forEach((g,gi)=>{
+    const cx=ox+g.x,cy=oy+g.y,R=g.r,col=g.color,ra=R-14,ay=cy-g.E/2;
+    g.box={x:cx-R,y:cy-R-g.E/2,w:2*R,h:2*R+g.E,rx:R};
+    let s=`<g class="gb-grp" data-g="${gi}"><g class="gb-c" data-g="${gi}" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(g.key)}: ${g.n} listings. Open this ${GM==="cat"?"category":"destination"}." style="--c:${col}">`+
+      `<rect x="${n1(g.box.x)}" y="${n1(g.box.y)}" width="${n1(g.box.w)}" height="${n1(g.box.h)}" rx="${n1(R)}" style="fill:color-mix(in srgb,${col} 8%,var(--card));stroke:color-mix(in srgb,${col} 50%,transparent)"/>`+
+      `<path id="gbA${gi}" d="M${n1(cx-ra)} ${n1(ay)}A${n1(ra)} ${n1(ra)} 0 0 1 ${n1(cx+ra)} ${n1(ay)}" fill="none"/></g><g class="gb-in">`+
+      `<text class="gb-ct" style="fill:color-mix(in srgb,${col} 62%,var(--ink))"><textPath href="#gbA${gi}" startOffset="50%" text-anchor="middle">${esc(g.key)}<tspan class="n"> · ${g.n}</tspan></textPath></text>`;
+    g.fl.rows.forEach(row=>{let x=cx-row.ws/2;const my=cy+row.y+row.h/2;
+      row.row.forEach(f=>{const fi=F.length;F.push(f);const fx=x+f.r,n=f.rows.length,hh=Math.max(f.h,17);
+        s+=`<g class="gb-f" data-f="${fi}" tabindex="0" role="button" aria-label="${esc(f.name)}: ${n} ${n===1?"listing":"listings"}. Search for this foundation." style="--c:${col}">`+
+          `<rect class="hit" x="${n1(x-3)}" y="${n1(my-hh/2)}" width="${n1(f.w+7)}" height="${n1(hh)}" rx="${n1(hh/2)}"/>`+
+          `<circle cx="${n1(fx)}" cy="${n1(my)}" r="${n1(f.r)}" style="stroke:color-mix(in srgb,${col} 40%,var(--line))"/>`+
+          `<text class="gb-ft" x="${n1(x+2*f.r+TG)}" y="${n1(my+3.9)}">${esc(f.lab)}</text></g>`;
+        f.dots.forEach(d=>{const di=D.length;D.push({r:d.row,fi});
+          s+=`<g class="gb-d" data-d="${di}" tabindex="0" role="button" aria-label="${dAria(d.row)}">${dotSVG(d,fx+d.x,my+d.y)}</g>`});
+        x+=f.w+CG})});
+    out+=s+`</g></g>`});
+  svg.innerHTML=`<g class="gb-norm">${out}</g><g class="gb-mor"></g><g class="gb-top"></g>`;
+  CTX={svg,sc,groups,F,D,W,H,narrow};NET.k=f;NET.H=H;NET.VW=VW;
+  // interaction (normal view)
+  svg.onpointermove=e=>{if(ANIM||EXP)return hideTip();const d=e.target.closest(".gb-d"),f=e.target.closest(".gb-f"),c=e.target.closest(".gb-c");
+    if(d)return showTip(e,dTip(D[+d.dataset.d].r));
+    if(f)return showTip(e,fTip(F[+f.dataset.f]));
+    if(c){const g=groups[+c.dataset.g],nfo=g.F.length;
+      return showTip(e,`<b>${esc(g.key)}</b><br><span class="t">${g.n} listings · ${nfo} ${nfo===1?"foundation":"foundations"}<br>${nextD(g.F.flatMap(f=>f.rows))}<br>click to open</span>`)}
+    hideTip()};
+  svg.onpointerleave=hideTip;
+  svg.onkeydown=svgKeys(svg);
+  NET.gbFocus=e=>{if(EXP||ANIM)return;const t=e.target.closest&&e.target.closest("[role=button]");if(!t||!svg.contains(t))return;const b=t.getBoundingClientRect();
+    svg.onpointermove({target:t.querySelector(".hit,.dc,rect")||t,clientX:b.left+b.width/2,clientY:b.top+Math.min(b.height,40)/2})};
+  if(!svg.dataset.gbf){svg.dataset.gbf=1;svg.addEventListener("focusin",e=>NET.gbFocus&&NET.gbFocus(e));svg.addEventListener("focusout",hideTip)}
+  svg.onclick=e=>{if(ANIM||EXP)return;const d=e.target.closest(".gb-d"),f=e.target.closest(".gb-f"),c=e.target.closest(".gb-c");hideTip();
+    if(d)return jump(D[+d.dataset.d].r._i);
+    if(f){S.q=F[+f.dataset.f].name;render();return}
+    if(c)expand(+c.dataset.g,true)};
+  // keep an expanded group open across render() (no animation); drop it if it is gone
+  if(EXP){const gi=EXP.m===GM?groups.findIndex(g=>g.key===EXP.key):-1;if(gi<0)EXP=null;else expand(gi,false)}
+};
+
+// ---------- expanded view ----------
+// Filters the open view sets ("Show these in the list", a foundation) are undone by "All groups".
+const keep=()=>{if(EXP&&!EXP.undo)EXP.undo={cats:new Set(S.cats),q:S.q}};
+function buildOverlay(g,gi){
+  const {sc,F,D}=CTX,col=g.color,ov=document.createElement("div");ov.className="gx";ov.dataset.g=gi;
+  ov.setAttribute("role","region");ov.setAttribute("aria-label",`${g.key}: ${g.n} listings`);ov.style.setProperty("--c",col);
+  const nfo=g.F.length,what=GM==="cat"?"category":"destination";
+  let h=`<div class="gx-h"><button type="button" class="gx-back">← All groups</button>`+
+    `<h3 style="color:color-mix(in srgb,${col} 62%,var(--ink))">${esc(g.key)}<small>${g.n} ${g.n===1?"listing":"listings"} · ${nfo} ${nfo===1?"foundation":"foundations"}</small></h3>`+
+    `<button type="button" class="gx-list" title="Filter the list below by this ${what}">Show these in the list</button></div><div class="gx-b">`;
+  const fis=g.F.map(f=>F.indexOf(f));
+  fis.forEach(fi=>{const f=F[fi],n=f.rows.length,vb=f.r+3.4,sz=(2*vb/12).toFixed(3);
+    h+=`<div class="gx-it" data-f="${fi}" style="--c:${col}"><span class="gx-dw"><svg class="gx-dots" viewBox="${(-vb).toFixed(1)} ${(-vb).toFixed(1)} ${(2*vb).toFixed(1)} ${(2*vb).toFixed(1)}" style="width:${sz}em;height:${sz}em">`+
+      `<circle r="${f.r.toFixed(1)}" fill="var(--card)" style="stroke:color-mix(in srgb,${col} 40%,var(--line))" stroke-width="1"/>`+
+      f.dots.map(d=>{const di=D.findIndex(o=>o.r===d.row&&o.fi===fi);return `<g class="gb-d" data-d="${di}" tabindex="0" role="button" aria-label="${dAria(d.row)}">${dotSVG(d,d.x,d.y)}</g>`}).join("")+
+      `</svg></span><span class="gx-n" tabindex="0" role="button" aria-label="${esc(f.name)}: ${n} ${n===1?"listing":"listings"}. Search for this foundation.">${esc(f.name)}</span>`+
+      `<span class="gx-k" title="${n} ${n===1?"listing":"listings"}">${n}</span></div>`});
+  ov.innerHTML=h+`</div>`;sc.appendChild(ov);
+  ov.querySelector(".gx-b").style.setProperty("--dw",(Math.max(...g.F.map(f=>2*(f.r+3.4)))/12).toFixed(3)+"em");
+  ov.onpointermove=e=>{if(ANIM)return;const d=e.target.closest(".gb-d"),it=e.target.closest(".gx-it");
+    if(d)return showTip(e,dTip(D[+d.dataset.d].r));if(it)return showTip(e,fTip(F[+it.dataset.f]));hideTip()};
+  ov.onpointerleave=hideTip;
+  ov.onkeydown=svgKeys(ov);
+  ov.onclick=e=>{if(ANIM)return;hideTip();const t=e.target;
+    if(t.closest(".gx-back"))return collapse();
+    if(t.closest(".gx-list")){keep();if(GM==="cat")S.cats=new Set([g.key]);else S.q=g.key;render();$("#listTop").scrollIntoView({behavior:"smooth"});return}
+    const d=t.closest(".gb-d");if(d)return jump(D[+d.dataset.d].r._i);
+    const it=t.closest(".gx-it");if(it){keep();S.q=F[+it.dataset.f].name;render();return}
+    collapse()};                                                     // empty background
+  return ov}
+// Largest font (20 → 12 px) and fewest columns at which every foundation fits with its full name (max 2 lines).
+// If no layout shows every full name, use the one that fits with the fewest cut names (then the largest font).
+function fitGrid(ov,canGrow){
+  const b=ov.querySelector(".gx-b"),items=b.children.length,names=[...b.querySelectorAll(".gx-n")],bw=b.clientWidth,gap=s=>Math.round(s*1.3);
+  const set=(s,c)=>{const g=gap(s),cw=Math.min((bw-(c-1)*g)/c,s*25);b.style.fontSize=s+"px";b.style.columnGap=g+"px";b.style.gridTemplateColumns=`repeat(${c},${cw.toFixed(1)}px)`};
+  const cut=()=>names.filter(n=>n.scrollHeight>n.clientHeight+1).length,over=()=>b.scrollHeight>b.clientHeight+1;
+  const maxc=s=>Math.max(1,Math.min(items,Math.floor((bw+gap(s))/(s*9+gap(s)))));
+  let best=null;
+  for(let s=20;s>=12;s--)for(let c=1;c<=maxc(s);c++){set(s,c);if(over())continue;const k=cut();if(!k)return{s,c,ok:1};if(!best||k<best.k)best={s,c,k}}
+  if(canGrow){b.style.setProperty("--lc",3);let g=null;for(let c=1;c<=maxc(12);c++){set(12,c);const k=cut(),h=b.scrollHeight;if(!g||k<g.k||(k===g.k&&h<g.h))g={c,k,h}}
+    set(12,g.c);return{s:12,ok:0,grow:1}}
+  if(best){set(best.s,best.c);return{s:best.s,ok:0}}
+  set(12,maxc(12));b.classList.add("scroll");return{s:12,ok:0}}
+function expand(gi,animate){
+  const {svg,sc,groups,W,H,narrow}=CTX,g=groups[gi];if(!g)return;
+  EXP={m:GM,key:g.key,undo:EXP&&EXP.m===GM&&EXP.key===g.key?EXP.undo:null};hideTip();
+  const ov=buildOverlay(g,gi);let He=H;
+  const place=h=>{ov.style.left="6px";ov.style.top="6px";ov.style.width=(W-12)+"px";ov.style.height=(h-12)+"px"};
+  if(narrow)ov.classList.add("narrow");place(H);const r=fitGrid(ov,narrow);
+  if(r.grow){ov.style.height="auto";ov.querySelector(".gx-b").style.flex="none";He=Math.max(H,Math.ceil(ov.offsetHeight)+12);place(He)}
+  if(He!==H){svg.setAttribute("viewBox",`0 0 ${W} ${He}`);svg.setAttribute("height",He)}
+  const to={x:6,y:6,w:W-12,h:He-12,rx:14},col=g.color;
+  const mor=svg.querySelector(".gb-mor"),norm=svg.querySelector(".gb-norm"),grp=norm.querySelector(`.gb-grp[data-g="${gi}"]`);
+  mor.innerHTML=`<rect class="gb-mr" style="fill:color-mix(in srgb,${col} 8%,var(--card));stroke:color-mix(in srgb,${col} 50%,transparent)" stroke-width="1.4"/>`;
+  const mr=mor.firstChild,others=[...norm.children].filter(x=>x!==grp),inner=grp.querySelector(".gb-in"),circ=grp.querySelector(".gb-c");
+  circ.setAttribute("aria-expanded","true");svg.querySelector(".gb-top").appendChild(inner);
+  const frame=q=>{const e=ease(q),L=(a,b)=>a+(b-a)*e,fr=g.box;
+    mr.setAttribute("x",L(fr.x,to.x));mr.setAttribute("y",L(fr.y,to.y));mr.setAttribute("width",L(fr.w,to.w));mr.setAttribute("height",L(fr.h,to.h));mr.setAttribute("rx",L(fr.rx,to.rx));
+    others.forEach(o=>o.style.opacity=1-e);inner.style.opacity=Math.max(0,1-q/.35);circ.style.opacity=0};
+  const finish=()=>{frame(1);norm.style.visibility="hidden";inner.style.visibility="hidden";ANIM=0;ov.style.transition=animate&&!reduced()?"opacity .22s ease-out":"none";
+    const show=()=>{ov.classList.add("on");if(animate)ov.querySelector(".gx-back").focus({preventScroll:true})};
+    if(animate&&!reduced())requestAnimationFrame(show);else show()};
+  if(!animate||reduced())return finish();
+  run(frame,1,finish)}
+// Animation loop. dir 1 = 0→1, -1 = 1→0.
+function run(frame,dir,done){ANIM=1;const T=450,t0=performance.now();
+  const step=now=>{const p=Math.min(1,(now-t0)/T);
+    frame(dir>0?p:1-p);if(p<1)NET.gbRaf=requestAnimationFrame(step);else done()};
+  NET.gbRaf=requestAnimationFrame(step)}
+function collapse(){
+  if(!EXP||ANIM||!CTX)return;
+  if(EXP.undo){const u=EXP.undo;EXP.undo=null;S.cats=u.cats;S.q=u.q;render();if(!EXP||!CTX)return}const {svg,sc,groups}=CTX,gi=groups.findIndex(g=>g.key===EXP.key),key=EXP.key;
+  const end=()=>{EXP=null;ANIM=0;network(CUR);const c=[...$("#netSvg").querySelectorAll(".gb-c")].find(x=>CTX.groups[+x.dataset.g].key===key);if(c)c.focus({preventScroll:true});hideTip()};
+  if(gi<0||reduced())return end();
+  const g=groups[gi],ov=sc.querySelector(".gx"),mr=svg.querySelector(".gb-mr"),norm=svg.querySelector(".gb-norm"),grp=norm.querySelector(`.gb-grp[data-g="${gi}"]`);
+  const others=[...norm.children].filter(x=>x!==grp),inner=svg.querySelector(".gb-top .gb-in"),circ=grp.querySelector(".gb-c");
+  const to={x:+mr.getAttribute("x"),y:+mr.getAttribute("y"),w:+mr.getAttribute("width"),h:+mr.getAttribute("height"),rx:14};
+  if(ov){ov.style.transition="opacity .12s ease-in";ov.classList.remove("on")}
+  norm.style.visibility="visible";inner.style.visibility="visible";hideTip();
+  run(q=>{const e=ease(q),L=(a,b)=>a+(b-a)*e,fr=g.box;
+    mr.setAttribute("x",L(fr.x,to.x));mr.setAttribute("y",L(fr.y,to.y));mr.setAttribute("width",L(fr.w,to.w));mr.setAttribute("height",L(fr.h,to.h));mr.setAttribute("rx",L(fr.rx,to.rx));
+    others.forEach(o=>o.style.opacity=1-e);inner.style.opacity=Math.max(0,1-q/.35);circ.style.opacity=0},-1,end)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&EXP&&!ANIM){e.preventDefault();collapse()}});
+// mode buttons
+const nm=$("#netMode");
+nm.onclick=e=>{const b=e.target.closest("button");if(!b)return;GM=b.dataset.m;nm.querySelectorAll("button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b))});network(CUR)};
+})();
+
+// ---------- overview next to the bubble chart (follows the filters) ----------
 function overview(R){
   const el=$("#ov"),shown=DATA.filter(isShown),SEP='<span class="sep">·</span>';
   const pl=(n,w)=>`${n} ${n===1?w:w+"s"}`,A=(act,txt,c)=>`<button type="button" class="a" data-act="${esc(act)}"${c?` style="--c:${c}"`:""}>${txt}</button>`;
