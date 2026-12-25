@@ -249,7 +249,7 @@ body.dark .star:hover,body.dark .star[aria-pressed="true"]{color:#bfdbfe;backgro
       <span><span class="b-new">NEW</span> added during the latest weekly scan</span>
       <span><span class="b-chg">CHANGED DEADLINE</span> deadline added or changed since the last scan</span>
       <span><span class="b-unv">unverified</span> information from a secondary source</span>
-      <span><b style="color:var(--red)">Red</b> / <b style="color:var(--orange)">orange</b> date = deadline within 14 / 30 days</span>
+      <span><b style="color:var(--red)">Red</b> / <b style="color:var(--orange)">orange</b> date = deadline within <span id="legend-thresholds">14 / 30</span> days</span>
       <span><b>Added</b> = date when the listing first appeared</span>
       <span><span class="mk mk-interested">★ INTERESTED</span> <span class="mk mk-applied">✓ APPLIED</span> <span class="mk mk-skip">⊘ SKIP</span> your own marks. Click ☆ on a listing to mark it as interested, or open a listing to set any mark. Filter with <i>My status</i>. The marks are saved only in this browser.</span>
     </div>
@@ -258,8 +258,8 @@ body.dark .star:hover,body.dark .star[aria-pressed="true"]{color:#bfdbfe;backgro
   <div class="sh" style="margin-top:22px"><h2>All listings</h2><span class="mut"><span id="cnt" aria-live="polite"></span> · <button class="linkbtn" id="csv">Export selection (CSV)</button> · <button class="linkbtn" id="ics" title="Download the deadlines of the listings shown as calendar events">Export to calendar (.ics)</button> · <button class="linkbtn" id="reset">Reset filters</button></span></div>
   <div id="list"></div>
 
-  <footer>OpenCode research agents collect data and update it every Monday at 07:00.<br>
-  Amounts use these DKK exchange rates: EUR×7.46 · USD×6.9 · GBP×8.6 · CHF×7.9. Always check deadlines, amounts and requirements on the official website before applying.</footer>
+  <footer>OpenCode research agents collect data and update it every <span id="footer-schedule">Monday at 07:00</span>.<br>
+  Amounts use these DKK exchange rates: <span id="footer-rates">EUR×7.46 · USD×6.9 · GBP×8.6 · CHF×7.9 · JPY×0.046</span>. Always check deadlines, amounts and requirements on the official website before applying.</footer>
 </main>
 <div class="tip" id="tip"></div>
 
@@ -299,7 +299,8 @@ const fmtD=(d,o)=>{d=d instanceof Date?d:D(d);return d?d.toLocaleDateString("en-
 const mon=d=>d.toLocaleDateString("en-GB",{month:"short"}).replace(".","");
 const fmtK=v=>v==null?null:v>=1e6?(v/1e6).toLocaleString("en-GB",{maximumFractionDigits:v<1e7?1:0})+" million DKK":Math.round(v).toLocaleString("en-GB")+" DKK";
 const cdText=n=>n===0?"today":n===1?"tomorrow":`in ${n} days`;
-const cdCol=n=>n<=14?"var(--red)":n<=30?"var(--orange)":"var(--mut)";
+const NOTICE=Number.isFinite(Number(META.notice))&&Number(META.notice)>0?Number(META.notice):30,URGENT=Number.isFinite(Number(META.urgent))?Number(META.urgent):Math.min(14,NOTICE),SCHEDULE=META.schedule||{day:"Monday",time:"07:00",tz:"Europe/Copenhagen"},RATES=META.rates||{EUR:7.46,USD:6.9,GBP:8.6,CHF:7.9,JPY:0.046};
+const cdCol=n=>n<=URGENT?"var(--red)":n<=NOTICE?"var(--orange)":"var(--mut)";
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
 const dt=(h,v)=>v?`<div><h4>${h}</h4><p>${esc(v)}</p></div>`:"";
@@ -320,21 +321,27 @@ function match(r,ignoreCat,ignoreMk){
   return true}
 
 function header(){
-  const next=new Date(TODAY);next.setDate(TODAY.getDate()+((8-TODAY.getDay())%7||7));
+  const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],target=days.indexOf(SCHEDULE.day),[sh,sm]=(SCHEDULE.time||"07:00").split(":").map(Number),offset=(target-TODAY.getDay()+7)%7;
+  const before=offset===0&&(_now.getHours()<sh||_now.getHours()===sh&&_now.getMinutes()<sm),next=new Date(TODAY);
+  next.setDate(TODAY.getDate()+(!offset&&!before?7:offset));
+  const browserTz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return ""}})(),tzLabel=SCHEDULE.tz&&SCHEDULE.tz!==browserTz?` ${SCHEDULE.tz}`:"";
   const ran=META.last_scan;
   $("#pills").innerHTML=
    `<span class="pill"><span class="dot" style="background:${ran?"#4ade80":"#94a3b8"}"></span>Last scan: <b>${ran?fmtD(ran):"not run yet"}</b></span>`+
-   `<span class="pill">Next scan: <b>Monday ${fmtD(next,{day:"numeric",month:"short"})} at 07:00</b></span>`+
+   `<span class="pill">Next scan: <b>${SCHEDULE.day} ${fmtD(next,{day:"numeric",month:"short"})} at ${SCHEDULE.time||"07:00"}${tzLabel}</b></span>`+
    ((TODAY-BUILT)/864e5>8?`<span class="pill" style="border-color:#fbbf24"><span class="dot" style="background:#fbbf24"></span>Data built ${fmtD(BUILT)}. Run a scan to refresh it.</span>`:"")+
    `<button class="pill themebtn" id="theme" type="button" aria-pressed="false"></button>`;
   applyTheme(THEME);
-  const V=META.notice||30;const n30=DATA.filter(r=>r._days!=null&&r._days<=V).length,n90=DATA.filter(r=>r._days!=null&&r._days<=90).length;
+  const V=NOTICE;const n30=DATA.filter(r=>r._days!=null&&r._days<=V).length,n90=DATA.filter(r=>r._days!=null&&r._days<=90).length;
+  $("#legend-thresholds").textContent=`${URGENT} / ${NOTICE}`;
+  $("#footer-schedule").textContent=`${SCHEDULE.day} at ${SCHEDULE.time||"07:00"}`;
+  $("#footer-rates").textContent=Object.entries(RATES).map(([k,v])=>`${k}×${v}`).join(" · ");
   const K=[[n30,`Deadline within ${V} days`,"var(--red)",String(V)],[n90,"Deadline within 3 months","var(--amber)","90"],
    [DATA.filter(r=>r.status).length,"New / changed since last scan","var(--green)","new"],[DATA.length,"Total listings","var(--accent)","all"],
    [new Set(DATA.map(r=>r.foundation)).size,"Distinct foundations","#94a3b8","all"]];
   $("#kpis").innerHTML=K.map(([n,l,c,a])=>`<div class="kpi" data-a="${a}" style="--c:${c}" title="Click to filter" role="button" tabindex="0" aria-label="${n} ${esc(l)}. Show these listings"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
   const up=DATA.filter(r=>r._d).sort((a,b)=>a._d-b._d).slice(0,10);
-  $("#up").innerHTML=up.map(r=>{const t=r._days<=14?["#fee2e2","#b91c1c"]:r._days<=30?["#ffedd5","#c2410c"]:["#f1f5f9","#475569"];
+  $("#up").innerHTML=up.map(r=>{const t=r._days<=URGENT?["#fee2e2","#b91c1c"]:r._days<=NOTICE?["#ffedd5","#c2410c"]:["#f1f5f9","#475569"];
    return `<div class="uc" data-i="${r._i}" style="--c:${COL[r.category]}" role="button" tabindex="0" aria-label="${esc(r.foundation)}: ${esc(r.program)}. Deadline ${fmtD(r._d)}"><div class="when"><span class="d">${r._d.getDate()}</span><span class="m">${mon(r._d)} ${r._d.getFullYear()}</span><span class="cd" style="background:${t[0]};color:${t[1]}">${cdText(r._days)}</span></div>
    <div class="f">${esc(r.foundation)}</div><div class="p">${esc(r.program)}</div><div class="a"><span style="color:${COL[r.category]};font-weight:600">${r.category}</span><b>${fmtK(r.amount_max_dkk)||""}</b></div></div>`}).join("");
   $("#eyebrow").textContent=PJ.eyebrow;$("#ttl").textContent=PJ.title;$("#sub").textContent=PJ.subtitle;
@@ -371,7 +378,7 @@ function cats(){
 }
 
 function rowHTML(r){
-  const d=r._d,n=r._days,u=!d?"none":n<=14?"u1":n<=30?"u2":"";
+  const d=r._d,n=r._days,u=!d?"none":n<=URGENT?"u1":n<=NOTICE?"u2":"";
   const link=r.link&&/^https?:\/\//i.test(r.link)?r.link:"";
   const date=d?`<div class="date ${u}"><div class="mm">${mon(d)}</div><div class="dd">${d.getDate()}</div><div class="yy">${d.getFullYear()}</div></div>`:`<div class="date none"><div class="dd">?</div><div class="mm">no deadline</div></div>`;
   const badges=(r.status==="new"?'<span class="b-new">NEW</span>':r.status?`<span class="b-chg" title="Previous deadline: ${esc(r.previous_deadline||"none")}">CHANGED DEADLINE</span>`:"")+
@@ -490,7 +497,7 @@ let NM="foundation",NET={raf:0};const NP={hh:80,hl:15,ll:6,gx:.04,gy:.07,k:.06,k
 function network(rows){
   cancelAnimationFrame(NET.raf);
   const el=$("#net"),svg=$("#netSvg"),W=Math.max(320,el.clientWidth),H=W<700?520:Math.round(Math.min(660,Math.max(480,W*.5)));
-  const V=META.notice||30,nodes=[],links=[],idx={},lm={};
+  const V=NOTICE,nodes=[],links=[],idx={},lm={};
   const hub=(id,label,type,color)=>{if(!(id in idx)){idx[id]=nodes.length;nodes.push({id,label,type,color,n:0})}return nodes[idx[id]]};
   rows.forEach(r=>{
     const F=()=>hub("f:"+r.foundation,r.foundation,"foundation",FCOL()),C=()=>hub("c:"+r.category,r.category,"cat",COL[r.category]);

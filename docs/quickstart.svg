@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="868" viewBox="0 0 960 868" role="img" aria-labelledby="qs-title qs-desc">
   <title id="qs-title">GrantLattice quick start</title>
-  <desc id="qs-desc">1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type: Read SETUP.md. Configure the weekly scan. Keep this session. 3. Open dashboard.html in your browser. 4. Optional test: Run the weekly scan as described in WEEKLY_SCAN.md. Then every Monday at 07:00, AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session.</desc>
+  <desc id="qs-desc">1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type: Read SETUP.md. Configure the weekly scan. Keep this session. 3. Open dashboard.html in your browser. 4. Optional test: Run the weekly scan as described in WEEKLY_SCAN.md. Then weekly (default Monday 07:00), AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session.</desc>
   <defs>
     <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
       <stop offset="0" stop-color="#071a33"/>
@@ -89,7 +89,7 @@
   <text x="48" y="752" class="h2">Then every week, automatically</text>
   <g>
     <rect x="48.5" y="772.5" width="194" height="47" rx="8" fill="#eef4ff" stroke="#2563eb"/>
-    <text x="145.5" y="792" class="step b">Monday 07:00</text>
+    <text x="145.5" y="792" class="step b">Weekly · default Mon 07:00</text>
     <text x="145.5" y="810" class="step" fill="#64748b" style="fill:#64748b">(you can change it)</text>
 
     <rect x="270.5" y="772.5" width="194" height="47" rx="8" fill="#f6f7f9" stroke="#e3e7ec"/>

@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 TODAY = date.today()
+RATES = {"EUR": 7.46, "USD": 6.9, "GBP": 8.6, "CHF": 7.9, "JPY": 0.046}
 
 # ---------------------------------------------------------------- project settings
 PROJECT = {
@@ -123,6 +124,26 @@ def configure_stdout():
             stream.reconfigure(encoding="utf-8", errors="replace")
 
 
+def schedule(s=None):
+    """Return the configured scan schedule, with safe defaults for missing or invalid values."""
+    s = settings() if s is None else s
+    day = s.get("Scan day", "Monday").strip().capitalize()
+    if day not in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"):
+        day = "Monday"
+    time = s.get("Scan time", "07:00").strip()
+    m = re.fullmatch(r"(\d{2}):(\d{2})", time)
+    if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
+        time = "07:00"
+    tz = s.get("Time zone", "Europe/Copenhagen").strip() or "Europe/Copenhagen"
+    return {"day": day, "time": time, "tz": tz}
+
+
+def scan_meta(s=None, notice=None):
+    """Return schedule and deadline settings used by the dashboard."""
+    notice = notice_days() if notice is None else notice
+    return {"schedule": schedule(s), "rates": RATES, "urgent": min(14, notice), "notice": notice}
+
+
 def load():
     rows, seen = [], set()
     for f in sorted((ROOT / "data").glob("*.json")):
@@ -167,7 +188,8 @@ def main():
         r["added"] = added[k]
     added_f.write_text(json.dumps(dict(sorted(added.items())), ensure_ascii=False, indent=1), encoding="utf-8")
     s = settings()
-    meta = {"built": TODAY.isoformat(), "last_scan": scan["date"], "notice": notice_days(), "project": project_meta(s),
+    notice = notice_days()
+    meta = {"built": TODAY.isoformat(), "last_scan": scan["date"], **scan_meta(s, notice), "project": project_meta(s),
             "profile": [[label, s.get(k, "")] for k, label in PROJECT["profile_fields"]]}
     fields = ["status", "added", "deadline", "deadline_note", "foundation", "program", "category", "destination", "region",
               "amount_text", "amount_max_dkk", "duration", "eligibility", "research_field", "description", "link",

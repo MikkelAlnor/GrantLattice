@@ -1,6 +1,6 @@
 # Weekly scan: instructions for OpenCode
 
-OpenCode reads this file when the automation runs on Monday at 07:00. You coordinate the research agents. Find grants for PhD research stays abroad, conferences, courses and PhD projects.
+OpenCode reads this file when the automation runs. The *Schedule* section of the active settings file sets the day and time. You coordinate the research agents. Find grants for PhD research stays abroad, conferences, courses and PhD projects.
 
 ## Steps
 
@@ -69,7 +69,7 @@ Allowed categories: `Research stay abroad`, `Conference/travel`, `Course/summer 
 
 Use a `YYYY-MM-DD` string or `null` for `deadline`. Use a number or `null` for `amount_max_dkk`. Use `true` or `false` for `source_verified`.
 
-Convert amounts to DKK with these rates: EUR × 7.46, USD × 6.9, GBP × 8.6, CHF × 7.9 and JPY × 0.046.
+Convert amounts to DKK with these rates: EUR × 7.46, USD × 6.9, GBP × 8.6, CHF × 7.9 and JPY × 0.046. Keep these numbers in sync with RATES in build.py.
 
 Write the complete array to `FILE`. Return a short summary of listing counts, new listings, changed deadlines and problems.
 
