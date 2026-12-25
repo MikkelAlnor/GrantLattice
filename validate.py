@@ -7,13 +7,18 @@ dashboard build.
 
 from __future__ import annotations
 
+import sys
+if sys.version_info < (3, 8):
+    print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
+          "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
+    sys.exit(1)
+
 import argparse
 from datetime import date
 import json
 import math
 from pathlib import Path
 import shutil
-import sys
 from typing import Iterable
 from urllib.parse import urlsplit
 
@@ -36,6 +41,9 @@ REQUIRED_FIELDS = (
     "link",
     "source_verified",
 )
+# Optional deadline schedule fields. Records without them stay valid.
+OPTIONAL_FIELDS = ("deadline_type", "recurrence", "lead_time_days")
+DEADLINE_TYPES = ("fixed", "recurring", "rolling", "per-event")
 TEXT_FIELDS = (
     "foundation",
     "program",
@@ -75,8 +83,8 @@ def _key(row: dict) -> tuple[str, str]:
     """Return the duplicate-detection key used by build.py, case-insensitively."""
 
     return (
-        row.get("foundation", "").strip().casefold(),
-        row.get("program", "").strip().casefold(),
+        (row.get("foundation") if isinstance(row.get("foundation"), str) else "").strip().casefold(),
+        (row.get("program") if isinstance(row.get("program"), str) else "").strip().casefold(),
     )
 
 
@@ -90,6 +98,37 @@ def _valid_date(value) -> bool:
     except ValueError:
         return False
     return True
+
+
+def valid_month_day(value) -> bool:
+    """True for a real 'MM-DD'. '02-29' is allowed; build.py uses 28 Feb in non-leap years."""
+    if not isinstance(value, str) or not __import__("re").fullmatch(r"\d{2}-\d{2}", value):
+        return False
+    try:
+        date.fromisoformat("2024-" + value)
+    except ValueError:
+        return False
+    return True
+
+
+def _schedule_errors(row: dict, location: str) -> list[str]:
+    """Check the optional deadline_type, recurrence and lead_time_days fields."""
+
+    errors = []
+    kind = row.get("deadline_type")
+    if "deadline_type" in row and kind not in DEADLINE_TYPES:
+        errors.append(f"{location}.deadline_type: must be one of {', '.join(DEADLINE_TYPES)}")
+    if "recurrence" in row:
+        dates = row["recurrence"]
+        if not isinstance(dates, list) or not dates or not all(valid_month_day(d) for d in dates):
+            errors.append(f"{location}.recurrence: must be a non-empty list of real MM-DD strings")
+    elif kind == "recurring":
+        errors.append(f"{location}.recurrence: required when deadline_type is recurring")
+    if "lead_time_days" in row:
+        days = row["lead_time_days"]
+        if isinstance(days, bool) or not isinstance(days, int) or days <= 0:
+            errors.append(f"{location}.lead_time_days: must be a positive whole number")
+    return errors
 
 
 def _valid_https_url(value) -> bool:
@@ -123,7 +162,7 @@ def validate_file(path: Path, seen: dict[tuple[str, str], tuple[str, int]]) -> l
             continue
 
         missing = [field for field in REQUIRED_FIELDS if field not in row]
-        unknown = sorted(set(row) - set(REQUIRED_FIELDS))
+        unknown = sorted(set(row) - set(REQUIRED_FIELDS) - set(OPTIONAL_FIELDS))
         if missing:
             errors.append(f"{location}: missing field(s): {', '.join(missing)}")
         if unknown:
@@ -145,6 +184,8 @@ def validate_file(path: Path, seen: dict[tuple[str, str], tuple[str, int]]) -> l
             row["deadline"]
         ):
             errors.append(f"{location}.deadline: must be an ISO date (YYYY-MM-DD) or null")
+
+        errors.extend(_schedule_errors(row, location))
 
         amount = row.get("amount_max_dkk")
         if amount is not None and (

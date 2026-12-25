@@ -1,0 +1,72 @@
+# Changelog
+
+All notable changes to GrantLattice are in this file. The newest version is first. The version number is in the `VERSION` file.
+
+## [1.0.2] - 2026-12-25
+
+### Added
+- **Your listings are now private.** GrantLattice starts with no listings. During setup, OpenCode asks if it should run the first scan. The dashboard shows a "No listings yet" panel with the command for the first scan.
+- **Deadline types.** A listing can have a fixed, recurring, rolling or per-event deadline. The dashboard calculates the next date of a recurring deadline and shows badges for the types.
+- **Shortlist export.** Save your Interested / Applied / Skip marks and notes to `state/marks.json`. The weekly report adds a section for your shortlist and warns when a marked listing changes or disappears.
+- **Weekly report:** it now lists removed listings and removed deadlines, and says why your profile hides listings.
+- **Scan schedule in the dashboard.** The footer shows the day and time from your settings.
+- **`opencode.json`.** It pre-approves what the weekly scan needs, so the scan can run without questions.
+- **`validate.py --backup`.** It saves a copy of `data/` in `state/previous/` before each scan.
+- **`FILES.md`.** An overview of every file and folder.
+- **`VERSION` and `CHANGELOG.md`.** The dashboard footer shows the version.
+- **Python check.** The scripts stop with a clear message on Python older than 3.8.
+- More unit tests.
+
+### Changed
+- Setup asks the profile questions (including the scan day and time) before it creates the automation. The cron follows the Schedule section. The setting `Internal SDU funds` is now `Internal university funds`, and the `sdu` group covers the user's own university.
+- `data/*.json` and `added.json` are no longer in Git. They are in `.gitignore`. `added.json` now lives in `state/`, and `build.py` moves the old file there.
+- `validate.py` accepts an empty `data/`. It warns only when a group shrinks. It compares with `state/previous/`, not with Git history, so it also works for ZIP users. `--against-parent` is for CI.
+- Listings that your search profile hides stay in `data/`. The dashboard hides them, and the **Show** button displays them again.
+- The first scan prints a summary instead of marking every listing as NEW.
+- `WEEKLY_SCAN.md` and `SETUP.md` have clearer steps: first-scan rules, duplicate removal inside validation, and a cost note.
+- The README is shorter. The full guide is `START_HERE.html`. `QUICK_START.md` is removed.
+- CI runs the unit tests only, and uses newer GitHub Actions.
+
+### Fixed
+- The dashboard no longer allows script injection from listing text.
+- Calendar (`.ics`) events keep the same ID when a deadline changes, so a re-import updates the event.
+- All scripts read and write files as UTF-8.
+- The group-shrink check works in CI.
+- Setup rebuilds the dashboard after the profile changes.
+- `check_links.py` reports unreadable data files and works with no listings.
+- The weekly report no longer shows a recurring listing as a changed deadline when only the stale date in the data file differs. It compares the schedule.
+- The weekly report counts listings hidden by your profile: each section ends with a line about them, and the header says how many are shown and hidden.
+- Two reports on the same day no longer overwrite each other (`reports/YYYY-MM-DD-2.md`, and so on).
+- "Europe" in Destinations now includes every European country. Before, a profile such as "Germany, Europe" hid listings for the UK and Switzerland.
+
+### Upgrade notes
+**Already using 1.0.0 or 1.0.1? Back up your listings first.** Version 1.0.2 does not track `data/*.json` and `added.json` in Git any more. A `git pull` deletes them from an existing clone.
+1. Copy the `data/` folder, `added.json`, `state/`, `settings.local.md` and `reports/` to a safe place.
+2. **Git users:** run `git restore data added.json`, then `git pull`. Copy your files back.
+3. **ZIP users:** unzip the new ZIP into a new folder. Copy your files into it.
+4. Run `python3 validate.py` and `python3 build.py`. Check that the weekly automation points at the right folder.
+
+Or open the folder in OpenCode and write: *Update GrantLattice.* See SETUP.md.
+
+## [1.0.1] - 2026-12-23
+
+### Added
+- One-click shortlist: click ☆ on a listing to mark it Interested.
+- A quick-start diagram in the README.
+
+### Changed
+- Clearer "My status" filter.
+- More compact header: a smaller KPI row and a collapsible search profile.
+- The README download link points to the latest release.
+
+## [1.0.0] - 2026-12-23
+
+First release.
+
+### Added
+- Dashboard with upcoming deadlines, a 12-month timeline, a network graph and a searchable list.
+- Light and dark mode, Interested / Applied / Skip marks, CSV export and calendar (`.ics`) export with reminders.
+- 88 grant listings for PhD students (Danish, Nordic, European and international programs).
+- A weekly scan in OpenCode that updates the data, validates it and checks the links.
+- Data validation, a link checker, unit tests and CI.
+- Your search profile in `settings.local.md`, which Git ignores.

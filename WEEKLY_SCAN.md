@@ -18,13 +18,11 @@ OpenCode reads this file when the automation runs. The *Schedule* section of the
 3. **Run `python3 validate.py --backup`.** This saves a copy of `data/` in `state/previous/data/`, so you can check and restore the data after the scan.
    Then **start parallel subagents** of type `general`, one for each active group below. Give each agent the shared instructions, its scope and the user settings. Replace `FILE` with the absolute path to its `data/<file>.json`.
 4. **Wait for all agents to finish.** If an agent reports many unverified listings, send one follow-up request to check them with web search.
-5. **Run `python3 validate.py`.** If it reports errors, fix the listed records in `data/` and run it again. If it warns that a group shrank a lot, check that the agent did not drop listings by mistake. Restore them from `state/previous/data/` if needed.
+5. **Run `python3 validate.py`.** If it reports errors, fix the listed records in `data/` and run it again. If it reports a duplicate program, such as EMBO or FEBS in both `eu` and `international`, remove the duplicate and keep the most complete listing. If it warns that a group shrank a lot, check that the agent did not drop listings by mistake. Restore them from `state/previous/data/` if needed.
    Then **run `python3 check_links.py`.** For each broken link, find the current official page with web search and update `link`. If no official page exists, link to the closest official overview page and say so in `deadline_note`. List links marked "check by hand" in your reply.
 6. **Run `python3 report.py`.**
 7. **Run `python3 build.py`.** The report identifies new and changed listings for the dashboard.
-8. **Remove duplicates** if a program appears in multiple files, such as EMBO or FEBS in both `eu` and `international`. Keep the most complete listing.
-9. **Run `python3 build.py` again** after removing duplicates. Do not run `report.py` again.
-10. **Reply to the user.** Start with one line about the active search profile. Include the new report from `reports/`: approaching deadlines, new, changed and removed listings, and removed deadlines. State that `dashboard.html` is updated. Keep the reply short. Do not send data outside the machine through email or GitHub.
+8. **Reply to the user.** Start with one line about the active search profile. Include the new report from `reports/`: approaching deadlines, new, changed and removed listings, and removed deadlines. State that `dashboard.html` is updated. Keep the reply short. Do not send data outside the machine through email or GitHub.
 
 ## Shared instructions for each subagent
 
@@ -42,7 +40,7 @@ Follow **USER SETTINGS** below. They override the default scope. Remove listings
 
 Read the existing file first, if it exists. On the first scan it is missing or empty: build the list from scratch. Check each foundation's official website. Update the deadline, amount and link. Add relevant new listings. Remove discontinued programs and programs that exclude PhD students. Keep `foundation` and `program` unchanged for existing listings. These fields identify new listings.
 
-Use webfetch and websearch. Never invent deadlines or amounts. If the next deadline is unpublished, use `"deadline": null`. Explain this in `deadline_note`. For rolling applications, also use `null` and state the timing rule, such as "at least 6 weeks before departure". Label dates inferred from an annual schedule as "inferred". Record membership requirements in `eligibility`.
+Use webfetch and websearch. Never invent deadlines or amounts. If the next deadline is unpublished, use `"deadline": null`. Explain this in `deadline_note`. Label dates inferred from an annual schedule as "inferred". Set `deadline_type` as described below. Only use schedules that the official source states. Record membership requirements in `eligibility`.
 
 Write all text in English. Use short sentences and consistent terms. Preserve official links, personal names, amounts, dates and uncertainty. Use English names for institutions and programs. Do not translate URL paths.
 
@@ -54,6 +52,9 @@ Each item uses this schema:
   "program": "Program name",
   "category": "Research stay abroad",
   "deadline": null,
+  "deadline_type": "fixed",
+  "recurrence": ["02-01", "05-01", "08-01", "11-01"],
+  "lead_time_days": 60,
   "deadline_note": "Deadline information",
   "amount_text": "Funding information",
   "amount_max_dkk": null,
@@ -69,7 +70,14 @@ Each item uses this schema:
 
 Allowed categories: `Research stay abroad`, `Conference/travel`, `Course/summer school`, `PhD scholarship`, `Project costs`, `Other`.
 
-Use a `YYYY-MM-DD` string or `null` for `deadline`. Use a number or `null` for `amount_max_dkk`. Use `true` or `false` for `source_verified`.
+Use a `YYYY-MM-DD` string or `null` for `deadline`.
+
+`deadline_type`, `recurrence` and `lead_time_days` are optional. Use only the ones that apply, and delete the others from the record (the example above shows all three only to show the format):
+- `"fixed"`: one dated call. Set `deadline`.
+- `"recurring"`: the same dates every year. Give `recurrence` as a list of `MM-DD` strings, such as `["02-01", "05-01"]`. If the official page states the next date, also set `deadline`. The dashboard calculates the next date from `recurrence`.
+- `"rolling"`: apply at any time, relative to the trip or event. Set `deadline` to `null`. Give `lead_time_days` as a whole number, such as 60 for "at least 60 days before the stay". Keep the rule in `deadline_note`.
+- `"per-event"`: each event or conference has its own deadline. Set `deadline` to `null`.
+If the source does not state a schedule, leave out `deadline_type`. Never guess a schedule. Use a number or `null` for `amount_max_dkk`. Use `true` or `false` for `source_verified`.
 
 Convert amounts to DKK with these rates: EUR × 7.46, USD × 6.9, GBP × 8.6, CHF × 7.9 and JPY × 0.046. Keep these numbers in sync with RATES in build.py.
 
@@ -81,7 +89,7 @@ Write the complete array to `FILE`. Return a short summary of listing counts, ne
 |---|---|---|
 | `dk_major` | Haiku | Major Danish private foundations supporting PhD travel and stays. Include Knud Højgaard, William Demant/Oticon, Hede Nielsen, Brorson, Viet-Jacobsen, Frimodt, Julie von Müllen, Ib Henriksen, Otto Mønsted, Louis-Hansen and Dagmar Marshall. |
 | `dk_grants` | Haiku | Smaller Danish grants and professional societies. Include DSBMB, the Danish Chemical Society, the Danish Pasteur Society, Fiedler, Frænkel, Niels Bohr, Zonta, Foght, Erichsen and DANEMO. Find new grants through Legatbogen.dk. |
-| `sdu` | Haiku | Internal and local SDU funds. Include the Science and Health Sciences graduate schools, research stays, travel funds and course grants. Include departmental funds such as BMB/Fuhrmann, Erasmus+ through SDU, OUH and the Region of Southern Denmark PhD fund. |
+| `sdu` | Haiku | Internal funds of the university in "University / faculty" in the active settings file. Default (SDU): internal and local SDU funds. Include the Science and Health Sciences graduate schools, research stays, travel funds and course grants. Include departmental funds such as BMB/Fuhrmann, Erasmus+ through SDU, OUH and the Region of Southern Denmark PhD fund. For another university, search its graduate school, faculty and departmental funds instead. |
 | `phd_project` | Haiku | PhD scholarships and project costs. Include BIF PhD Fellowships, DDSA, DDEA, Innovation Fund Denmark Industrial Researcher, the Region of Southern Denmark and Lundbeck/NAD. Include disease research charities such as the Danish Cancer Society, Danish Rheumatism Association, Danish Diabetes Association and Danish Multiple Sclerosis Society. |
 | `bilateral` | Haiku | Country-specific programs. Include Fulbright Denmark, ASF, DAAD, JSPS, Sasakawa, Swiss Government Excellence Scholarships, Mitacs, the Sweden-Denmark Cultural Foundation, Nordplus, Anglo-Danish Society and Sino-Danish Center. |
 | `eu` | Sonnet | Erasmus+ PhD mobility, COST STSM and Training Schools, EMBO exchange grants and courses, EMBL courses, FEBS fellowships and bursaries. Include FEMS research/training and meeting grants, Instruct-ERIC, EBSA and IUBMB. |

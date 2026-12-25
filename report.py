@@ -3,11 +3,16 @@
 Usage: python3 report.py            -> write reports/YYYY-MM-DD.md and update state/snapshot.json
        python3 report.py --baseline -> save only the snapshot (no report)
 """
-import json, sys
+import sys
+if sys.version_info < (3, 8):
+    print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
+          "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
+    sys.exit(1)
+import json
 from datetime import date
 from pathlib import Path
 
-from build import configure_stdout, load, notice_days, project_meta, visible
+from build import configure_stdout, hide_reason, load, profile_filters, notice_days, project_meta, read_state, saved_marks, visible
 
 ROOT = Path(__file__).parent
 SNAP = ROOT / "state" / "snapshot.json"
@@ -25,6 +30,28 @@ def line(r):
     return f"- **{d}** · {r['foundation']} – {r['program']} [{r['category']}]{dest} · {amount} · {r.get('link','')}"
 
 
+def schedule(r):
+    """Return the recurrence of a recurring listing as a string, or None. The schedule is stable; the next date is not."""
+    rec = r.get("recurrence")
+    if r.get("deadline_type") == "recurring" and isinstance(rec, list) and rec and all(isinstance(x, str) for x in rec):
+        return "recurring:" + ",".join(rec)
+    return None
+
+
+def sig(r):
+    """Stable deadline value. A recurring date would change every cycle, so use the schedule."""
+    return schedule(r) or r["deadline"]
+
+
+def prev_sig(value):
+    """Same as sig() for a snapshot entry (old formats have no recurrence)."""
+    deadline, details = snapshot_row(value)
+    rec = details.get("recurrence") if details else None
+    if isinstance(rec, list) and rec and all(isinstance(x, str) for x in rec):
+        return "recurring:" + ",".join(rec)
+    return deadline
+
+
 def snapshot_row(value):
     """Return a snapshot entry's deadline and display fields."""
     if isinstance(value, dict):
@@ -39,22 +66,82 @@ def report_title():
     return f"{p['title']} weekly report ({focus})"
 
 
+def shortlist_section(rows, prev, today):
+    """Return report lines for the listings marked Interested or Applied in state/marks.json."""
+    marks = {k: e for k, e in saved_marks().items() if e.get("mark") in ("interested", "applied")}
+    if not marks:
+        return []
+    by_key = {key(r): r for r in rows}
+    mine = sorted((r for k, r in by_key.items() if k in marks), key=lambda r: (r["deadline"] is None, r["deadline"] or ""))
+    out = [f"## Your shortlist ({len(mine)})"]
+    for r in mine:
+        e = marks[key(r)]
+        out.append(line(r) + f" · {e['mark'].capitalize()}" + (f" · Note: {' '.join(e['note'].split())}" if e.get("note") else ""))
+    for k, e in marks.items():
+        label = f"you marked it {e['mark'].capitalize()}"
+        if k in by_key:
+            previous = snapshot_row(prev[k])[0] if k in prev else None
+            now = by_key[k]["deadline"]
+            if k in prev and previous != now and prev_sig(prev[k]) != sig(by_key[k]) and (now or (previous and date.fromisoformat(previous) >= today)):
+                out.append(f"- ⚠ Deadline changed: {by_key[k]['foundation']} – {by_key[k]['program']}: "
+                           f"{previous or 'none'} → {now or 'none'} ({label})")
+        elif k in prev:
+            d = snapshot_row(prev[k])[1]
+            name = f"{d['foundation']} – {d['program']}" if d else k
+            out.append(f"- ⚠ Removed: {name} ({label})")
+    return out + [""]
+
+
+def breakdown(reasons):
+    counts = {}
+    for why in reasons:
+        counts[why] = counts.get(why, 0) + 1
+    return " · ".join(f"{k}: {n}" for k, n in counts.items())
+
+
+def hidden_breakdown(hidden):
+    return breakdown(hide_reason(r, PF) for r in hidden)
+
+
+def also(n, what, reasons):
+    """One closing line for a section: how many hidden listings it leaves out (empty if none).
+
+    `what` holds the singular and plural wording, e.g. "new listing/new listings".
+    """
+    one, many = what.split("/")
+    return [f"Also {n} {one if n == 1 else many} hidden by your profile ({breakdown(reasons)}).", ""] if n else []
+
+
+def new_report_path(folder, day):
+    """Return reports/DAY.md, or DAY-2.md, DAY-3.md ... if the file exists, so a report is never overwritten."""
+    path, n = folder / f"{day}.md", 1
+    while path.exists():
+        n += 1
+        path = folder / f"{day}-{n}.md"
+    return path
+
+
 def main():
     configure_stdout()
+    global PF
+    PF = profile_filters()
     rows, today = load(), date.today()
     snap_now = {key(r): {
         "deadline": r["deadline"], "foundation": r.get("foundation", ""),
         "program": r.get("program", ""), "category": r.get("category", ""),
         "link": r.get("link", ""),
+        **({"recurrence": r["recurrence"]} if schedule(r) else {}),
     } for r in rows}
-    shown, hidden = visible(rows)
-    active = set(project_meta()["active_categories"])
+    shown, hidden = visible(rows, PF)
+    active = set(PF["active_categories"])
     SNAP.parent.mkdir(exist_ok=True)
     if "--baseline" in sys.argv:
         SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"Snapshot saved ({len(rows)} listings).")
         return
-    prev = json.loads(SNAP.read_text(encoding="utf-8")) if SNAP.exists() else {}
+    prev = read_state(SNAP, {}, "this counts as a first scan")
+    if not isinstance(prev, dict):
+        prev = {}
     # First scan: everything is new, so summarise instead of listing every listing as NEW.
     first = not prev
 
@@ -71,8 +158,17 @@ def main():
         previous, _ = snapshot_row(prev[k])
         if previous and date.fromisoformat(previous) >= today:
             removed_deadline.append((r, previous))
-    changed = [r for r in shown if key(r) in prev and r["deadline"] and
-               snapshot_row(prev[key(r)])[0] != r["deadline"]]
+    is_changed = lambda r: (key(r) in prev and r["deadline"] and snapshot_row(prev[key(r)])[0] != r["deadline"]
+                            and prev_sig(prev[key(r)]) != sig(r))
+    changed = [r for r in shown if is_changed(r)]
+    # Hidden listings are not listed one by one, but each section says how many it leaves out.
+    hidden_new = [] if first else [r for r in hidden if key(r) not in prev]
+    hidden_removed = [snapshot_row(prev[k])[1]["category"] for k in prev if k not in current_keys
+                      and (snapshot_row(prev[k])[1] or {}).get("category", "") not in active | {""}]
+    hidden_lost = [r for r in hidden if key(r) in prev and r["deadline"] is None
+                   and snapshot_row(prev[key(r)])[0] and date.fromisoformat(snapshot_row(prev[key(r)])[0]) >= today]
+    hidden_changed = [r for r in hidden if is_changed(r)]
+    why = lambda rows_: (hide_reason(r, PF) for r in rows_)
     upcoming = [r for r in shown if r["deadline"] and (date.fromisoformat(r["deadline"]) - today).days <= NOTICE_DAYS]
 
     def removed_line(k):
@@ -82,17 +178,24 @@ def main():
         return f"- **{details.get('foundation', '')} – {details.get('program', '')}** [{details.get('category', '')}] · {details.get('link', '')}"
 
     out = [f"# {report_title()} · {today.isoformat()}", "",
-           *([f"{len(hidden)} listings hidden by your profile (grant types: {', '.join(dict.fromkeys(r['category'] for r in hidden))}).", ""] if hidden else []),
-           f"{len(shown)} listings in total · {sum(1 for r in shown if r['deadline'])} with a known deadline", "",
+           *([f"{len(hidden)} listings hidden by your profile ({hidden_breakdown(hidden)}).", ""] if hidden else []),
+           f"{len(shown)} listings shown" + (f" · {len(hidden)} hidden by your profile" if hidden else "")
+           + f" · {sum(1 for r in shown if r['deadline'])} with a known deadline", "",
+           *shortlist_section(rows, prev, today),
            f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(line, upcoming), "",
-           *([f"## First scan: {len(shown)} listings found", "Open `dashboard.html` to see them all.", ""] if first else
-             [f"## New listings since the last scan ({len(new)})", *map(line, new), ""]),
+           *([f"## First scan: {len(rows)} listings found", f"{len(shown)} shown" + (f", {len(hidden)} hidden by your profile" if hidden else "")
+              + ". Open `dashboard.html` to see them all.", ""] if first else
+             [f"## New listings since the last scan ({len(new)})", *map(line, new), "",
+              *also(len(hidden_new), "new listing/new listings", why(hidden_new))]),
            f"## Removed since the last scan ({len(removed_keys)})", *[removed_line(k) for k in removed_keys], "",
+           *also(len(hidden_removed), "removed listing/removed listings", [f"grant type: {c}" for c in hidden_removed]),
            f"## Deadline removed ({len(removed_deadline)})",
            *[line(r) + f" (previously: {previous})" for r, previous in removed_deadline], "",
+           *also(len(hidden_lost), "listing with a removed deadline/listings with a removed deadline", why(hidden_lost)),
            f"## New or changed deadlines ({len(changed)})",
-           *[line(r) + f" (previously: {snapshot_row(prev[key(r)])[0] or 'none'})" for r in changed], ""]
-    report = ROOT / "reports" / f"{today.isoformat()}.md"
+           *[line(r) + f" (previously: {snapshot_row(prev[key(r)])[0] or 'none'})" for r in changed], "",
+           *also(len(hidden_changed), "listing with a changed deadline/listings with a changed deadline", why(hidden_changed))]
+    report = new_report_path(ROOT / "reports", today.isoformat())
     report.parent.mkdir(exist_ok=True)
     report.write_text("\n".join(out), encoding="utf-8")
     (ROOT / "state" / "last_scan.json").write_text(json.dumps({

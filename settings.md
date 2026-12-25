@@ -18,7 +18,7 @@ Last changed: 2026-12-23
 - **Grant types:** Research stay abroad, Conference/travel, Course/summer school, PhD scholarship, Project costs, Other
 - **Destinations:** worldwide
 - **Stay duration:** all (a few days to 12 months)
-- **Internal SDU funds:** yes
+- **Internal university funds:** yes
 - **Grants that require membership (for example, in a society):** yes
 - **Minimum amount:** none
 - **Search scope:** normal
@@ -32,7 +32,7 @@ Search scope:
 
 - **dk_major** (major Danish foundations: Knud Højgaard, Oticon/Demant, Hede Nielsen and others): yes
 - **dk_grants** (smaller Danish grants and professional societies): yes
-- **sdu** (SDU graduate schools, faculties, OUH and the Region of Southern Denmark): yes
+- **sdu** (internal funds of your university; default: SDU graduate schools, faculties, OUH and the Region of Southern Denmark): yes
 - **phd_project** (PhD scholarships and project costs): yes
 - **bilateral** (country-specific programs: Fulbright, DAAD, JSPS, Sasakawa, Swiss Excellence and others): yes
 - **eu** (Erasmus+, COST, EMBO, FEBS, FEMS, Instruct and others): yes

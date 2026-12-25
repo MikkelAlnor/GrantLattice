@@ -8,15 +8,20 @@ host name does not resolve. Other answers (403, 429, timeouts) often come
 from sites that block automated requests, so they are reported as
 "check by hand" and do not fail the run.
 """
+import sys
+if sys.version_info < (3, 8):
+    print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
+          "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
+    sys.exit(1)
 import concurrent.futures as cf
 import json
 import socket
-import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 from build import configure_stdout
+from validate import _load_json
 
 ROOT = Path(__file__).parent
 HEADERS = {"User-Agent": "Mozilla/5.0 (GrantLattice link check)"}
@@ -47,8 +52,16 @@ def check(url, timeout=15):
 
 def listings():
     for f in sorted((ROOT / "data").glob("*.json")):
-        for r in json.loads(f.read_text(encoding="utf-8")):
-            if r.get("link"):
+        try:
+            data = _load_json(f)
+        except (OSError, ValueError):
+            data = None
+        if not isinstance(data, list):
+            print(f"WARNING: data/{f.name} could not be read; its links were not checked. "
+                  "Run python3 validate.py for details.", file=sys.stderr)
+            continue
+        for r in data:
+            if isinstance(r, dict) and r.get("link"):
                 yield f.name, r
 
 
@@ -56,6 +69,9 @@ def main(argv=None):
     configure_stdout()
     argv = sys.argv[1:] if argv is None else argv
     rows = list(listings())
+    if not rows and not any((ROOT / "data").glob("*.json")):
+        print("No listings yet. Nothing to check.")
+        return 0
     with cf.ThreadPoolExecutor(16) as ex:
         results = list(ex.map(lambda fr: (fr, check(fr[1]["link"])), rows))
     out = [{"file": f, "foundation": r.get("foundation"), "program": r.get("program"),

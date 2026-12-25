@@ -1,0 +1,59 @@
+# File overview
+
+This page explains what each file and folder in GrantLattice is. For the user guide, open `START_HERE.html`.
+
+## What you open
+
+| File | Purpose |
+|---|---|
+| `START_HERE.html` | Step-by-step guide. Open it in your browser. |
+| `dashboard.html` | The dashboard. `build.py` generates it. |
+| `grants.csv` | The same listings for Excel. `build.py` generates it. |
+| `reports/` | One weekly report for each scan, for example `2026-12-23.md`. Git ignores this folder. |
+
+## Your data
+
+| File or folder | Purpose |
+|---|---|
+| `data/*.json` | Your listings, one file per foundation group. The first scan creates them. Git ignores them. |
+| `settings.local.md` | Your private search profile. Git ignores it. |
+| `settings.md` | The shared default search profile. The scripts use it only when `settings.local.md` is missing. It also defines the search scope (narrow, normal, broad). |
+| `state/` | Scan history. Git ignores this folder. See below. |
+
+### The `state/` folder
+
+| File or folder | Purpose |
+|---|---|
+| `added.json` | The date when each listing first appeared. The dashboard shows it as **Added**. Do not delete it. |
+| `snapshot.json` | The listings at the last scan. `report.py` compares the next scan with it. |
+| `last_scan.json` | The listings that are new or changed in the last scan. The dashboard uses it for the `NEW` and `CHANGED DEADLINE` badges. |
+| `previous/` | A backup of `data/` from before the last scan (`validate.py --backup` creates it). |
+| `marks.json` | Your shortlist marks and notes. You create it with **Save my marks** in the dashboard. `build.py` adds the marks to the dashboard. |
+
+## Instructions for OpenCode
+
+| File | Purpose |
+|---|---|
+| `SETUP.md` | Setup instructions. You start them with "Read SETUP.md. Configure the weekly scan." |
+| `WEEKLY_SCAN.md` | Instructions for the weekly scan, including the listing schema. |
+| `opencode.json` | Permissions that let the weekly scan run without questions. |
+
+## Scripts and code
+
+| File | Purpose |
+|---|---|
+| `build.py` | Builds `dashboard.html` and `grants.csv` from `data/`. |
+| `report.py` | Compares `data/` with the last snapshot and writes the weekly report. |
+| `validate.py` | Checks the data files. `--backup` saves a copy of `data/` before a scan. |
+| `check_links.py` | Checks that the link of each listing still opens. |
+| `template.html` | The dashboard template that `build.py` uses. |
+| `tests/` | Unit tests. |
+| `.github/workflows/ci.yml` | GitHub runs the unit tests on every push. |
+
+## Other
+
+| File or folder | Purpose |
+|---|---|
+| `docs/` | Images for the README: `logo.svg`, `preview.png` and `quickstart.svg`. |
+| `LICENSE` | The MIT License. |
+| `VERSION` | The version number. `CHANGELOG.md` lists the changes in each version. |

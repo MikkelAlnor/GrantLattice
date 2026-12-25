@@ -52,7 +52,7 @@ class SettingsTests(unittest.TestCase):
 
     def test_internal_funds_name_the_university(self):
         (self.root / "settings.md").write_text(
-            "- **University / faculty:** University of Copenhagen – SCIENCE\n- **Internal SDU funds:** yes\n",
+            "- **University / faculty:** University of Copenhagen – SCIENCE\n- **Internal university funds:** yes\n",
             encoding="utf-8")
         with patch.object(build, "ROOT", self.root):
             meta = build.project_meta()

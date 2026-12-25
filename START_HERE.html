@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Grants for PhD research stays abroad – setup instructions</title>
+<html lang="en"><head><meta charset="utf-8"><title>GrantLattice – user guide</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 body{margin:0;font:16px/1.6 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:#f6f7f9;color:#1c2533}
@@ -13,83 +13,131 @@ ol{padding-left:22px;margin:0}li{margin:8px 0}
 .note{border-left:4px solid #bf8700;background:#fff8e6;padding:10px 14px;border-radius:4px;margin-top:10px}
 .warn{border-left:4px solid #cf222e;background:#ffebe9;padding:10px 14px;border-radius:4px;margin-top:10px}
 table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-bottom:1px solid #e3e7ec;vertical-align:top}td:first-child{font-weight:600;white-space:nowrap}
+ul{margin:6px 0}
 code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 </style></head><body>
-<header><h1>Grants for PhD research stays abroad – setup instructions</h1>
+<header><h1>GrantLattice – user guide</h1>
 <p>Grants for PhD students: research stays abroad, conferences, courses and PhD projects. Weekly automatic update in OpenCode. The dashboard and your search profile stay on your computer.</p></header>
 <main>
 
 <section><h2>1. What this tool does</h2>
-<p>This tool finds grants that PhD students can apply for. The grants are for:</p>
+<p>GrantLattice finds grants that PhD students can apply for. The grants are for:</p>
 <ul><li>Research stays abroad.</li><li>Conferences and travel.</li><li>Courses and summer schools.</li><li>PhD scholarships and project costs.</li></ul>
-<p>Each Monday at 07:00, the tool searches for new grants. Then it gives you a short report. The report shows:</p>
-<ul><li>New grants.</li><li>Changed deadlines.</li><li>Deadlines in the next 30 days.</li></ul>
-<p>In the dashboard, you can switch between light and dark mode, mark listings as <b>Interested</b>, <b>Applied</b> or <b>Skip</b>, and export the listings shown as CSV or as a calendar file (<code>.ics</code>) with a reminder 7 days before each deadline.</p>
+<p>The tool shows the listings in a dashboard in your web browser. Each week, a weekly scan checks the foundations' websites. Then OpenCode gives you a short report. The report shows:</p>
+<ul><li>New listings.</li><li>Changed deadlines.</li><li>Deadlines in the next 30 days.</li></ul>
+<p>GrantLattice starts with no listings. The first scan collects them for your search profile.</p>
 </section>
 
-<section><h2>2. Before you start</h2>
-<p>Make sure that you have these items:</p>
-<ul><li>The file <code>GrantLattice.zip</code>.</li>
-<li>The OpenCode desktop app. Get it from <a href="https://opencode.ai" target="_blank">opencode.ai</a>.</li>
-<li>An AI model in OpenCode that can search the web.</li>
-<li>Python 3. Check with <code>python3 --version</code>. Current macOS versions do not always include Python; install it from <a href="https://www.python.org/downloads/" target="_blank">python.org</a> if needed.</li></ul>
-<div class="warn"><b>CAUTION:</b> Use OpenCode, not Claude Code. The weekly automatic update works only in OpenCode.</div>
+<section><h2>2. What you need</h2>
+<ul><li>The OpenCode desktop app. Get it from <a href="https://opencode.ai" target="_blank">opencode.ai</a>.</li>
+<li>An OpenCode setup with access to AI models that can search the web. For example, connect an Anthropic account or subscription in OpenCode. Another provider with web search also works. The weekly scan uses a small model (such as Claude Haiku) and a mid-size model (such as Claude Sonnet). See section 9 for the cost.</li>
+<li>Python 3.8 or newer. Check with <code>python3 --version</code>. Current macOS versions do not always include Python. Install it from <a href="https://www.python.org/downloads/" target="_blank">python.org</a> if needed. You do not need Python packages.</li>
+<li>The project files (see section 3).</li></ul>
+<div class="warn"><b>CAUTION:</b> Use OpenCode, not Claude Code. The weekly scan works only in OpenCode.</div>
 </section>
 
-<section><h2>3. Set up the tool (one time, approximately 5 minutes)</h2>
+<section><h2>3. Install</h2>
+<p><b>Option A: ZIP file</b></p>
 <ol>
-<li>Find the file <code>GrantLattice.zip</code>.</li>
+<li>Download <code>GrantLattice.zip</code> from the <a href="https://github.com/MikkelAlnor/GrantLattice/releases/latest" target="_blank">latest release</a>.</li>
 <li>Double-click the file. A folder with the name <code>GrantLattice</code> opens.</li>
 <li>Move the folder to your home folder or your Documents folder.</li>
+</ol>
+<p><b>Option B: git clone</b></p>
+<div class="cmd"><span id="c0">git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice</span><button onclick="cp('c0',this)">Copy</button></div>
+</section>
+
+<section><h2>4. Set up in OpenCode (one time, approximately 5 minutes)</h2>
+<ol>
 <li>Start the OpenCode app.</li>
 <li>Click <b>Open project</b>.</li>
 <li>Select the folder <code>GrantLattice</code>.</li>
 <li>Start a new session.</li>
 <li>Copy this command into the session. Then push Enter:
 <div class="cmd"><span id="c1">Read SETUP.md. Configure the weekly scan.</span><button onclick="cp('c1',this)">Copy</button></div></li>
-<li>Answer the questions about your field, your planned stay abroad and the grant types that you want. You can also skip the questions.</li>
-<li>If OpenCode asks for permission, click <b>Allow</b>.</li>
-<li>Wait until OpenCode tells you the date of the next scan.</li>
-<li>Then OpenCode asks if it should run the first scan now. Choose <b>Yes</b>. GrantLattice starts with no listings, and the first scan collects them. It takes about 10–20 minutes.</li>
+<li>Answer the questions about your field, your planned stay abroad and the grant types that you want. You can also skip the questions. Your answers become your search profile.</li>
+<li>The file <code>opencode.json</code> pre-approves what the weekly scan needs, so it can run without questions. If OpenCode still asks for permission during setup, click <b>Allow</b>. This can happen if your own global OpenCode settings are stricter.</li>
+<li>OpenCode tells you the date of the next weekly scan.</li>
+<li>Then OpenCode asks if it should run the first scan now. Choose <b>Yes</b>. The first scan takes about 10–20 minutes. When it is done, open <code>dashboard.html</code> in your browser.</li>
 </ol>
-<div class="note"><b>NOTE:</b> Keep this session. The weekly report comes into this session.</div>
+<div class="note"><b>NOTE:</b> Keep this session. OpenCode sends the weekly report to it.</div>
+<p>If you chose <b>No</b>, the dashboard stays empty until you run the first scan. Copy this command into the same session:</p>
+<div class="cmd"><span id="c2">Run the weekly scan as described in WEEKLY_SCAN.md.</span><button onclick="cp('c2',this)">Copy</button></div>
 </section>
 
-<section><h2>4. Run the first scan later (only if you skipped it)</h2>
-<ol><li>Copy this command into the same session. Then push Enter:
-<div class="cmd"><span id="c2">Run the weekly scan as described in WEEKLY_SCAN.md.</span><button onclick="cp('c2',this)">Copy</button></div></li>
-<li>Wait. The scan can take 10–20 minutes.</li>
-<li>Read the report in the session.</li></ol>
-</section>
-
-<section><h2>5. Use the tool each week</h2>
+<section><h2>5. Use the dashboard</h2>
+<p>Open <code>dashboard.html</code> in the folder. It opens in your web browser. Use the theme control for light or dark mode.</p>
 <table>
-<tr><td>See all grants</td><td>Open <code>dashboard.html</code> in the folder. It opens in your web browser. Use the theme control for light or dark mode.</td></tr>
-<tr><td>Find grants for one country</td><td>Enter the country in the search field. Or select "By destination" in the network graph.</td></tr>
+<tr><td>Search</td><td>Enter a word, such as a country or a foundation, in the search field. Or select "By destination" in the network graph.</td></tr>
+<tr><td>Filter</td><td>Filter the list by foundation, country, field, time range or category.</td></tr>
 <tr><td>Track updates</td><td>Choose <b>New/changed only</b>. <code>NEW</code> means added in the latest scan. <code>CHANGED DEADLINE</code> means a deadline was added or changed.</td></tr>
-<tr><td>Keep a shortlist</td><td>Click ☆ on a listing to mark it <b>Interested</b>, or open a listing and click <b>Interested</b>, <b>Applied</b> or <b>Skip</b>. Use <i>My status</i> to filter. The marks are saved in your browser.</td></tr>
-<tr><td>Add deadlines to your calendar</td><td>Filter the list. Then click <b>Export to calendar (.ics)</b> and open the file. Your calendar app adds the deadlines.</td></tr>
-<tr><td>See the report</td><td>Open the OpenCode session. Or open the folder <code>reports</code>.</td></tr>
+<tr><td>Keep a shortlist</td><td>Click ☆ on a listing to mark it <b>Interested</b>. Or open a listing and click <b>Interested</b>, <b>Applied</b> or <b>Skip</b>. Write a note in the listing. Use <i>My status</i> to filter.</td></tr>
+<tr><td>Save your marks</td><td>The marks and notes are saved in your browser. Clearing the browser data deletes them. To keep them, click <b>Save my marks</b>. Put the file in the <code>GrantLattice</code> folder with the name <code>state/marks.json</code>. After the next dashboard rebuild, the marks also show in other browsers. <b>Load my marks</b> merges a saved file into your browser. The weekly report lists your shortlist.</td></tr>
+<tr><td>Export</td><td>Filter the list. Then click <b>Export selection (CSV)</b> for Excel, or <b>Export to calendar (.ics)</b>. The calendar file has one event for each listing with a known deadline, with a reminder 7 days before. Open the file in your calendar app.</td></tr>
+<tr><td>Hidden by profile</td><td>Listings that your search profile excludes stay in your data, but the dashboard hides them. Click <b>Show</b> to display them again.</td></tr>
+<tr><td>Deadline badges</td><td>A <b>recurring</b> badge means that the same dates repeat each year. A <b>rolling</b> badge means that you can apply at any time, for example some days before your trip. These listings have no single fixed deadline.</td></tr>
+<tr><td>Read the report</td><td>Open the OpenCode session. Or open the folder <code>reports</code>.</td></tr>
+<tr><td>Rebuild the dashboard</td><td>Write in the session: <i>"Rebuild the dashboard."</i></td></tr>
+<tr><td>Check the data</td><td>Write in the session: <i>"Check the grant data."</i></td></tr>
 <tr><td>Stop the scan</td><td>Write in the session: <i>"Pause the weekly scan."</i></td></tr>
 <tr><td>Start the scan again</td><td>Write in the session: <i>"Resume the weekly scan."</i></td></tr>
 </table>
-<div class="note"><b>NOTE:</b> The computer and OpenCode must be on Monday morning. If they are off, the scan starts the next time you start OpenCode. Your personal search settings are in <code>settings.local.md</code>. This file stays on your computer.</div>
 <div class="warn"><b>CAUTION:</b> Always check the deadline, the amount and the requirements on the official grant website before you apply. Many travel grants must be applied for before you travel.</div>
 </section>
 
-<section><h2>6. Change what the scan searches for</h2>
+<section><h2>6. Change the search</h2>
 <p>You do not have to edit files. Tell OpenCode what you want in normal words.</p>
 <ol>
 <li>Open the OpenCode session.</li>
 <li>Write what you want to change. Use your own words. Examples:
 <div class="cmd"><span id="c3">I will go to the USA for 4 months in autumn 2027. Find grants for this stay.</span><button onclick="cp('c3',this)">Copy</button></div>
 <div class="cmd"><span id="c4">Search only for conference and course grants.</span><button onclick="cp('c4',this)">Copy</button></div>
-<div class="cmd"><span id="c5">Search wider. Also find new foundations that are not on the list.</span><button onclick="cp('c5',this)">Copy</button></div>
-<div class="cmd"><span id="c6">Warn me 60 days before a deadline.</span><button onclick="cp('c6',this)">Copy</button></div></li>
+<div class="cmd"><span id="c5">I am a PhD student in history at Aarhus University. Search for humanities grants. Exclude internal university funds.</span><button onclick="cp('c5',this)">Copy</button></div>
+<div class="cmd"><span id="c6">Warn me 60 days before a deadline.</span><button onclick="cp('c6',this)">Copy</button></div>
+<div class="cmd"><span id="c7">Run the weekly scan on Fridays at 09:00.</span><button onclick="cp('c7',this)">Copy</button></div>
+<div class="cmd"><span id="c8">Search wider. Also find new foundations that are not on the list.</span><button onclick="cp('c8',this)">Copy</button></div></li>
 <li>Read the change that OpenCode shows you.</li>
 <li>If you want new results now, write: <i>"Run the scan now."</i></li>
 </ol>
-<div class="note"><b>NOTE:</b> The change starts at the next scan. The current search settings are in <code>settings.local.md</code> and at the top of the dashboard.</div>
+<p>The <b>search scope</b> sets how widely the scan searches:</p>
+<ul><li><b>narrow:</b> Update only foundations already on the list.</li>
+<li><b>normal:</b> Update known foundations. Find relevant new listings within the foundation groups.</li>
+<li><b>broad:</b> Search actively for new grants and programs, including those outside the known groups.</li></ul>
+<div class="note"><b>NOTE:</b> The default search profile is for biochemistry and natural sciences at SDU. You can change the field and the university. The change starts at the next scan. Your search profile is in <code>settings.local.md</code>. This file stays on your computer. You can also see it at the top of the dashboard.</div>
+</section>
+
+<section><h2>7. Troubleshooting</h2>
+<table>
+<tr><td>The dashboard is empty</td><td>The first scan did not run. Copy this command into the OpenCode session: <i>"Run the weekly scan as described in WEEKLY_SCAN.md."</i></td></tr>
+<tr><td>The dashboard did not change after a scan</td><td>Reload the open browser tab. The browser does not update a page that is already open.</td></tr>
+<tr><td>The weekly scan did not run</td><td>The computer and OpenCode must be on at the scan time (Monday at 07:00 by default). If they were off, the missed scan runs the next time you start OpenCode.</td></tr>
+<tr><td>No report in the session</td><td>Use the session where you ran the setup. Or open the folder <code>reports</code>.</td></tr>
+</table>
+</section>
+
+<section><h2>8. Update GrantLattice</h2>
+<p>A new version can change the scripts, the dashboard and the instructions. Your listings, search profile and reports are your own files. Back them up before you update.</p>
+<p>The easy way: open your GrantLattice folder in OpenCode and write:</p>
+<div class="cmd"><span id="c9">Update GrantLattice.</span><button onclick="cp('c9',this)">Copy</button></div>
+<p>OpenCode copies your files to a backup folder, shows you what it saved, and does not delete anything. These are the steps:</p>
+<ol>
+<li><b>Back up</b> the folders <code>data</code>, <code>state</code> and <code>reports</code>, and the files <code>settings.local.md</code> and <code>added.json</code> (an older version has it in the main folder).</li>
+<li><b>Get the new version.</b> With git: <code>git pull</code>. With the ZIP: download the new <code>GrantLattice.zip</code> from the <a href="https://github.com/MikkelAlnor/GrantLattice/releases/latest" target="_blank">latest release</a> and unzip it into a <b>new</b> folder.</li>
+<li><b>Copy your files back</b> into the new version.</li>
+<li><b>Check.</b> Run <code>python3 validate.py</code> and <code>python3 build.py</code>. Reload <code>dashboard.html</code>.</li>
+<li><b>Check the automation.</b> The weekly scan must point at the folder that you use now. If you moved to a new folder, OpenCode sets up the scan again there.</li>
+</ol>
+<div class="warn"><b>Already using 1.0.0 or 1.0.1?</b> Version 1.0.2 does not keep listings in Git any more. A <code>git pull</code> deletes the old <code>data/*.json</code> files and <code>added.json</code> from your folder. Copy <code>data</code> and <code>added.json</code> to a safe place first, and copy them back after the pull.</div>
+</section>
+
+<section><h2>9. What it costs</h2>
+<p>GrantLattice is free. The AI models cost money. The weekly scan starts 7 research agents in parallel. 5 agents use a small model (such as Claude Haiku). 2 agents use a mid-size model (such as Claude Sonnet). If these models are not available, OpenCode uses the cheapest model that can fetch web pages and search the web.</p>
+<p>One real scan (2026-12-23) used these amounts for the 7 agents together:</p>
+<ul><li>About 1.8 million cached input tokens.</li><li>About 0.3 million cache-write tokens.</li><li>About 30,000 output tokens.</li></ul>
+<p>The coordinating session adds more. The amount depends on its model.</p>
+<ul><li><b>Pay-as-you-go API pricing:</b> A weekly scan costs roughly USD 1–3. It costs more if the coordinating session uses a large model. The first scan can cost more, because it builds every list from scratch.</li>
+<li><b>Subscription plan:</b> The scan counts toward the usage limits of your plan.</li></ul>
+<div class="note"><b>NOTE:</b> These numbers are estimates. The usage page of your provider shows the real cost.</div>
 </section>
 
 </main>

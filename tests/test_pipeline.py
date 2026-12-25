@@ -185,13 +185,14 @@ class PipelineTests(unittest.TestCase):
 
     def test_repository_data_and_history_use_the_same_keys(self):
         required = set(self.record())
+        optional = {"deadline_type", "recurrence", "lead_time_days"}
         keys = []
         paths = sorted((ROOT / "data").glob("*.json"))
         if not paths:
             self.skipTest("no local listings (data/ is empty until the first scan)")
         for path in paths:
             for row in json.loads(path.read_text(encoding="utf-8")):
-                self.assertEqual(set(row), required, path.name)
+                self.assertTrue(required <= set(row) <= required | optional, path.name)
                 self.assertIn(row["category"], build.CATS)
                 self.assertIsInstance(row["source_verified"], bool)
                 keys.append(report.key(row))

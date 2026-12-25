@@ -1,7 +1,11 @@
 """Combine data/*.json into dashboard.html and grants.csv."""
-import csv, json, re
 import sys
-from datetime import date
+if sys.version_info < (3, 8):
+    print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
+          "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
+    sys.exit(1)
+import csv, json, re
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -13,7 +17,7 @@ PROJECT = {
     "title": "GrantLattice",
     "eyebrow": "For PhD students · natural sciences, biochemistry & molecular biology",
     "subtitle": "Grants for research stays abroad, conferences, courses and PhD projects. "
-                "Includes Danish, Nordic, European and international programs, plus internal SDU funds.",
+                "Includes Danish, Nordic, European and international programs, plus internal university funds.",
     "hint": 'Change the search in OpenCode. Example: "Search only for stays in the USA."',
     "categories": [
         ["Research stay abroad", "#2563eb", "Research or exchange at a laboratory abroad, usually for 1–12 months. "
@@ -84,12 +88,28 @@ def settings_file():
 
 
 def settings():
-    """Read '- **Key:** value' lines from the active settings file."""
+    """Read '- **Key:** value' lines from the active settings file.
+    Extra keys: _groups (foundation group -> bool), _include and _exclude (bullet lists)."""
     f = settings_file()
     if not f.exists():
         return {}
-    return {m.group(1).strip(): m.group(2).strip()
-            for m in re.finditer(r"^- \*\*(.+?):\*\*\s*(.+)$", f.read_text(encoding="utf-8"), re.M)}
+    text = f.read_text(encoding="utf-8")
+    s = {m.group(1).strip(): m.group(2).strip() for m in re.finditer(r"^- \*\*(.+?):\*\*\s*(.+)$", text, re.M)}
+    s["_groups"] = {m.group(1): m.group(2).lower() != "no"
+                    for m in re.finditer(r"^- \*\*(\w+)\*\*(?:\s*\(.*?\))?\s*:\s*(yes|no)\b", text, re.M | re.I)}
+    for key, head in (("_include", "always include"), ("_exclude", "exclude")):
+        m = re.search(r"^##[^\n]*Foundations to " + head + r"[^\n]*\n(.*?)(?=^#|\Z)", text, re.M | re.I | re.S)
+        items = [x.strip() for x in re.findall(r"^\s*[-*]\s+(.+?)\s*$", m.group(1), re.M)] if m else []
+        s[key] = [x for x in items if x.lower().strip("() ") not in ("none", "")]
+    return s
+
+
+def read_version():
+    """Version from the VERSION file ("" if the file is missing)."""
+    try:
+        return (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
 
 
 def project_meta(s=None):
@@ -113,12 +133,79 @@ def project_meta(s=None):
     return p
 
 
+EUROPE = {"Germany", "France", "Switzerland", "United Kingdom", "Nordic countries", "Denmark", "Europe"}
+LOCAL = {"Nordic countries", "Denmark", "Europe"}
+MEMBERSHIP = re.compile(r"member of|membership|members only|\bmembers\b", re.I)
+
+
+def min_amount(text):
+    """Return the minimum amount in DKK from a setting such as 'DKK 10,000', '10000' or 'none'."""
+    m = re.search(r"\d[\d.,\s]*", text or "")
+    if not m or re.search(r"\bnone\b|\bno\b", text, re.I):
+        return None
+    n = re.sub(r"[.,\s](?=\d{3}\b)", "", m.group().strip())
+    try: return float(n) or None
+    except ValueError: return None
+
+
+def profile_filters(s=None, active=None):
+    """Turn the settings into the display filters used by hide_reason()."""
+    s = settings() if s is None else s
+    get = lambda prefix, default="": next((v for k, v in s.items() if k.lower().startswith(prefix.lower()) and not k.startswith("_")), default)
+    dest = get("Destinations", "worldwide")
+    regions = {region(x) for x in re.split(r",|;|\band\b|/", dest) if x.strip()} - {"Unspecified"}
+    if re.search(r"\b(worldwide|all|any|anywhere)\b", dest, re.I) or "Worldwide" in regions:
+        regions = set()
+    return {"active_categories": active or project_meta(s)["active_categories"],
+            "groups_off": {g for g, on in (s.get("_groups") or {}).items() if not on},
+            "internal": not get("Internal", "yes").lower().startswith("n"),
+            "membership": not get("Grants that require membership", "yes").lower().startswith("n"),
+            "min_dkk": min_amount(get("Minimum amount")),
+            "include": [x.lower() for x in s.get("_include") or []],
+            "exclude": [x.lower() for x in s.get("_exclude") or []],
+            "regions": regions}
+
+
+def hide_reason(r, p):
+    """Return why the profile hides a listing, or None. Foundations to always include are never hidden."""
+    f = (r.get("foundation") or "").strip().lower()
+    match = lambda names: bool(f) and any(n in f or f in n for n in names)
+    if match(p.get("include", [])):
+        return None
+    if r.get("category") not in p["active_categories"]:
+        return f"grant type: {r.get('category')}"
+    src = r.get("source_file")
+    if src in p.get("groups_off", ()):
+        return f"group off: {src}"
+    if p.get("internal") is False and src == "sdu":
+        return "group off: sdu"
+    if match(p.get("exclude", [])):
+        return "excluded foundation"
+    amount = r.get("amount_max_dkk")
+    if p.get("min_dkk") and isinstance(amount, (int, float)) and amount < p["min_dkk"]:
+        return "below minimum amount"
+    if p.get("membership") is False and MEMBERSHIP.search(r.get("eligibility") or ""):
+        return "requires membership"
+    want = p.get("regions") or set()
+    if want:
+        reg = r.get("region") or region(r.get("destination") if isinstance(r.get("destination"), str) else "")
+        # "Europe" in the profile includes every European country (UK, Switzerland, Nordic countries, ...).
+        ok = (reg in want or reg in ("Worldwide", "Unspecified")
+              or (reg == "Europe" and want & EUROPE) or (reg in EUROPE and "Europe" in want)
+              or (reg in LOCAL and want & LOCAL))
+        if not ok:
+            return f"destination: {reg}"
+    return None
+
+
 def visible(rows, meta_or_settings=None):
-    """Split listings by the active grant-type profile."""
-    value = meta_or_settings if meta_or_settings is not None else project_meta()
-    active = value.get("active_categories") if "active_categories" in value else project_meta(value)["active_categories"]
-    return ([r for r in rows if r.get("category") in active],
-            [r for r in rows if r.get("category") not in active])
+    """Split listings into (shown, hidden) by the profile. Hidden rows stay in the data."""
+    v = meta_or_settings
+    p = v if v is not None and "active_categories" in v else profile_filters(v)
+    shown, hidden = [], []
+    for r in rows:
+        (hidden if hide_reason(r, p) else shown).append(r)
+    return shown, hidden
 
 
 def notice_days():
@@ -152,45 +239,156 @@ def scan_meta(s=None, notice=None):
     return {"schedule": schedule(s), "rates": RATES, "urgent": min(14, notice), "notice": notice}
 
 
+def read_state(path, default, what):
+    """Read a state file. If it is corrupt, warn and return the default value."""
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as e:
+        print(f"WARNING: state/{path.name} is damaged ({e}). It is ignored; {what}.")
+        return default
+
+
+def text(value):
+    return value if isinstance(value, str) else ""
+
+
 def load():
-    rows, seen = [], set()
+    rows, seen = [], {}
     for f in sorted((ROOT / "data").glob("*.json")):
         try:
             data = json.loads(f.read_text(encoding="utf-8"))
-        except Exception as e:
-            print("SKIPPING", f.name, e); continue
+        except (ValueError, OSError) as e:
+            print(f"WARNING: data/{f.name} could not be read (it is not valid JSON: {e}). "
+                  "Its listings are left out. Run python3 validate.py for details.")
+            continue
         for r in data if isinstance(data, list) else []:
-            key = (r.get("foundation", "").lower().strip(), r.get("program", "").lower().strip())
-            if key in seen: continue
-            seen.add(key)
+            if not isinstance(r, dict): continue
+            r["foundation"], r["program"] = text(r.get("foundation")), text(r.get("program"))
+            key = (r["foundation"].lower().strip(), r["program"].lower().strip())
+            if key in seen:
+                print(f"WARNING: {r['foundation']} - {r['program']} is in both data/{seen[key]} and data/{f.name}. "
+                      f"The copy in data/{f.name} is left out.")
+                continue
+            seen[key] = f.name
             r["category"] = norm_cat(r.get("category"))
-            r["region"] = region(r.get("destination"))
+            r["region"] = region(r.get("destination") if isinstance(r.get("destination"), str) else "")
             r["source_file"] = f.stem
             d = r.get("deadline")
-            if d and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d)) and date.fromisoformat(d) >= TODAY:
+            try: ok = isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) and date.fromisoformat(d) >= TODAY
+            except ValueError: ok = False
+            if ok:
                 r["deadline"] = d
             else:
                 if d: r["deadline_note"] = f"(listed as {d}) " + (r.get("deadline_note") or "")
                 r["deadline"] = None
+            apply_schedule(r)
             try: r["amount_max_dkk"] = float(r["amount_max_dkk"]) if r.get("amount_max_dkk") not in (None, "") else None
             except (TypeError, ValueError): r["amount_max_dkk"] = None
             rows.append(r)
-    rows.sort(key=lambda r: (r["deadline"] is None, r["deadline"] or "", r.get("foundation", "")))
+    rows.sort(key=lambda r: (r["deadline"] is None, r["deadline"] or "", r["foundation"]))
     return rows
+
+
+def next_occurrence(recurrence, today):
+    """Return the first date on or after today for a list of 'MM-DD' strings (None if none is valid).
+
+    '02-29' counts as 28 Feb in years that are not leap years.
+    """
+    best = None
+    for md in recurrence if isinstance(recurrence, list) else []:
+        try:
+            month, day = int(md[:2]), int(md[3:5])
+            if not re.fullmatch(r"\d{2}-\d{2}", md): continue
+            for year in (today.year, today.year + 1):
+                try: c = date(year, month, day)
+                except ValueError: c = date(year, month, 28) if (month, day) == (2, 29) else None
+                if c and c >= today and (best is None or c < best): best = c; break
+        except (TypeError, ValueError):
+            continue
+    return best.isoformat() if best else None
+
+
+def apply_schedule(r, today=None):
+    """Add computed deadline fields. The data file keeps its original values."""
+    today = today or TODAY
+    kind = r.get("deadline_type")
+    if kind == "recurring" and not r.get("deadline"):
+        nxt = next_occurrence(r.get("recurrence"), today)
+        if nxt: r["deadline"], r["deadline_computed"] = nxt, True
+    elif kind == "rolling" and not r.get("deadline"):
+        days = r.get("lead_time_days")
+        r["deadline_rule"] = "Rolling · apply " + (f"at least {days} days before departure"
+                             if isinstance(days, int) and not isinstance(days, bool) and days > 0 else "any time")
+    elif kind == "per-event" and not r.get("deadline"):
+        r["deadline_rule"] = "Each event has its own deadline"
+
+
+def csv_safe(v):
+    """Prefix text that a spreadsheet could run as a formula. Numbers stay numbers."""
+    return "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
+
+
+MARK_NAMES = ("interested", "applied", "skip")
+
+
+def saved_marks(warn=True):
+    """Return the 'marks' object of state/marks.json ({} if the file is missing or invalid)."""
+    f = ROOT / "state" / "marks.json"
+    if not f.exists():
+        return {}
+    try:
+        data = json.loads(f.read_text(encoding="utf-8"))
+        marks = data["marks"]
+        if data.get("version") != 1 or not isinstance(marks, dict):
+            raise ValueError("expected {\"version\": 1, \"marks\": {...}}")
+        for k, e in marks.items():
+            if not isinstance(e, dict) or e.get("mark") not in MARK_NAMES + (None,) \
+                    or not isinstance(e.get("note", ""), str) \
+                    or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(e.get("updated", ""))):
+                raise ValueError(f"invalid entry: {k}")
+    except Exception as e:
+        if warn:
+            print(f"WARNING: state/marks.json is not a valid marks file ({e}). Ignoring it. "
+                  "Save a new one with 'Save my marks' in the dashboard.")
+        return {}
+    return marks
 
 
 def main():
     configure_stdout()
+    import validate
+    errors, _ = validate.validate(ROOT)
+    if errors:
+        print("The data has problems, so the dashboard was not built:")
+        for error in errors:
+            print("  -", error)
+        print("Fix the data, then run python3 build.py again.")
+        sys.exit(1)
     rows = load()
     scan_f = ROOT / "state" / "last_scan.json"
-    scan = json.loads(scan_f.read_text(encoding="utf-8")) if scan_f.exists() else {"date": None, "new": [], "changed": {}}
+    scan = read_state(scan_f, None, "this scan's new and changed marks are missing")
+    if not isinstance(scan, dict):
+        scan = {}
+    scan = {"date": scan.get("date"), "new": scan.get("new") or [], "changed": scan.get("changed") or {}}
     # state/added.json stores the first appearance of each listing. Do not delete it.
     added_f = ROOT / "state" / "added.json"
     legacy = ROOT / "added.json"  # Versions up to 1.0.x kept it in the project folder.
     if legacy.exists() and not added_f.exists():
         added_f.parent.mkdir(exist_ok=True)
         legacy.replace(added_f)
-    added = json.loads(added_f.read_text(encoding="utf-8")) if added_f.exists() else {}
+    added = {}
+    if added_f.exists():
+        try:
+            added = json.loads(added_f.read_text(encoding="utf-8"))
+            if not isinstance(added, dict): raise ValueError("it is not a JSON object")
+        except ValueError as e:
+            backup = added_f.with_name(f"added.json.corrupt-{TODAY.strftime('%Y%m%d')}")
+            added_f.replace(backup)
+            added = {}
+            print(f"WARNING: state/added.json is damaged ({e}). It was renamed to state/{backup.name}. "
+                  "The 'added' dates start fresh.")
     for r in rows:
         k = f"{r.get('foundation','').strip().lower()}|{r.get('program','').strip().lower()}"
         r["status"] = "new" if k in scan["new"] else "changed deadline" if k in scan["changed"] else ""
@@ -202,13 +400,20 @@ def main():
     added_f.write_text(json.dumps(dict(sorted(added.items())), ensure_ascii=False, indent=1), encoding="utf-8")
     s = settings()
     notice = notice_days()
-    meta = {"built": TODAY.isoformat(), "last_scan": scan["date"], **scan_meta(s, notice), "project": project_meta(s),
+    pf = profile_filters(s)
+    for r in rows:
+        why = hide_reason(r, pf)
+        if why: r["hidden"] = why
+    meta = {"version": read_version(), "built": TODAY.isoformat(), "last_scan": scan["date"], **scan_meta(s, notice), "project": project_meta(s),
             "profile": [[label, s.get(k, "")] for k, label in PROJECT["profile_fields"]]}
+    marks = saved_marks()
+    if marks:
+        meta["saved_marks"] = marks
     fields = ["status", "added", "deadline", "deadline_note", "foundation", "program", "category", "destination", "region",
-              "amount_text", "amount_max_dkk", "duration", "eligibility", "research_field", "description", "link",
+              "deadline_rule", "amount_text", "amount_max_dkk", "duration", "eligibility", "research_field", "description", "link",
               "source_verified", "source_file"]
     with open(ROOT / "grants.csv", "w", newline="", encoding="utf-8-sig") as fh:
-        w = csv.DictWriter(fh, fields, extrasaction="ignore", delimiter=";"); w.writeheader(); w.writerows(rows)
+        w = csv.DictWriter(fh, fields, extrasaction="ignore", delimiter=";"); w.writeheader(); w.writerows({k: csv_safe(v) for k, v in r.items()} for r in rows)
     template = (ROOT / "template.html").read_text(encoding="utf-8")
     replacements = {"/*DATA*/[]": js_json(rows), "{{TODAY}}": TODAY.isoformat(), "/*META*/{}": js_json(meta)}
     for marker in replacements:
