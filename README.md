@@ -106,7 +106,7 @@ You don't need to edit either file: tell OpenCode what to change, and it updates
 
 ### Dashboard tools
 
-- **Calendar export:** filter the list first, then click **Export to calendar (.ics)**. The file has one all-day event for each listing shown that has a known deadline, with a reminder 7 days before. Open it with Apple Calendar, Google Calendar or Outlook. Exporting again later adds updated events instead of duplicates.
+- **Calendar export:** filter the list first, then click **Export to calendar (.ics)**. The file has one all-day event for each listing shown that has a known deadline, with a reminder 7 days before. Open it with Apple Calendar, Google Calendar or Outlook. Each listing keeps the same event ID when its deadline changes, so re-importing updates the event instead of adding a duplicate.
 - **Shortlist:** your Interested / Applied / Skip marks are saved in this browser only. They are lost if you clear the browser data, and they don't follow you to another browser or computer.
 - **Manual checks:** run `python3 validate.py` to check the data and `python3 check_links.py` to check the links. Neither script changes your data.
 

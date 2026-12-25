@@ -462,7 +462,8 @@ $("#csv").onclick=()=>{const F=["deadline","foundation","program","category","de
   const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const t="\ufeff"+[F.join(";"),...CUR.map(r=>F.map(f=>q(f==="my_status"?MKL[mark(r)]||"":f==="deadline"?(r._d?r.deadline:""):r[f])).join(";"))].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="selected-grants.csv";a.click()};
 // ---------- calendar export (.ics) ----------
-$("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
+ const uidHash=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return ((h1&0x1fffff)*4294967296+(h2>>>0)).toString(16)};
+ $("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
   if(!rows.length){alert("None of the listings shown has a known deadline. Change the filters and try again.");return}
   const ymd=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
   const tx=v=>String(v??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
@@ -472,7 +473,7 @@ $("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
   const ev=rows.map(r=>{const end=new Date(r._d);end.setDate(end.getDate()+1);
     const desc=[r.program,r.amount_text?"Amount: "+r.amount_text:"",r.deadline_note?"Deadline note: "+r.deadline_note:"",
       r.eligibility?"Eligibility: "+r.eligibility:"",r.link||"","Always check the deadline on the official website."].filter(Boolean).join("\n");
-    const uid=r._k.replace(/[^a-z0-9]+/g,"-").slice(0,60)+"-"+r.deadline+"@grantlattice";
+     const uid="gl-"+uidHash(r._k)+"@grantlattice";
     return ["BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd(r._d),"DTEND;VALUE=DATE:"+ymd(end),
       "SUMMARY:"+tx("Grant deadline: "+r.foundation+" – "+r.program),"DESCRIPTION:"+tx(desc),r.link?"URL:"+r.link:"",
       "CATEGORIES:"+tx(r.category),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+tx("Grant deadline in 7 days: "+r.foundation),
