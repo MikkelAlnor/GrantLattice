@@ -6,17 +6,19 @@ OpenCode reads this file when the automation runs. The *Schedule* section of the
 
 1. **Read the active settings file.** Read `settings.local.md` if it exists;
    otherwise read `settings.md`. The local file is private and ignored by Git.
-   The private profile prioritises the search but does not change what belongs in `data/`.
+   The active profile decides what to search for and what to keep. Exception: keep listings of every grant type. The dashboard and report hide the grant types that the profile excludes, so the user can show them again without a new scan.
    - For a foundation group set to "no", do not start an agent. Leave that group's `data/<file>.json` unchanged.
+   - **First scan:** if `data/` has no listings (`python3 validate.py` prints "No listings yet"), each agent builds its file from scratch. The file may not exist yet. Use the **normal** scope, even if the profile says narrow. Tell the user that the first scan takes about 10–20 minutes.
    - Include these sections in every subagent's instructions under **USER SETTINGS**: *Profile*, *What to include*, *Foundations to always include*, and *Foundations to exclude*.
    - If *Planned stay* contains a destination and dates, prioritize matching programs. State in `deadline_note` whether the applicant can meet the deadline before departure.
    - **narrow:** Update existing listings. Add listings only from foundations already in the file.
    - **normal:** Use the scope below.
    - **broad:** Also search actively for new grants that match the profile. Use web search, for example through Legatbogen.dk.
 2. **Find models.** Use the OpenCode models tool to find available models. Select the cheapest Haiku model for `dk_major`, `dk_grants`, `sdu`, `phd_project` and `bilateral`. Select a Sonnet model for `eu` and `international`. If unavailable, use the cheapest model that supports webfetch and websearch.
-3. **Start parallel subagents** of type `general`, one for each active group below. Give each agent the shared instructions, its scope and the user settings. Replace `FILE` with the absolute path to its `data/<file>.json`.
+3. **Run `python3 validate.py --backup`.** This saves a copy of `data/` in `state/previous/data/`, so you can check and restore the data after the scan.
+   Then **start parallel subagents** of type `general`, one for each active group below. Give each agent the shared instructions, its scope and the user settings. Replace `FILE` with the absolute path to its `data/<file>.json`.
 4. **Wait for all agents to finish.** If an agent reports many unverified listings, send one follow-up request to check them with web search.
-5. **Run `python3 validate.py`.** If it reports errors, fix the listed records in `data/` and run it again. If it warns that a group shrank a lot, check that the agent did not drop listings by mistake. Restore them from Git if needed (`git diff data/`).
+5. **Run `python3 validate.py`.** If it reports errors, fix the listed records in `data/` and run it again. If it warns that a group shrank a lot, check that the agent did not drop listings by mistake. Restore them from `state/previous/data/` if needed.
    Then **run `python3 check_links.py`.** For each broken link, find the current official page with web search and update `link`. If no official page exists, link to the closest official overview page and say so in `deadline_note`. List links marked "check by hand" in your reply.
 6. **Run `python3 report.py`.**
 7. **Run `python3 build.py`.** The report identifies new and changed listings for the dashboard.
@@ -36,9 +38,9 @@ Update `FILE` with grants for PhD students at Danish universities. Include:
 
 The default fields are biochemistry, molecular biology, biomedicine and general natural sciences. Include grants open to all fields.
 
-Use the defaults in `settings.md` to decide what to keep or remove. The private profile in `settings.local.md` is only for search priorities and notes, such as whether a planned stay can meet a deadline. Keep listings excluded by the private profile in `data/`; the dashboard and report hide excluded grant types. Always include the required foundations that belong to your group. Include only programs that PhD students can apply for, not programs limited to postdoctoral researchers or principal investigators.
+Follow **USER SETTINGS** below. They override the default scope. Remove listings with an excluded destination, research field or foundation, and grants below the minimum amount. Do not remove listings because of their grant type: keep all grant types, because the dashboard and report hide excluded types. Always include the required foundations that belong to your group. Include only programs that PhD students can apply for, not programs limited to postdoctoral researchers or principal investigators.
 
-Read the existing file first. Check each foundation's official website. Update the deadline, amount and link. Add relevant new listings. Remove discontinued programs and programs that exclude PhD students. Keep `foundation` and `program` unchanged for existing listings. These fields identify new listings.
+Read the existing file first, if it exists. On the first scan it is missing or empty: build the list from scratch. Check each foundation's official website. Update the deadline, amount and link. Add relevant new listings. Remove discontinued programs and programs that exclude PhD students. Keep `foundation` and `program` unchanged for existing listings. These fields identify new listings.
 
 Use webfetch and websearch. Never invent deadlines or amounts. If the next deadline is unpublished, use `"deadline": null`. Explain this in `deadline_note`. For rolling applications, also use `null` and state the timing rule, such as "at least 6 weeks before departure". Label dates inferred from an annual schedule as "inferred". Record membership requirements in `eligibility`.
 
@@ -87,4 +89,4 @@ Write the complete array to `FILE`. Return a short summary of listing counts, ne
 
 ## Listing history
 
-`added.json` stores the date when each listing first appeared. The dashboard shows this as **Added**. `build.py` maintains the file automatically. Do not delete or reset it.
+`state/added.json` stores the date when each listing first appeared. The dashboard shows this as **Added**. `build.py` maintains the file automatically. Do not delete or reset it.

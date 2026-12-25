@@ -46,6 +46,7 @@ class PipelineTests(unittest.TestCase):
         row = self.record()
         self.write_data([row])
         key = report.key(row)
+        # Versions up to 1.0.x kept added.json in the project folder; build.py moves it to state/.
         (self.root / "added.json").write_text(json.dumps({key: "2026-12-22"}), encoding="utf-8")
         (self.root / "state" / "last_scan.json").write_text(json.dumps({
             "date": "2027-01-01", "new": [], "changed": {key: "2027-01-10"},
@@ -63,6 +64,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(rows[0]["amount_max_dkk"], "5000.0")
         html = (self.root / "dashboard.html").read_text(encoding="utf-8")
         self.assertIn('<html lang="en">', html)
+        self.assertFalse((self.root / "added.json").exists())
+        self.assertEqual(json.loads((self.root / "state" / "added.json").read_text(encoding="utf-8")), {key: "2026-12-22"})
         self.assertIn('"previous_deadline": "2027-01-10"', html)
         self.assertNotIn("/*DATA*/[]", html)
         self.assertNotIn("/*META*/{}", html)
@@ -147,6 +150,30 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("(previously: 2999-01-01)", text)
         self.assertNotIn("(previously: 2000-01-01)", text)
 
+    def test_first_scan_summarises_instead_of_listing_everything_as_new(self):
+        rows = [self.record("A"), self.record("B")]
+        self.write_data(rows)
+        snapshot = self.root / "state" / "snapshot.json"
+        with patch.object(build, "ROOT", self.root), patch.object(report, "ROOT", self.root):
+            with patch.object(report, "SNAP", snapshot):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    report.main()
+        text = (self.root / "reports" / f"{date.today()}.md").read_text(encoding="utf-8")
+        scan = json.loads((self.root / "state" / "last_scan.json").read_text(encoding="utf-8"))
+        self.assertIn("## First scan: 2 listings found", text)
+        self.assertNotIn("New listings since the last scan", text)
+        self.assertEqual(scan["new"], [])
+        self.assertTrue(snapshot.exists())
+
+    def test_build_with_no_data(self):
+        shutil.rmtree(self.root / "data")
+        with patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", self.today):
+            with contextlib.redirect_stdout(io.StringIO()):
+                build.main()
+        html = (self.root / "dashboard.html").read_text(encoding="utf-8")
+        self.assertIn("const DATA=[]", html)
+        self.assertIn('id="first"', html)
+
     def test_load_handles_duplicates_and_past_deadlines(self):
         row = self.record(deadline="2026-12-31")
         self.write_data([row, row])
@@ -159,14 +186,20 @@ class PipelineTests(unittest.TestCase):
     def test_repository_data_and_history_use_the_same_keys(self):
         required = set(self.record())
         keys = []
-        for path in (ROOT / "data").glob("*.json"):
+        paths = sorted((ROOT / "data").glob("*.json"))
+        if not paths:
+            self.skipTest("no local listings (data/ is empty until the first scan)")
+        for path in paths:
             for row in json.loads(path.read_text(encoding="utf-8")):
                 self.assertEqual(set(row), required, path.name)
                 self.assertIn(row["category"], build.CATS)
                 self.assertIsInstance(row["source_verified"], bool)
                 keys.append(report.key(row))
         self.assertEqual(len(keys), len(set(keys)))
-        history = json.loads((ROOT / "added.json").read_text(encoding="utf-8"))
+        history_file = ROOT / "state" / "added.json"
+        if not history_file.exists():
+            self.skipTest("no local listing history yet")
+        history = json.loads(history_file.read_text(encoding="utf-8"))
         self.assertTrue(set(keys).issubset(history))
         for value in history.values():
             date.fromisoformat(value)

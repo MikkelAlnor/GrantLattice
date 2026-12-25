@@ -3,8 +3,6 @@
 import ast
 import json
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -43,23 +41,6 @@ class ValidateTests(unittest.TestCase):
         (self.root / "data" / name).write_text(
             json.dumps(records), encoding="utf-8"
         )
-
-    def git(self, *args):
-        return subprocess.check_output(
-            ["git", "-C", str(self.root), *args], text=True,
-            stderr=subprocess.DEVNULL,
-        )
-
-    def commit(self, message):
-        self.git("add", "data")
-        subprocess.check_call(
-            ["git", "-C", str(self.root), "-c", "user.name=t", "-c",
-             "user.email=t@example.invalid", "commit", "-m", message],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
-
-    def initialize_git(self):
-        self.git("init", "-q")
 
     def records(self, count):
         return [dict(self.record(), program=f"Research visit {index}")
@@ -122,50 +103,26 @@ class ValidateTests(unittest.TestCase):
                     f"{path.name}:{node.lineno} {node.func.attr}() needs encoding=",
                 )
 
-    @unittest.skipUnless(shutil.which("git"), "git is not installed")
-    def test_git_shrink_warning_and_new_file_do_not_disable_check(self):
-        self.initialize_git()
+    def test_empty_installation_is_valid(self):
+        self.assertEqual(validate.validate(self.root), ([], []))
+        (self.root / "data").rmdir()
+        self.assertEqual(validate.validate(self.root), ([], []))
+
+    def test_backup_and_shrink_warning(self):
         self.write(self.records(12), "group.json")
-        self.commit("baseline")
-        self.write(self.records(4), "group.json")
-        self.write(self.records(1), "new.json")
-
-        _, warnings = validate.validate(self.root)
-        self.assertIn("group.json: group shrank from 12 to 4", warnings)
-
-    @unittest.skipUnless(shutil.which("git"), "git is not installed")
-    def test_git_deleted_file_warning(self):
-        self.initialize_git()
-        self.write(self.records(5), "deleted.json")
-        self.commit("baseline")
-        (self.root / "data" / "deleted.json").unlink()
-        self.write(self.records(1), "remaining.json")
-
-        _, warnings = validate.validate(self.root)
-        self.assertIn("data/deleted.json: group file was deleted (had 5 listings)", warnings)
-
-    @unittest.skipUnless(shutil.which("git"), "git is not installed")
-    def test_single_commit_reports_skipped_shrink_check(self):
-        self.initialize_git()
-        self.write(self.records(1))
-        self.commit("only commit")
-
-        _, warnings = validate.validate(self.root, against_parent=True)
-        self.assertTrue(any("Shrink check skipped:" in warning for warning in warnings))
-        # Local use with a clean tree: nothing changed, so no comparison and no warning.
+        self.write(self.records(5), "gone.json")
+        self.assertEqual(validate.backup(self.root), 17)
         self.assertEqual(validate.validate(self.root)[1], [])
-
-    @unittest.skipUnless(shutil.which("git"), "git is not installed")
-    def test_clean_tree_compares_with_parent_only_when_asked(self):
-        self.initialize_git()
-        self.write(self.records(12), "group.json")
-        self.commit("first")
         self.write(self.records(4), "group.json")
-        self.commit("second")
-
+        (self.root / "data" / "gone.json").unlink()
+        self.write(self.records(9), "new.json")
+        _, warnings = validate.validate(self.root)
+        self.assertEqual(warnings, ["data/gone.json: group file was deleted (had 5 listings)",
+                                    "group.json: group shrank from 12 to 4"])
+        # A new backup replaces the old one completely.
+        validate.backup(self.root)
         self.assertEqual(validate.validate(self.root)[1], [])
-        _, warnings = validate.validate(self.root, against_parent=True)
-        self.assertIn("group.json: group shrank from 12 to 4", warnings)
+        self.assertFalse((self.root / "state" / "previous" / "data" / "gone.json").exists())
 
 
 if __name__ == "__main__":

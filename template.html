@@ -160,6 +160,8 @@ details.legend summary::-webkit-details-marker{display:none}
 .det h4{margin:0 0 2px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
 .det p{margin:0}.det a{color:var(--accent)}
 .empty{text-align:center;padding:48px;color:var(--mut);background:#fff;border:1px dashed var(--line);border-radius:var(--r);margin-top:20px}
+.first h2{color:var(--ink);margin:0 0 10px}.first p{max-width:560px;margin:8px auto;line-height:1.55}.first code{display:inline-block;margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--soft,#eef1f4);color:var(--ink);font-size:13px}
+body.nodata #kpis,body.nodata #upSec,body.nodata #tlSec,body.nodata #netSec,body.nodata #listTop,body.nodata .legend,body.nodata #listH,body.nodata #list{display:none}
 .tip{position:fixed;pointer-events:none;background:#0f172a;color:#fff;padding:8px 11px;border-radius:8px;font-size:12px;display:none;max-width:300px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .tip .t{color:#94a3b8}
 footer{margin:48px 0 32px;color:var(--mut);font-size:12px;text-align:center;line-height:1.7}
@@ -227,6 +229,11 @@ body.dark .star:hover,body.dark .star[aria-pressed="true"]{color:#bfdbfe;backgro
 
   <details class="profile" id="profile"></details>
 
+  <section class="empty first" id="first" hidden><h2>No listings yet</h2>
+    <p>GrantLattice has not searched for grants yet. To run the first scan now, type this in your OpenCode session:</p>
+    <code>Run the weekly scan as described in WEEKLY_SCAN.md.</code>
+    <p>The first scan takes about 10–20 minutes. Then reload this page. If you do nothing, the first scheduled scan fills the dashboard (see <b>Next scan</b> above).</p></section>
+
   <section id="upSec"><div class="sh"><h2>Upcoming deadlines</h2><span class="mut">Click a card for details →</span></div><div class="upcoming" id="up"></div></section>
 
   <section id="tlSec" aria-labelledby="tlH"><div class="sh"><h2 id="tlH">Deadlines in the next 12 months</h2><span class="mut">One dot = one listing · size = maximum amount · uses the filters below</span></div><div class="panel" id="tl"></div></section>
@@ -255,7 +262,7 @@ body.dark .star:hover,body.dark .star[aria-pressed="true"]{color:#bfdbfe;backgro
     </div>
   </details>
 
-  <div class="sh" style="margin-top:22px"><h2>All listings</h2><span class="mut"><span id="cnt" aria-live="polite"></span> · <button class="linkbtn" id="csv">Export selection (CSV)</button> · <button class="linkbtn" id="ics" title="Download the deadlines of the listings shown as calendar events">Export to calendar (.ics)</button> · <button class="linkbtn" id="reset">Reset filters</button></span></div>
+  <div class="sh" id="listH" style="margin-top:22px"><h2>All listings</h2><span class="mut"><span id="cnt" aria-live="polite"></span> · <button class="linkbtn" id="csv">Export selection (CSV)</button> · <button class="linkbtn" id="ics" title="Download the deadlines of the listings shown as calendar events">Export to calendar (.ics)</button> · <button class="linkbtn" id="reset">Reset filters</button></span></div>
   <div id="list"></div>
 
   <footer>OpenCode research agents collect data and update it every <span id="footer-schedule">Monday at 07:00</span>.<br>
@@ -563,5 +570,6 @@ function network(rows){
 }
 $("#netMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;NM=b.dataset.m;document.querySelectorAll("#netMode button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b))});network(CUR)};
 
+if(!DATA.length){document.body.classList.add("nodata");$("#first").hidden=false}
 header();render();
 </script></body></html>

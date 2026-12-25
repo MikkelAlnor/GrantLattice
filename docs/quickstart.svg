@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="868" viewBox="0 0 960 868" role="img" aria-labelledby="qs-title qs-desc">
   <title id="qs-title">GrantLattice quick start</title>
-  <desc id="qs-desc">1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type: Read SETUP.md. Configure the weekly scan. Keep this session. 3. Open dashboard.html in your browser. 4. Optional test: Run the weekly scan as described in WEEKLY_SCAN.md. Then weekly (default Monday 07:00), AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session.</desc>
+  <desc id="qs-desc">1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type: Read SETUP.md. Configure the weekly scan. Keep this session. 3. Open dashboard.html in your browser. 4. At the end of setup, say yes to the first scan, or run it later: Run the weekly scan as described in WEEKLY_SCAN.md. Then weekly (default Monday 07:00), AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session.</desc>
   <defs>
     <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
       <stop offset="0" stop-color="#071a33"/>
@@ -58,7 +58,7 @@
   <text x="48" y="366">In OpenCode, click <tspan class="b">Open project</tspan>, select the <tspan class="mono b">GrantLattice</tspan> folder and start a new session. Then type:</text>
   <rect x="48" y="380" width="380" height="40" rx="8" class="term"/>
   <text x="64" y="405" class="cmd">Read SETUP.md. Configure the weekly scan.</text>
-  <text x="48" y="448">Answer the questions about your field, planned stay and grant types, or skip them.</text>
+  <text x="48" y="448">Answer the questions, or skip them. Then say yes to the first scan (10–20 minutes).</text>
   <rect x="48" y="462" width="864" height="40" rx="4" fill="#fff8e6"/>
   <rect x="48" y="462" width="4" height="40" fill="#bf8700"/>
   <text x="64" y="487"><tspan class="b">NOTE:</tspan> Keep this session. The weekly report comes into this session.</text>
@@ -79,7 +79,7 @@
 
   <!-- 4. Test scan -->
   <rect x="378.5" y="556.5" width="557" height="139" rx="10" class="card"/>
-  <text x="402" y="588" class="h2">4. Do a test (optional)</text>
+  <text x="402" y="588" class="h2">4. First scan, if you skipped it</text>
   <rect x="402" y="602" width="510" height="40" rx="8" class="term"/>
   <text x="418" y="627" class="cmd">Run the weekly scan as described in WEEKLY_SCAN.md.</text>
   <text x="402" y="674">Type it in the same session. The scan takes 10–20 minutes.</text>

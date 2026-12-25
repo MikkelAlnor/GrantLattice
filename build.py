@@ -184,8 +184,12 @@ def main():
     rows = load()
     scan_f = ROOT / "state" / "last_scan.json"
     scan = json.loads(scan_f.read_text(encoding="utf-8")) if scan_f.exists() else {"date": None, "new": [], "changed": {}}
-    # added.json stores the first appearance of each listing. Do not delete it.
-    added_f = ROOT / "added.json"
+    # state/added.json stores the first appearance of each listing. Do not delete it.
+    added_f = ROOT / "state" / "added.json"
+    legacy = ROOT / "added.json"  # Versions up to 1.0.x kept it in the project folder.
+    if legacy.exists() and not added_f.exists():
+        added_f.parent.mkdir(exist_ok=True)
+        legacy.replace(added_f)
     added = json.loads(added_f.read_text(encoding="utf-8")) if added_f.exists() else {}
     for r in rows:
         k = f"{r.get('foundation','').strip().lower()}|{r.get('program','').strip().lower()}"
@@ -194,6 +198,7 @@ def main():
             r["previous_deadline"] = scan["changed"][k]
         added.setdefault(k, TODAY.isoformat())
         r["added"] = added[k]
+    added_f.parent.mkdir(exist_ok=True)
     added_f.write_text(json.dumps(dict(sorted(added.items())), ensure_ascii=False, indent=1), encoding="utf-8")
     s = settings()
     notice = notice_days()

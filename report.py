@@ -50,16 +50,15 @@ def main():
     shown, hidden = visible(rows)
     active = set(project_meta()["active_categories"])
     SNAP.parent.mkdir(exist_ok=True)
-    if "--baseline" in sys.argv or not SNAP.exists():
+    if "--baseline" in sys.argv:
         SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"Snapshot saved ({len(rows)} listings).")
-        if "--baseline" in sys.argv:
-            return
-        prev = snap_now
-    else:
-        prev = json.loads(SNAP.read_text(encoding="utf-8"))
+        return
+    prev = json.loads(SNAP.read_text(encoding="utf-8")) if SNAP.exists() else {}
+    # First scan: everything is new, so summarise instead of listing every listing as NEW.
+    first = not prev
 
-    new = [r for r in shown if key(r) not in prev]
+    new = [] if first else [r for r in shown if key(r) not in prev]
     current_keys = {key(r) for r in rows}
     # Removed listings whose grant type the profile hides are not reported.
     removed_keys = [k for k in prev if k not in current_keys
@@ -86,7 +85,8 @@ def main():
            *([f"{len(hidden)} listings hidden by your profile (grant types: {', '.join(dict.fromkeys(r['category'] for r in hidden))}).", ""] if hidden else []),
            f"{len(shown)} listings in total · {sum(1 for r in shown if r['deadline'])} with a known deadline", "",
            f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(line, upcoming), "",
-           f"## New listings since the last scan ({len(new)})", *map(line, new), "",
+           *([f"## First scan: {len(shown)} listings found", "Open `dashboard.html` to see them all.", ""] if first else
+             [f"## New listings since the last scan ({len(new)})", *map(line, new), ""]),
            f"## Removed since the last scan ({len(removed_keys)})", *[removed_line(k) for k in removed_keys], "",
            f"## Deadline removed ({len(removed_deadline)})",
            *[line(r) + f" (previously: {previous})" for r, previous in removed_deadline], "",
