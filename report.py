@@ -25,6 +25,13 @@ def line(r):
     return f"- **{d}** · {r['foundation']} – {r['program']} [{r['category']}]{dest} · {amount} · {r.get('link','')}"
 
 
+def snapshot_row(value):
+    """Return a snapshot entry's deadline and display fields."""
+    if isinstance(value, dict):
+        return value.get("deadline"), value
+    return value, None
+
+
 def report_title():
     """Build the report title from the project name and the active profile."""
     p = project_meta()
@@ -35,7 +42,11 @@ def report_title():
 def main():
     configure_stdout()
     rows, today = load(), date.today()
-    snap_now = {key(r): r["deadline"] for r in rows}
+    snap_now = {key(r): {
+        "deadline": r["deadline"], "foundation": r.get("foundation", ""),
+        "program": r.get("program", ""), "category": r.get("category", ""),
+        "link": r.get("link", ""),
+    } for r in rows}
     SNAP.parent.mkdir(exist_ok=True)
     if "--baseline" in sys.argv or not SNAP.exists():
         SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -47,21 +58,42 @@ def main():
         prev = json.loads(SNAP.read_text(encoding="utf-8"))
 
     new = [r for r in rows if key(r) not in prev]
-    changed = [r for r in rows if key(r) in prev and r["deadline"] and prev[key(r)] != r["deadline"]]
+    current_keys = {key(r) for r in rows}
+    removed_keys = [k for k in prev if k not in current_keys]
+    removed_deadline = []
+    for r in rows:
+        k = key(r)
+        if k not in prev or r["deadline"] is not None:
+            continue
+        previous, _ = snapshot_row(prev[k])
+        if previous and date.fromisoformat(previous) >= today:
+            removed_deadline.append((r, previous))
+    changed = [r for r in rows if key(r) in prev and r["deadline"] and
+               snapshot_row(prev[key(r)])[0] != r["deadline"]]
     upcoming = [r for r in rows if r["deadline"] and (date.fromisoformat(r["deadline"]) - today).days <= NOTICE_DAYS]
+
+    def removed_line(k):
+        _, details = snapshot_row(prev[k])
+        if not details:
+            return f"- {k}"
+        return f"- **{details.get('foundation', '')} – {details.get('program', '')}** [{details.get('category', '')}] · {details.get('link', '')}"
 
     out = [f"# {report_title()} · {today.isoformat()}", "",
            f"{len(rows)} listings in total · {sum(1 for r in rows if r['deadline'])} with a known deadline", "",
            f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(line, upcoming), "",
            f"## New listings since the last scan ({len(new)})", *map(line, new), "",
+           f"## Removed since the last scan ({len(removed_keys)})", *[removed_line(k) for k in removed_keys], "",
+           f"## Deadline removed ({len(removed_deadline)})",
+           *[line(r) + f" (previously: {previous})" for r, previous in removed_deadline], "",
            f"## New or changed deadlines ({len(changed)})",
-           *[line(r) + f" (previously: {prev[key(r)] or 'none'})" for r in changed], ""]
+           *[line(r) + f" (previously: {snapshot_row(prev[key(r)])[0] or 'none'})" for r in changed], ""]
     report = ROOT / "reports" / f"{today.isoformat()}.md"
     report.parent.mkdir(exist_ok=True)
     report.write_text("\n".join(out), encoding="utf-8")
     (ROOT / "state" / "last_scan.json").write_text(json.dumps({
         "date": today.isoformat(), "new": [key(r) for r in new],
-        "changed": {key(r): prev[key(r)] for r in changed}}, ensure_ascii=False, indent=1), encoding="utf-8")
+        "changed": {key(r): snapshot_row(prev[key(r)])[0] for r in changed},
+        "removed": removed_keys}, ensure_ascii=False, indent=1), encoding="utf-8")
     SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1), encoding="utf-8")
     print("\n".join(out))
     print(f"\nReport saved: {report}")
