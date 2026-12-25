@@ -199,36 +199,53 @@ def suspicious_group_size_changes(
     minimum_new_group: int = 3,
     relative_change: float = 0.4,
 ) -> list[str]:
-    """Report large changes (at least 40% and at least 3 listings) and ignore small edits."""
+    """Report groups that shrank a lot (at least 40% and at least 3 listings).
+
+    Growth is not reported: new listings cannot cause data loss.
+    """
 
     warnings = []
     for name in sorted(set(current) | set(previous)):
         old = previous.get(name, 0)
         new = current.get(name, 0)
-        if old == new:
+        if new >= old:
             continue
-        if old == 0 or new == 0:
-            if max(old, new) >= minimum_new_group:
-                warnings.append(f"{name}: group size changed from {old} to {new}")
+        if new == 0:
+            if old >= minimum_new_group:
+                warnings.append(f"{name}: group shrank from {old} to {new}")
             continue
-        if abs(new - old) >= minimum_change and abs(new - old) / old >= relative_change:
-            warnings.append(f"{name}: group size changed from {old} to {new}")
+        if old - new >= minimum_change and (old - new) / old >= relative_change:
+            warnings.append(f"{name}: group shrank from {old} to {new}")
     return warnings
 
 
-def _git_previous_sizes(root: Path) -> tuple[dict[str, int] | None, list[str]]:
-    """Read group sizes from the previous commit when it is available."""
+def _git_previous_sizes(
+    root: Path, against_parent: bool = False
+) -> tuple[dict[str, int] | None, list[str]]:
+    """Read group sizes from Git to compare with the current data.
+
+    Uncommitted changes to data/ (a local scan) are compared with HEAD.
+    With against_parent (used in CI), a clean tree compares HEAD with HEAD^.
+    Otherwise a clean tree has no local changes, so there is nothing to check.
+    """
 
     root = root.resolve()
+    skipped = ["Shrink check skipped: no previous commit to compare with (shallow clone?)"]
     try:
         top = Path(subprocess.check_output(
             ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
             text=True, encoding="utf-8", stderr=subprocess.DEVNULL,
         ).strip())
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        # Not a Git repository (for example a ZIP download).
+        return None, skipped if against_parent else []
+    try:
         dirty = subprocess.run(
             ["git", "-C", str(top), "diff", "--quiet", "HEAD", "--", "data"],
             stderr=subprocess.DEVNULL,
         ).returncode != 0
+        if not dirty and not against_parent:
+            return None, []
         base = "HEAD" if dirty else "HEAD^"
         subprocess.check_call(
             ["git", "-C", str(top), "rev-parse", "--verify", base],
@@ -240,7 +257,7 @@ def _git_previous_sizes(root: Path) -> tuple[dict[str, int] | None, list[str]]:
             text=True, encoding="utf-8", stderr=subprocess.DEVNULL,
         ).splitlines()
     except (OSError, ValueError, subprocess.CalledProcessError):
-        return None, ["Shrink check skipped: no previous commit to compare with (shallow clone?)"]
+        return None, skipped
 
     current_names = {path.name for path in (root / "data").glob("*.json")}
     previous_sizes = {}
@@ -266,7 +283,7 @@ def _git_previous_sizes(root: Path) -> tuple[dict[str, int] | None, list[str]]:
 
 
 def validate(
-    root: Path = ROOT, previous_root: Path | None = None
+    root: Path = ROOT, previous_root: Path | None = None, against_parent: bool = False
 ) -> tuple[list[str], list[str]]:
     """Return (errors, warnings) for the repository's grant data."""
 
@@ -287,7 +304,7 @@ def validate(
     if previous_root is not None:
         previous = group_sizes(previous_root)
     else:
-        previous, git_warnings = _git_previous_sizes(root)
+        previous, git_warnings = _git_previous_sizes(root, against_parent)
         warnings.extend(git_warnings)
     if previous is not None:
         warnings.extend(
@@ -305,9 +322,14 @@ def main(argv: Iterable[str] | None = None) -> int:
         type=Path,
         help="optional repository directory to compare group sizes with",
     )
+    parser.add_argument(
+        "--against-parent",
+        action="store_true",
+        help="if data/ has no local changes, compare the last commit with its parent (used in CI)",
+    )
     args = parser.parse_args(argv)
 
-    errors, warnings = validate(ROOT, args.previous_dir)
+    errors, warnings = validate(ROOT, args.previous_dir, args.against_parent)
     for warning in warnings:
         print(f"WARNING: {warning}", file=sys.stderr)
     for error in errors:

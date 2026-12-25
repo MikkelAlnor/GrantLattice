@@ -72,7 +72,8 @@ class ValidateTests(unittest.TestCase):
         self.write([row])
         errors, warnings = validate.validate(self.root)
         self.assertEqual(errors, [])
-        self.assertTrue(any("Shrink check skipped:" in warning for warning in warnings))
+        # Not a Git repository: no comparison and no warning in local use.
+        self.assertEqual(warnings, [])
 
     def test_rejects_schema_errors_and_duplicate_keys(self):
         first = self.record()
@@ -99,11 +100,14 @@ class ValidateTests(unittest.TestCase):
             {"eu.json": 12, "sdu.json": 1},
             {"eu.json": 22, "sdu.json": 6},
         )
-        self.assertEqual(warnings, ["eu.json: group size changed from 22 to 12",
-                                    "sdu.json: group size changed from 6 to 1"])
+        self.assertEqual(warnings, ["eu.json: group shrank from 22 to 12",
+                                    "sdu.json: group shrank from 6 to 1"])
         # Small edits are not reported.
         self.assertEqual(validate.suspicious_group_size_changes(
             {"eu.json": 21, "sdu.json": 5}, {"eu.json": 22, "sdu.json": 6}), [])
+        # Growth and new groups are not reported.
+        self.assertEqual(validate.suspicious_group_size_changes(
+            {"phd_project.json": 8, "new.json": 5}, {"phd_project.json": 1}), [])
 
     def test_repo_python_path_text_calls_specify_encoding(self):
         for path in [*ROOT.glob("*.py"), *(ROOT / "tests").glob("*.py")]:
@@ -127,7 +131,7 @@ class ValidateTests(unittest.TestCase):
         self.write(self.records(1), "new.json")
 
         _, warnings = validate.validate(self.root)
-        self.assertIn("group.json: group size changed from 12 to 4", warnings)
+        self.assertIn("group.json: group shrank from 12 to 4", warnings)
 
     @unittest.skipUnless(shutil.which("git"), "git is not installed")
     def test_git_deleted_file_warning(self):
@@ -146,8 +150,22 @@ class ValidateTests(unittest.TestCase):
         self.write(self.records(1))
         self.commit("only commit")
 
-        _, warnings = validate.validate(self.root)
+        _, warnings = validate.validate(self.root, against_parent=True)
         self.assertTrue(any("Shrink check skipped:" in warning for warning in warnings))
+        # Local use with a clean tree: nothing changed, so no comparison and no warning.
+        self.assertEqual(validate.validate(self.root)[1], [])
+
+    @unittest.skipUnless(shutil.which("git"), "git is not installed")
+    def test_clean_tree_compares_with_parent_only_when_asked(self):
+        self.initialize_git()
+        self.write(self.records(12), "group.json")
+        self.commit("first")
+        self.write(self.records(4), "group.json")
+        self.commit("second")
+
+        self.assertEqual(validate.validate(self.root)[1], [])
+        _, warnings = validate.validate(self.root, against_parent=True)
+        self.assertIn("group.json: group shrank from 12 to 4", warnings)
 
 
 if __name__ == "__main__":
