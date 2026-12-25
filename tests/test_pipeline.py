@@ -91,6 +91,41 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("New or changed deadlines (1)", text)
         self.assertIn("Deadlines within 30 days (3)", text)
 
+    def test_report_includes_removed_listing(self):
+        old_key = "gone foundation|gone program"
+        snapshot = self.root / "state" / "snapshot.json"
+        snapshot.write_text(json.dumps({old_key: {
+            "deadline": None, "foundation": "Gone Foundation", "program": "Gone Program",
+            "category": "Other", "link": "https://example.org/gone",
+        }}))
+        with patch.object(build, "ROOT", self.root), patch.object(report, "ROOT", self.root):
+            with patch.object(report, "SNAP", snapshot), patch.object(report, "load", return_value=[]):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    report.main()
+        text = (self.root / "reports" / f"{date.today()}.md").read_text()
+        scan = json.loads((self.root / "state" / "last_scan.json").read_text())
+        self.assertIn("## Removed since the last scan (1)", text)
+        self.assertIn("Gone Foundation – Gone Program", text)
+        self.assertEqual(scan["removed"], [old_key])
+
+    def test_report_includes_removed_deadline_but_not_expired_deadline(self):
+        removed = self.record("Deadline removed", None)
+        expired = self.record("Expired", None)
+        snapshot = self.root / "state" / "snapshot.json"
+        snapshot.write_text(json.dumps({
+            report.key(removed): {"deadline": "2999-01-01", "foundation": removed["foundation"],
+                                  "program": removed["program"], "category": removed["category"], "link": removed["link"]},
+            report.key(expired): "2000-01-01",
+        }))
+        with patch.object(build, "ROOT", self.root), patch.object(report, "ROOT", self.root):
+            with patch.object(report, "SNAP", snapshot), patch.object(report, "load", return_value=[removed, expired]):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    report.main()
+        text = (self.root / "reports" / f"{date.today()}.md").read_text()
+        self.assertIn("## Deadline removed (1)", text)
+        self.assertIn("(previously: 2999-01-01)", text)
+        self.assertNotIn("(previously: 2000-01-01)", text)
+
     def test_load_handles_duplicates_and_past_deadlines(self):
         row = self.record(deadline="2026-12-31")
         self.write_data([row, row])

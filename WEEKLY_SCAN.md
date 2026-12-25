@@ -22,7 +22,7 @@ OpenCode reads this file when the automation runs on Monday at 07:00. You coordi
 7. **Run `python3 build.py`.** The report identifies new and changed listings for the dashboard.
 8. **Remove duplicates** if a program appears in multiple files, such as EMBO or FEBS in both `eu` and `international`. Keep the most complete listing.
 9. **Run `python3 build.py` again** after removing duplicates. Do not run `report.py` again.
-10. **Reply to the user.** Start with one line about the active search profile. Include the new report from `reports/`: approaching deadlines, new listings and changed deadlines. State that `dashboard.html` is updated. Keep the reply short. Do not send data outside the machine through email or GitHub.
+10. **Reply to the user.** Start with one line about the active search profile. Include the new report from `reports/`: approaching deadlines, new, changed and removed listings, and removed deadlines. State that `dashboard.html` is updated. Keep the reply short. Do not send data outside the machine through email or GitHub.
 
 ## Shared instructions for each subagent
 
