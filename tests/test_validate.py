@@ -1,5 +1,6 @@
 """Tests for the standalone data validator."""
 
+import ast
 import json
 from pathlib import Path
 import sys
@@ -80,6 +81,19 @@ class ValidateTests(unittest.TestCase):
         # Small edits are not reported.
         self.assertEqual(validate.suspicious_group_size_changes(
             {"eu.json": 21, "sdu.json": 5}, {"eu.json": 22, "sdu.json": 6}), [])
+
+    def test_repo_python_path_text_calls_specify_encoding(self):
+        for path in ROOT.glob("*.py"):
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+                    continue
+                if node.func.attr not in ("read_text", "write_text"):
+                    continue
+                self.assertTrue(
+                    any(keyword.arg == "encoding" for keyword in node.keywords),
+                    f"{path.name}:{node.lineno} {node.func.attr}() needs encoding=",
+                )
 
 
 if __name__ == "__main__":

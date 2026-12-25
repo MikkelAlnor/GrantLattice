@@ -1,5 +1,6 @@
 """Combine data/*.json into dashboard.html and grants.csv."""
 import csv, json, re
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -116,6 +117,12 @@ def notice_days():
     return int(m.group()) if m else 30
 
 
+def configure_stdout():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def load():
     rows, seen = [], set()
     for f in sorted((ROOT / "data").glob("*.json")):
@@ -144,12 +151,13 @@ def load():
 
 
 def main():
+    configure_stdout()
     rows = load()
     scan_f = ROOT / "state" / "last_scan.json"
-    scan = json.loads(scan_f.read_text()) if scan_f.exists() else {"date": None, "new": [], "changed": {}}
+    scan = json.loads(scan_f.read_text(encoding="utf-8")) if scan_f.exists() else {"date": None, "new": [], "changed": {}}
     # added.json stores the first appearance of each listing. Do not delete it.
     added_f = ROOT / "added.json"
-    added = json.loads(added_f.read_text()) if added_f.exists() else {}
+    added = json.loads(added_f.read_text(encoding="utf-8")) if added_f.exists() else {}
     for r in rows:
         k = f"{r.get('foundation','').strip().lower()}|{r.get('program','').strip().lower()}"
         r["status"] = "new" if k in scan["new"] else "changed deadline" if k in scan["changed"] else ""

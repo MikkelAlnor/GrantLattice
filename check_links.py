@@ -16,6 +16,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from build import configure_stdout
+
 ROOT = Path(__file__).parent
 HEADERS = {"User-Agent": "Mozilla/5.0 (GrantLattice link check)"}
 BROKEN_CODES = {404, 410}
@@ -51,6 +53,7 @@ def listings():
 
 
 def main(argv=None):
+    configure_stdout()
     argv = sys.argv[1:] if argv is None else argv
     rows = list(listings())
     with cf.ThreadPoolExecutor(16) as ex:

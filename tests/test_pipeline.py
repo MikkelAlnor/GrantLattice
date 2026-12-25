@@ -25,7 +25,7 @@ class PipelineTests(unittest.TestCase):
         (self.root / "data").mkdir()
         (self.root / "state").mkdir()
         shutil.copy(ROOT / "template.html", self.root)
-        (self.root / "settings.md").write_text("- **Notice (days):** 60\n")
+        (self.root / "settings.md").write_text("- **Notice (days):** 60\n", encoding="utf-8")
         self.today = date(2027, 1, 1)
 
     def record(self, program="Research visit", deadline="2027-01-15"):
@@ -40,16 +40,16 @@ class PipelineTests(unittest.TestCase):
         }
 
     def write_data(self, rows):
-        (self.root / "data" / "example.json").write_text(json.dumps(rows))
+        (self.root / "data" / "example.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
 
     def test_build_preserves_history_and_exports_english_fields(self):
         row = self.record()
         self.write_data([row])
         key = report.key(row)
-        (self.root / "added.json").write_text(json.dumps({key: "2026-12-22"}))
+        (self.root / "added.json").write_text(json.dumps({key: "2026-12-22"}), encoding="utf-8")
         (self.root / "state" / "last_scan.json").write_text(json.dumps({
             "date": "2027-01-01", "new": [], "changed": {key: "2027-01-10"},
-        }))
+        }), encoding="utf-8")
         with patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", self.today):
             with contextlib.redirect_stdout(io.StringIO()):
                 build.main()
@@ -61,7 +61,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(rows[0]["status"], "changed deadline")
         self.assertEqual(rows[0]["region"], "Japan")
         self.assertEqual(rows[0]["amount_max_dkk"], "5000.0")
-        html = (self.root / "dashboard.html").read_text()
+        html = (self.root / "dashboard.html").read_text(encoding="utf-8")
         self.assertIn('<html lang="en">', html)
         self.assertIn('"previous_deadline": "2027-01-10"', html)
         self.assertNotIn("/*DATA*/[]", html)
@@ -99,15 +99,15 @@ class PipelineTests(unittest.TestCase):
         snapshot = self.root / "state" / "snapshot.json"
         snapshot.write_text(json.dumps({
             report.key(unchanged): future, report.key(changed): prior,
-        }))
+        }), encoding="utf-8")
         with patch.object(build, "ROOT", self.root), patch.object(report, "ROOT", self.root):
             with patch.object(report, "SNAP", snapshot), patch.object(report, "NOTICE_DAYS", 30):
                 with contextlib.redirect_stdout(io.StringIO()):
                     report.main()
-        scan = json.loads((self.root / "state" / "last_scan.json").read_text())
+        scan = json.loads((self.root / "state" / "last_scan.json").read_text(encoding="utf-8"))
         self.assertEqual(scan["new"], [report.key(new)])
         self.assertEqual(scan["changed"], {report.key(changed): prior})
-        text = (self.root / "reports" / f"{date.today()}.md").read_text()
+        text = (self.root / "reports" / f"{date.today()}.md").read_text(encoding="utf-8")
         self.assertIn("New listings since the last scan (1)", text)
         self.assertIn("New or changed deadlines (1)", text)
         self.assertIn("Deadlines within 30 days (3)", text)
@@ -125,13 +125,13 @@ class PipelineTests(unittest.TestCase):
         required = set(self.record())
         keys = []
         for path in (ROOT / "data").glob("*.json"):
-            for row in json.loads(path.read_text()):
+            for row in json.loads(path.read_text(encoding="utf-8")):
                 self.assertEqual(set(row), required, path.name)
                 self.assertIn(row["category"], build.CATS)
                 self.assertIsInstance(row["source_verified"], bool)
                 keys.append(report.key(row))
         self.assertEqual(len(keys), len(set(keys)))
-        history = json.loads((ROOT / "added.json").read_text())
+        history = json.loads((ROOT / "added.json").read_text(encoding="utf-8"))
         self.assertTrue(set(keys).issubset(history))
         for value in history.values():
             date.fromisoformat(value)
@@ -151,6 +151,25 @@ class PipelineTests(unittest.TestCase):
         }.items():
             with self.subTest(destination=destination):
                 self.assertEqual(build.region(destination), expected)
+
+    def test_non_ascii_round_trips_through_build_and_report(self):
+        row = self.record("Ø é – 🌍")
+        row["foundation"] = "Ø Foundation"
+        row["destination"] = "Worldwide"
+        self.write_data([row])
+        snapshot = self.root / "state" / "snapshot.json"
+        snapshot.write_text("{}", encoding="utf-8")
+        with patch.object(build, "ROOT", self.root), patch.object(report, "ROOT", self.root):
+            with patch.object(build, "TODAY", date.today()), patch.object(report, "SNAP", snapshot):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    build.main()
+                with contextlib.redirect_stdout(io.StringIO()):
+                    report.main()
+        html = (self.root / "dashboard.html").read_text(encoding="utf-8")
+        markdown = (self.root / "reports" / f"{date.today()}.md").read_text(encoding="utf-8")
+        self.assertIn("Ø é – 🌍", html)
+        self.assertIn("Ø é – 🌍", markdown)
+        self.assertIn("🌍", markdown)
 
 
 if __name__ == "__main__":
