@@ -9,9 +9,10 @@ if sys.version_info < (3, 8):
     print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
           "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
     sys.exit(1)
-import csv, json, os, re, shutil
+import csv, io, json, os, re, tempfile, time
 import calendar
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -43,6 +44,63 @@ PROJECT = {
 CATS = [c[0] for c in PROJECT["categories"]]
 # Shown when the settings file has no such line. Settings files without foundation lists use the standard list.
 PROFILE_DEFAULTS = {"Foundation list": "standard"}
+
+
+# ---------------------------------------------------------------- safe files and text
+# A lone UTF-16 surrogate (for example from the JSON escape "\ud800") cannot be encoded as UTF-8.
+LONE_SURROGATE = re.compile("[\ud800-\udfff]")
+
+
+def clean_text(value):
+    """Return the value with lone surrogates replaced by U+FFFD, in strings, lists and dicts (keys too)."""
+    if isinstance(value, str):
+        return LONE_SURROGATE.sub("\ufffd", value)
+    if isinstance(value, list):
+        return [clean_text(v) for v in value]
+    if isinstance(value, dict):
+        return {clean_text(k): clean_text(v) for k, v in value.items()}
+    return value
+
+
+def atomic_write(path, content, encoding="utf-8"):
+    """Write text or bytes to path atomically: a temp file in the same folder, flush, fsync, then os.replace().
+
+    Text is encoded before the temp file is opened (lone surrogates become U+FFFD), so an encoding problem
+    can never leave a half-written or empty file. On any error the temp file is removed and the old file stays.
+    """
+    path = Path(path)
+    data = content if isinstance(content, bytes) else LONE_SURROGATE.sub("\ufffd", content).encode(encoding)
+    try:
+        mode = path.stat().st_mode & 0o777  # Keep the permissions of the old file.
+    except OSError:
+        mask = os.umask(0)
+        os.umask(mask)
+        mode = 0o666 & ~mask
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        os.chmod(tmp, mode)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+# Terminal control: ESC sequences (CSI, OSC and two-byte), C0/C1 control characters and bidi overrides.
+_TERM_ESC = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?|\x1b[@-_]?")
+_TERM_CTRL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+
+
+def term_safe(value, keep_newlines=True):
+    """Return text that is safe to print to a terminal. Without keep_newlines, line breaks and tabs become spaces."""
+    s = _TERM_CTRL.sub("", _TERM_ESC.sub("", str(value)))
+    return s if keep_newlines else re.sub(r"[\t\n\r\u0085\u2028\u2029]+", " ", s)
 
 
 def js_json(obj):
@@ -329,6 +387,29 @@ def configure_stdout():
             stream.reconfigure(encoding="utf-8", errors="replace")
 
 
+DEFAULT_TZ = "Europe/Copenhagen"
+# Used only when the time zone database is missing (for example Windows without the tzdata package).
+TZ_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*")
+
+
+@lru_cache(maxsize=1)
+def known_time_zones():
+    """Return the set of IANA time zone names, or an empty set if Python has no time zone database."""
+    try:
+        import zoneinfo
+        return frozenset(zoneinfo.available_timezones())
+    except Exception:  # Python 3.8 has no zoneinfo; a broken tz path can also raise.
+        return frozenset()
+
+
+def valid_time_zone(name):
+    """True for a known IANA name. Without a time zone database: a name like Europe/Copenhagen (TZ_NAME)."""
+    if not isinstance(name, str) or not name or len(name) > 64:
+        return False
+    known = known_time_zones()
+    return name in known if known else bool(TZ_NAME.fullmatch(name))
+
+
 def schedule(s=None):
     """Return the configured scan schedule, with safe defaults for missing or invalid values."""
     s = settings() if s is None else s
@@ -339,7 +420,10 @@ def schedule(s=None):
     m = re.fullmatch(r"(\d{2}):(\d{2})", time)
     if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
         time = "07:00"
-    tz = s.get("Time zone", "Europe/Copenhagen").strip() or "Europe/Copenhagen"
+    # The dashboard shows the time zone. Only real zone names are used (validate.check_settings() warns).
+    tz = s.get("Time zone", DEFAULT_TZ).strip() or DEFAULT_TZ
+    if not valid_time_zone(tz):
+        tz = DEFAULT_TZ
     return {"day": day, "time": time, "tz": tz}
 
 
@@ -384,22 +468,23 @@ def load():
     rows, seen = [], {}
     for f in sorted((ROOT / "data").glob("*.json")):
         try:
-            data = json.loads(f.read_text(encoding="utf-8"))
+            # clean_text(): text that validate.py rejects (lone surrogates) must not crash the writes below.
+            data = clean_text(json.loads(f.read_text(encoding="utf-8")))
         except (ValueError, OSError) as e:
-            print(f"WARNING: data/{f.name} could not be read (it is not valid JSON: {e}). "
-                  "Its listings are left out. Run python3 validate.py for details.")
+            print(term_safe(f"WARNING: data/{f.name} could not be read (it is not valid JSON: {e}). "
+                            "Its listings are left out. Run python3 validate.py for details."))
             continue
         for r in data if isinstance(data, list) else []:
             if not isinstance(r, dict): continue
             r["foundation"], r["program"] = text(r.get("foundation")), text(r.get("program"))
             key = (r["foundation"].lower().strip(), r["program"].lower().strip())
             if key in seen:
+                name = term_safe(f"{r['foundation']} - {r['program']}", keep_newlines=False)
                 if seen[key] == f.name:
-                    print(f"WARNING: {r['foundation']} - {r['program']} appears twice in data/{f.name}. "
-                          "The second copy is left out.")
+                    print(term_safe(f"WARNING: {name} appears twice in data/{f.name}. The second copy is left out."))
                 else:
-                    print(f"WARNING: {r['foundation']} - {r['program']} is in both data/{seen[key]} and data/{f.name}. "
-                          f"The copy in data/{f.name} is left out.")
+                    print(term_safe(f"WARNING: {name} is in both data/{seen[key]} and data/{f.name}. "
+                                    f"The copy in data/{f.name} is left out."))
                 continue
             seen[key] = f.name
             r["category"] = norm_cat(r.get("category"))
@@ -456,8 +541,10 @@ def apply_schedule(r, today=None):
 
 
 def csv_safe(v):
-    """Prefix text that a spreadsheet could run as a formula. Numbers stay numbers."""
-    return "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
+    """Prefix text that a spreadsheet could run as a formula, also after leading spaces. Numbers stay numbers."""
+    if isinstance(v, str) and (v[:1] in ("=", "+", "-", "@", "\t", "\r") or v.lstrip()[:1] in ("=", "+", "-", "@")):
+        return "'" + v
+    return v
 
 
 MARK_NAMES = ("interested", "applied", "skip")
@@ -466,21 +553,58 @@ MARK_NAMES = ("interested", "applied", "skip")
 MARKS_PATTERN = "grantlattice-marks*.json"  # Browsers add " (1)", "-2" and similar to a second download.
 
 
+MARKS_MAX_BYTES = 1_000_000  # A marks file with thousands of notes is still far below this.
+NOTE_MAX = 5000  # The dashboard keeps the same limit (template.html, setNote()).
+MARK_KEY_MAX = 1000
+BAD_KEYS = ("__proto__", "constructor", "prototype")
+CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def valid_mark_key(k):
+    """True for a listing key as the dashboard makes it: 'foundation|program' (lower case, see main())."""
+    return (isinstance(k, str) and "|" in k and len(k) <= MARK_KEY_MAX and k not in BAD_KEYS
+            and not CONTROL.search(k) and not LONE_SURROGATE.search(k))
+
+
+def valid_mark_day(value, today=None):
+    """True for a real date 'YYYY-MM-DD' that is not later than tomorrow.
+
+    A date in the future would win every merge (the newer date wins) and so override the user's marks for ever.
+    """
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        day = date.fromisoformat(value)
+    except ValueError:
+        return False
+    today = today or max(TODAY, date.today())
+    return day <= today + timedelta(days=1)
+
+
 def read_marks(f):
     """Return the 'marks' object of a marks file. Raise an exception if the file is not a valid marks file.
 
     The dashboard writes {"version": 1, "marks": {key: {"mark", "note", "updated"}}}.
+    Notes longer than NOTE_MAX characters are cut, like in the dashboard.
     """
+    size = f.stat().st_size
+    if size > MARKS_MAX_BYTES:
+        raise ValueError(f"the file is too large ({size:,} bytes; the limit is {MARKS_MAX_BYTES:,})")
     data = json.loads(f.read_text(encoding="utf-8"))
     marks = data.get("marks") if isinstance(data, dict) else None
     if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(marks, dict):
         raise ValueError("expected {\"version\": 1, \"marks\": {...}}")
+    out = {}
     for k, e in marks.items():
+        shown = term_safe(k, keep_newlines=False)[:80]
+        if not valid_mark_key(k):
+            raise ValueError(f"invalid listing key: {shown}")
         if not isinstance(e, dict) or e.get("mark") not in MARK_NAMES + (None,) \
-                or not isinstance(e.get("note", ""), str) \
-                or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(e.get("updated", ""))):
-            raise ValueError(f"invalid entry: {k}")
-    return marks
+                or not isinstance(e.get("note", ""), str) or LONE_SURROGATE.search(e.get("note", "")) \
+                or not valid_mark_day(e.get("updated")):
+            raise ValueError(f"invalid entry: {shown}")
+        out[k] = {"mark": e.get("mark"), "note": e.get("note", "")[:NOTE_MAX], "updated": e["updated"]}
+    return out
 
 
 def saved_marks(warn=True):
@@ -504,10 +628,24 @@ def downloads_folder():
     return Path(env).expanduser() if env else Path.home() / "Downloads"
 
 
-def find_marks_file():
-    """Return the newest grantlattice-marks*.json in the download folder or the project folder (None if there is none)."""
-    found = [f for folder in (downloads_folder(), ROOT) if folder.is_dir()
-             for f in folder.glob(MARKS_PATTERN) if f.is_file()]
+def find_marks_file(now=None):
+    """Return the newest grantlattice-marks*.json in the download folder or the project folder (None if there is none).
+
+    Files with a modification time in the future are ignored: such a file would always count as the newest.
+    """
+    limit = (time.time() if now is None else now) + 300  # 5 minutes for clock differences (network folders)
+    found = []
+    for folder in (downloads_folder(), ROOT):
+        if not folder.is_dir():
+            continue
+        for f in folder.glob(MARKS_PATTERN):
+            try:
+                if f.is_file() and f.stat().st_mtime <= limit:
+                    found.append(f)
+                elif f.is_file():
+                    print(term_safe(f"WARNING: {f} has a modification time in the future. It is ignored."))
+            except OSError:
+                continue
     return max(found, key=lambda f: (f.stat().st_mtime, f.name)) if found else None
 
 
@@ -548,21 +686,22 @@ def import_marks(path=None):
     try:
         new = read_marks(path)
     except Exception as e:
-        print(f"WARNING: {path} is not a valid marks file ({e}). No marks were imported.")
+        print(term_safe(f"WARNING: {path} is not a valid marks file ({e}). No marks were imported."))
         return
     target = ROOT / "state" / "marks.json"
+    # Show which file is used before anything changes, so an unexpected file is easy to notice.
+    print(term_safe(f"Marks file: {path} ({len(new)} {'entry' if len(new) == 1 else 'entries'})"))
     merged, added, updated, unchanged = merge_marks(saved_marks(), new)
-    print(f"Marks file: {path}")
     print(f"{added} {'entry' if added == 1 else 'entries'} added, {updated} updated, {unchanged} unchanged.")
     if not added and not updated:
         print("state/marks.json did not change.")
         return
     target.parent.mkdir(exist_ok=True)
     if target.exists():
-        shutil.copyfile(target, target.with_name("marks.backup.json"))
+        atomic_write(target.with_name("marks.backup.json"), target.read_bytes())
         print("The old marks are in state/marks.backup.json.")
-    target.write_text(json.dumps({"version": 1, "exported": TODAY.isoformat(), "marks": merged},
-                                 ensure_ascii=False, indent=1), encoding="utf-8")
+    atomic_write(target, json.dumps({"version": 1, "exported": TODAY.isoformat(), "marks": merged},
+                                    ensure_ascii=False, indent=1))
     print("Saved: state/marks.json")
 
 
@@ -585,12 +724,12 @@ def main():
     import validate
     # validate.validate() checks only the data. The settings check is separate, so these warnings show once.
     for warning in validate.check_settings(ROOT):
-        print(f"SETTINGS WARNING: {warning}", file=sys.stderr)
+        print(term_safe(f"SETTINGS WARNING: {warning}"), file=sys.stderr)
     errors, _ = validate.validate(ROOT)
     if errors:
         print("The data has problems, so the dashboard was not built:")
         for error in errors:
-            print("  -", error)
+            print("  -", term_safe(error))
         print("Fix the data, then run python3 build.py again.")
         sys.exit(1)
     rows = load()
@@ -624,7 +763,7 @@ def main():
         added.setdefault(k, TODAY.isoformat())
         r["added"] = added[k]
     added_f.parent.mkdir(exist_ok=True)
-    added_f.write_text(json.dumps(dict(sorted(added.items())), ensure_ascii=False, indent=1), encoding="utf-8")
+    atomic_write(added_f, json.dumps(dict(sorted(added.items())), ensure_ascii=False, indent=1))
     links = link_states()
     for r in rows:
         if links.get(text(r.get("link"))):
@@ -649,8 +788,9 @@ def main():
     fields = ["status", "added", "deadline", "deadline_note", "foundation", "program", "category", "destination", "region",
               "deadline_rule", "amount_text", "amount_max_dkk", "duration", "eligibility", "research_field", "description", "link",
               "source_verified", "source_file"]
-    with open(ROOT / "grants.csv", "w", newline="", encoding="utf-8-sig") as fh:
-        w = csv.DictWriter(fh, fields, extrasaction="ignore", delimiter=";"); w.writeheader(); w.writerows({k: csv_safe(v) for k, v in r.items()} for r in rows)
+    buf = io.StringIO(newline="")
+    w = csv.DictWriter(buf, fields, extrasaction="ignore", delimiter=";"); w.writeheader(); w.writerows({k: csv_safe(v) for k, v in r.items()} for r in rows)
+    atomic_write(ROOT / "grants.csv", buf.getvalue(), encoding="utf-8-sig")
     template = (ROOT / "template.html").read_text(encoding="utf-8")
     replacements = {"/*DATA*/[]": js_json(rows), "{{TODAY}}": TODAY.isoformat(), "/*META*/{}": js_json(meta)}
     for marker in replacements:
@@ -658,7 +798,7 @@ def main():
             raise ValueError(f"Template is missing required marker: {marker}")
     html = re.sub("|".join(re.escape(marker) for marker in replacements),
                   lambda match: replacements[match.group(0)], template)
-    (ROOT / "dashboard.html").write_text(html, encoding="utf-8")
+    atomic_write(ROOT / "dashboard.html", html)
     print(len(rows), "listings;", sum(1 for r in rows if r["deadline"]), "with a known deadline")
 
 

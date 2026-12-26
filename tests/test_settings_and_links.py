@@ -136,7 +136,7 @@ class LinkCheckTests(unittest.TestCase):
             (urllib.error.URLError("timed out"), "manual"),
         ]
         for exc, expected in cases:
-            with self.subTest(exc=exc), patch("urllib.request.urlopen", side_effect=exc):
+            with self.subTest(exc=exc), patch("check_links.urlopen", side_effect=exc):
                 self.assertEqual(check_links.check("https://example.org/")[0], expected)
 
     def test_head_rejected_then_get_ok(self):
@@ -153,7 +153,7 @@ class LinkCheckTests(unittest.TestCase):
                 raise urllib.error.HTTPError("https://x", 403, "x", {}, None)
             return Resp()
 
-        with patch("urllib.request.urlopen", side_effect=fake):
+        with patch("check_links.urlopen", side_effect=fake):
             self.assertEqual(check_links.check("https://example.org/"), ("ok", "200"))
         self.assertEqual(calls, ["HEAD", "GET"])
 

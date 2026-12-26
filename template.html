@@ -658,19 +658,27 @@ const ALLCATS=PJ.categories.map(c=>c[0]),COL=Object.fromEntries(PJ.categories.ma
 const MK_KEY="grantlattice-marks";
 const MKL={interested:"Interested",applied:"Applied",skip:"Skip"};
 // MARKS: key -> {mark, note, updated}. Older versions stored key -> mark text; that is converted on load.
-const isoDay=()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")};
+const isoDay=(add=0)=>{const n=new Date();n.setDate(n.getDate()+add);return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")};
+// A listing key is "foundation|program" (r._k below). Other keys, such as "__proto__", are ignored.
+const MK_BADK=new Set(["__proto__","constructor","prototype"]);
+const mkKey=k=>typeof k==="string"&&k.length<=1000&&k.includes("|")&&!MK_BADK.has(k)&&!/[\x00-\x1f\x7f]/.test(k);
+// "updated" must be a real date and not later than tomorrow: a date in the future would win every merge.
+const mkDay=v=>{if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))return "";const [y,m,d]=v.split("-").map(Number),t=new Date(y,m-1,d);
+  return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d&&v<=isoDay(1)?v:""};
 function cleanEnt(v){if(typeof v==="string")v={mark:v};if(!v||typeof v!=="object"||Array.isArray(v))return null;
-  return{mark:MKL[v.mark]?v.mark:"",note:typeof v.note==="string"?v.note.slice(0,5000):"",updated:/^\d{4}-\d{2}-\d{2}$/.test(v.updated)?v.updated:""}}
+  return{mark:MKL[v.mark]?v.mark:"",note:typeof v.note==="string"?v.note.slice(0,5000):"",updated:mkDay(v.updated)}}
 function saveMarks(){try{localStorage.setItem(MK_KEY,JSON.stringify(MARKS))}catch(e){}if(typeof mkRemind==="function")mkRemind()}
 // Save reminder. A listing counts as saved when its mark and note match the last "Save my marks" or state/marks.json.
 const MK_SAVED_KEY="grantlattice-marks-saved",MK_LATER_KEY="grantlattice-marks-later",MK_REMIND=3;
 const mkNorm=e=>(e&&e.mark||"")+"\u0001"+(e&&e.note||"");
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-function mkSnap(add){const o=lsGet(MK_SAVED_KEY,{});for(const k of Object.keys(add))o[k]=mkNorm(add[k]);lsSet(MK_SAVED_KEY,o)}
-function mkUnsaved(){const snap=lsGet(MK_SAVED_KEY,{}),file=META.saved_marks||{};let n=0;
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const mkObj=o=>{const r=Object.create(null);if(o&&typeof o==="object"&&!Array.isArray(o))for(const k of Object.keys(o))if(mkKey(k))r[k]=o[k];return r};
+function mkSnap(add){const o=mkObj(lsGet(MK_SAVED_KEY,{}));for(const k of Object.keys(add))if(mkKey(k))o[k]=mkNorm(add[k]);lsSet(MK_SAVED_KEY,o)}
+function mkUnsaved(){const snap=mkObj(lsGet(MK_SAVED_KEY,{})),file=mkObj(META.saved_marks);let n=0;
   for(const k of new Set([...Object.keys(MARKS),...Object.keys(snap)])){const v=mkNorm(MARKS[k]);
-    if(v!==(snap[k]??mkNorm(null))&&!(k in file&&v===mkNorm(file[k])))n++}
+    if(v!==(own(snap,k)?snap[k]:mkNorm(null))&&!(own(file,k)&&v===mkNorm(file[k])))n++}
   return n}
 function mkRemind(){const box=document.getElementById("mkRem");if(!box)return;const n=mkUnsaved(),later=+lsGet(MK_LATER_KEY,0)||0;
   const show=n>=MK_REMIND&&n>=later+MK_REMIND;box.hidden=!show;document.getElementById("mkF").classList.toggle("unsaved",show);
@@ -678,10 +686,11 @@ function mkRemind(){const box=document.getElementById("mkRem");if(!box)return;co
   if(show)$("#mkRemT").innerHTML=`<b>${n} listings</b> have marks that are not saved to a file yet. Click <b>Save my marks</b> to keep a copy.`}
 // Merge entries from a file: the newer "updated" wins and local entries missing from the file are kept. Returns the number of entries taken.
 function mergeMarks(src){let n=0;if(!src||typeof src!=="object"||Array.isArray(src))return 0;
-  for(const k of Object.keys(src)){const e=cleanEnt(src[k]);if(!e)continue;const l=MARKS[k];
+  for(const k of Object.keys(src)){if(!mkKey(k))continue;const e=cleanEnt(src[k]);if(!e)continue;const l=MARKS[k];
     if(!l||e.updated>l.updated){MARKS[k]=e;n++}}
   if(n)saveMarks();return n}
-let MARKS={};try{const o=JSON.parse(localStorage.getItem(MK_KEY)||"{}");for(const k of Object.keys(o)){const e=cleanEnt(o[k]);if(e)MARKS[k]=e}}catch(e){}
+// MARKS has no prototype, so no key can reach Object.prototype.
+let MARKS=Object.create(null);try{const o=JSON.parse(localStorage.getItem(MK_KEY)||"{}");for(const k of Object.keys(o||{})){if(!mkKey(k))continue;const e=cleanEnt(o[k]);if(e)MARKS[k]=e}}catch(e){}
 mergeMarks(META.saved_marks);
 const MKI={interested:"★",applied:"✓",skip:"⊘"};
 // Options of the "My status" filter: [S.mk value, icon class, icon, label]
@@ -739,11 +748,11 @@ function header(){
   const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],target=days.indexOf(SCHEDULE.day),[sh,sm]=(SCHEDULE.time||"07:00").split(":").map(Number),offset=(target-TODAY.getDay()+7)%7;
   const before=offset===0&&(_now.getHours()<sh||_now.getHours()===sh&&_now.getMinutes()<sm),next=new Date(TODAY);
   next.setDate(TODAY.getDate()+(!offset&&!before?7:offset));
-  const browserTz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return ""}})(),tzLabel=SCHEDULE.tz&&SCHEDULE.tz!==browserTz?` ${SCHEDULE.tz}`:"";
+  const browserTz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return ""}})(),tzLabel=SCHEDULE.tz&&SCHEDULE.tz!==browserTz?` ${esc(SCHEDULE.tz)}`:"";
   const ran=META.last_scan;
   $("#pills").innerHTML=
    `<span class="pill"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7h12M5 1.5v3M11 1.5v3"/></svg><span>Last<span class="pw"> scan</span></span><b>${ran?fmtD(ran):"not run yet"}</b></span>`+
-   `<span class="pill"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg><span>Next<span class="pw"> scan</span></span><b>${String(SCHEDULE.day||"").slice(0,3)} ${fmtD(next,{day:"numeric",month:"short"})}, ${SCHEDULE.time||"07:00"}${tzLabel}</b></span>`+
+   `<span class="pill"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg><span>Next<span class="pw"> scan</span></span><b>${esc(String(SCHEDULE.day||"").slice(0,3))} ${fmtD(next,{day:"numeric",month:"short"})}, ${esc(SCHEDULE.time||"07:00")}${tzLabel}</b></span>`+
    (!ran&&DATA.length&&(TODAY-BUILT)/864e5>8?`<span class="pill pill-wide" style="border-color:rgba(255,255,255,.5)">⚠ Data built ${fmtD(BUILT)}. Run a scan to refresh it.</span>`:"")+
    `<details class="profile" id="profile"></details><button class="pill themebtn" id="theme" type="button" aria-pressed="false"></button>`;
   applyTheme(THEME);
@@ -981,14 +990,16 @@ $("#tl").addEventListener("mousemove",e=>{const c=e.target.closest("circle");if(
 $("#tl").addEventListener("mouseleave",()=>tip.style.display="none");
 $("#tl").addEventListener("click",e=>{const c=e.target.closest("circle");if(c){tip.style.display="none";jump(+c.dataset.i)}});
 $("#csv").onclick=()=>{const F=["deadline","foundation","program","category","destination","amount_text","amount_max_dkk","duration","eligibility","added","status","my_status","link","deadline_note","research_field","description","region"];
-  const cs=v=>typeof v==="string"&&/^[=+\-@\t\r]/.test(v)?"'"+v:v,q=v=>`"${String(cs(v)??"").replace(/"/g,'""')}"`;const t="\ufeff"+[F.join(";"),...CUR.map(r=>F.map(f=>q(f==="my_status"?MKL[mark(r)]||"":f==="deadline"?(r._d?r.deadline:""):r[f])).join(";"))].join("\n");
+  const cs=v=>typeof v==="string"&&/^(?:[\t\r]|\s*[=+\-@])/.test(v)?"'"+v:v,q=v=>`"${String(cs(v)??"").replace(/"/g,'""')}"`;const t="\ufeff"+[F.join(";"),...CUR.map(r=>F.map(f=>q(f==="my_status"?MKL[mark(r)]||"":f==="deadline"?(r._d?r.deadline:""):r[f])).join(";"))].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="selected-grants.csv";a.click()};
 // ---------- calendar export (.ics) ----------
 const uidHash=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return ((h1&0x1fffff)*4294967296+(h2>>>0)).toString(16)};
 $("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
   $("#icsMsg").textContent=rows.length?"":"None of the listings shown has a known deadline. Change the filters and try again.";if(!rows.length)return;
   const ymd=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
-  const tx=v=>String(v??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+  // Every line break (also a bare CR, NEL and U+2028/9) becomes \n, then other control characters are removed.
+  const tx=v=>String(v??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r\n|\r|\n|\u0085|\u2028|\u2029/g,"\\n").replace(/[\x00-\x08\x0b-\x1f\x7f]/g,"");
+  const icsUrl=u=>typeof u==="string"&&/^https:\/\/[^\s\x00-\x1f\x7f]+$/.test(u)?u:"";
   // Fold lines at 74 bytes (RFC 5545) without splitting a UTF-8 character.
   const enc=new TextEncoder(),fold=l=>{let out="",cur="",n=0;for(const ch of l){const b=enc.encode(ch).length;if(n+b>74){out+=cur+"\r\n ";cur="";n=1}cur+=ch;n+=b}return out+cur};
   const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
@@ -999,7 +1010,7 @@ $("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
       r.eligibility?"Eligibility: "+r.eligibility:"",r.link||"","Always check the deadline on the official website."].filter(Boolean).join("\n");
     const uid="gl-"+uidHash(r._k)+"@grantlattice";
     return ["BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+stamp,"LAST-MODIFIED:"+stamp,"SEQUENCE:"+seq,"DTSTART;VALUE=DATE:"+ymd(r._d),"DTEND;VALUE=DATE:"+ymd(end),
-      "SUMMARY:"+tx("Grant deadline: "+r.foundation+" – "+r.program),"DESCRIPTION:"+tx(desc),r.link?"URL:"+r.link:"",
+      "SUMMARY:"+tx("Grant deadline: "+r.foundation+" – "+r.program),"DESCRIPTION:"+tx(desc),icsUrl(r.link)?"URL:"+icsUrl(r.link):"",
       "CATEGORIES:"+tx(r.category),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+tx(`Grant deadline in ${al} ${al===1?"day":"days"}: `+r.foundation),
       "TRIGGER:-P"+al+"D","END:VALARM","END:VEVENT"].filter(Boolean)});
   const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//GrantLattice//Grant deadlines//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",
@@ -1028,7 +1039,8 @@ const ABR=[[/^The\s+/,""],[/\bFoundation\b/g,"Fdn."],[/\bSociety\b/g,"Soc."],[/\
   [/\bAssociation\b/g,"Assoc."],[/\bInstitute\b/g,"Inst."],[/\bSciences?\b/g,"Sci."],[/\bBiology\b/g,"Biol."],[/\bMolecular\b/g,"Mol."],[/\bMinistry\b/g,"Min."],
   [/\bProgram(me)?\b/g,"Prog."],[/\bConferences?\b/g,"Conf."],[/\bFellowships?\b/g,"Fellow."],[/\bProfessor\b/g,"Prof."],[/\bDirector\b/g,"Dir."],[/\bDanish\b/g,"Dan."],[/\s+and\s+/g," & "]];
 const abbr=s=>ABR.reduce((t,[re,to])=>t.replace(re,to),s);
-function shortName(name,w){const ok=t=>t&&tw(t,FF)<=w;
+// Whitespace runs become one space first: the regexes below are slow on very long runs of spaces.
+function shortName(name,w){name=String(name).replace(/\s+/g," ").trim();const ok=t=>t&&tw(t,FF)<=w;
   const ab=(name.match(/\(([^()]{2,18})\)\s*$/)||[])[1],pre=name.split(/\s+[–—:-]\s+|,\s+|\s+\(/)[0];
   const c=[name,ab,pre,abbr(name),abbr(pre)].find(ok);return c||fit(abbr(pre),FF,w)}
 // Flow the foundation tokens (circle + name) in centred rows inside a group circle of radius R. null = does not fit.

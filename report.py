@@ -20,6 +20,8 @@ from pathlib import Path
 from build import configure_stdout, hide_reason, load, profile_filters, notice_days, project_meta, read_state, saved_marks, visible
 from build import link_states
 from build import parse_stay, settings, stay_fit, stay_last_date
+from build import atomic_write, term_safe
+from validate import _valid_https_url
 
 ROOT = Path(__file__).parent
 SNAP = ROOT / "state" / "snapshot.json"
@@ -31,11 +33,28 @@ def key(r):
     return f"{r.get('foundation','').strip().lower()}|{r.get('program','').strip().lower()}"
 
 
+MD_SPECIAL = re.compile(r"([\\`\[\]<>])")
+
+
+def md(value):
+    """Untrusted text for one Markdown line: whitespace runs (also line breaks) become one space,
+    and \\ ` [ ] < > are escaped, so the text cannot add links, HTML or code to the report."""
+    return MD_SPECIAL.sub(r"\\\1", " ".join(term_safe("" if value is None else value).split()))
+
+
+def md_link(url):
+    """A listing link for the report. A valid https URL stays clickable; the characters [ ] < > ` are percent-encoded."""
+    if isinstance(url, str) and _valid_https_url(url):
+        return url.replace("`", "%60").replace("<", "%3C").replace(">", "%3E").replace("[", "%5B").replace("]", "%5D")
+    return md(url)
+
+
 def line(r):
-    d = r["deadline"] or "no deadline"
-    amount = r.get("amount_text") or "amount unknown"
-    dest = f" · 🌍 {r['region']}" if r.get("region") and r["region"] != "Unspecified" else ""
-    return f"- **{d}** · {r['foundation']} – {r['program']} [{r['category']}]{dest} · {amount} · {r.get('link','')}"
+    d = md(r["deadline"] or "no deadline")
+    amount = md(r.get("amount_text") or "amount unknown")
+    dest = f" · 🌍 {md(r['region'])}" if r.get("region") and r["region"] != "Unspecified" else ""
+    return (f"- **{d}** · {md(r['foundation'])} – {md(r['program'])} [{md(r['category'])}]{dest} · {amount}"
+            f" · {md_link(r.get('link', ''))}")
 
 
 def schedule(r):
@@ -71,7 +90,7 @@ def report_title():
     """Build the report title from the project name and the active profile."""
     p = project_meta()
     focus = p["focus"]
-    return f"{p['title']} weekly report ({focus})"
+    return f"{p['title']} weekly report ({md(focus)})"
 
 
 def shortlist_section(rows, prev, today):
@@ -84,18 +103,18 @@ def shortlist_section(rows, prev, today):
     out = [f"## Your shortlist ({len(mine)})"]
     for r in mine:
         e = marks[key(r)]
-        out.append(line(r) + f" · {e['mark'].capitalize()}" + (f" · Note: {' '.join(e['note'].split())}" if e.get("note") else ""))
+        out.append(line(r) + f" · {e['mark'].capitalize()}" + (f" · Note: {md(e['note'])}" if e.get("note") else ""))
     for k, e in marks.items():
         label = f"you marked it {e['mark'].capitalize()}"
         if k in by_key:
             previous = snapshot_row(prev[k])[0] if k in prev else None
             now = by_key[k]["deadline"]
             if k in prev and previous != now and prev_sig(prev[k]) != sig(by_key[k]) and (now or (previous and date.fromisoformat(previous) >= today)):
-                out.append(f"- ⚠ Deadline changed: {by_key[k]['foundation']} – {by_key[k]['program']}: "
-                           f"{previous or 'none'} → {now or 'none'} ({label})")
+                out.append(f"- ⚠ Deadline changed: {md(by_key[k]['foundation'])} – {md(by_key[k]['program'])}: "
+                           f"{md(previous or 'none')} → {md(now or 'none')} ({label})")
         elif k in prev:
             d = snapshot_row(prev[k])[1]
-            name = f"{d['foundation']} – {d['program']}" if d else k
+            name = f"{md(d.get('foundation', ''))} – {md(d.get('program', ''))}" if d else md(k)
             out.append(f"- ⚠ Removed: {name} ({label})")
     return out + [""]
 
@@ -107,7 +126,7 @@ def broken_links_section(shown):
     if not broken:
         return []
     return [f"## Broken links ({len(broken)})",
-            *[f"- {r['foundation']} – {r['program']} · {r['link']}" for r in broken], ""]
+            *[f"- {md(r['foundation'])} – {md(r['program'])} · {md_link(r['link'])}" for r in broken], ""]
 def stay_section(shown, stay, today):
     """Return report lines for the shown listings that fit the planned stay (build.stay_fit()), sorted by date.
 
@@ -122,7 +141,7 @@ def stay_section(shown, stay, today):
             fits.append((stay_last_date(r, stay), r))
         late += fit == "too_late"
     fits.sort(key=lambda x: (x[0], x[1].get("foundation", "")))
-    where = f"{stay['place']}, " if stay["place"] else ""
+    where = f"{md(stay['place'])}, " if stay["place"] else ""
     out = [f"## Fits your planned stay ({len(fits)})",
            f"Planned stay: {where}{stay['start']} to {stay['end']}. You can apply for these listings before the stay starts."]
     for last, r in fits:
@@ -136,7 +155,7 @@ def breakdown(reasons):
     counts = {}
     for why in reasons:
         counts[why] = counts.get(why, 0) + 1
-    return " · ".join(f"{k}: {n}" for k, n in counts.items())
+    return " · ".join(f"{md(k)}: {n}" for k, n in counts.items())
 
 
 def hidden_breakdown(hidden):
@@ -172,8 +191,8 @@ def foundation_line(rs):
     """One report line for a new foundation: name, programs and where the listing came from."""
     r = rs[0]
     found = " · found by the search for new foundations" if any(x.get("source_file") == "discovered" for x in rs) else ""
-    progs = "; ".join(x.get("program", "") for x in rs[:3]) + (f" (+{len(rs) - 3} more)" if len(rs) > 3 else "")
-    return f"- **{r.get('foundation', '')}**: {progs}{found}"
+    progs = "; ".join(md(x.get("program", "")) for x in rs[:3]) + (f" (+{len(rs) - 3} more)" if len(rs) > 3 else "")
+    return f"- **{md(r.get('foundation', ''))}**: {progs}{found}"
 
 
 def new_report_path(folder, day):
@@ -228,16 +247,19 @@ def keep_legacy_snapshot(prev, today):
     day = stamp if stamp < today else date.fromordinal(today.toordinal() - 1)
     folder = history_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{day.isoformat()}.json").write_text(json.dumps(prev, ensure_ascii=False, indent=1), encoding="utf-8")
+    atomic_write(folder / f"{day.isoformat()}.json", json.dumps(prev, ensure_ascii=False, indent=1))
 
 
 def save_snapshot(snap, today):
-    """Write the snapshot to state/history/<today>.json and state/snapshot.json. Delete the oldest history files."""
+    """Write the snapshot to state/history/<today>.json and state/snapshot.json. Delete the oldest history files.
+
+    Each file is written atomically (build.atomic_write()), so a failed write keeps the old file.
+    """
     body = json.dumps(snap, ensure_ascii=False, indent=1)
     folder = history_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{today.isoformat()}.json").write_text(body, encoding="utf-8")
-    SNAP.write_text(body, encoding="utf-8")
+    atomic_write(folder / f"{today.isoformat()}.json", body)
+    atomic_write(SNAP, body)
     for old in history_files()[:-KEEP_HISTORY]:
         old.unlink()
 
@@ -300,8 +322,9 @@ def main():
     def removed_line(k):
         _, details = snapshot_row(prev[k])
         if not details:
-            return f"- {k}"
-        return f"- **{details.get('foundation', '')} – {details.get('program', '')}** [{details.get('category', '')}] · {details.get('link', '')}"
+            return f"- {md(k)}"
+        return (f"- **{md(details.get('foundation', ''))} – {md(details.get('program', ''))}** "
+                f"[{md(details.get('category', ''))}] · {md_link(details.get('link', ''))}")
 
     out = [f"# {report_title()} · {today.isoformat()}", "",
            *([f"{len(hidden)} listings hidden by your profile ({hidden_breakdown(hidden)}).", ""] if hidden else []),
@@ -320,22 +343,22 @@ def main():
            f"## Removed since the last scan ({len(removed_keys)})", *[removed_line(k) for k in removed_keys], "",
            *also(len(hidden_removed), "removed listing/removed listings", [f"grant type: {c}" for c in hidden_removed]),
            f"## Deadline removed ({len(removed_deadline)})",
-           *[line(r) + f" (previously: {previous})" for r, previous in removed_deadline], "",
+           *[line(r) + f" (previously: {md(previous)})" for r, previous in removed_deadline], "",
            *also(len(hidden_lost), "listing with a removed deadline/listings with a removed deadline", why(hidden_lost)),
            f"## New or changed deadlines ({len(changed)})",
-           *[line(r) + f" (previously: {snapshot_row(prev[key(r)])[0] or 'none'})" for r in changed], "",
+           *[line(r) + f" (previously: {md(snapshot_row(prev[key(r)])[0] or 'none')})" for r in changed], "",
            *also(len(hidden_changed), "listing with a changed deadline/listings with a changed deadline", why(hidden_changed))]
     out += broken_links_section(shown)
     report = new_report_path(ROOT / "reports", today.isoformat())
     report.parent.mkdir(exist_ok=True)
-    report.write_text("\n".join(out), encoding="utf-8")
-    (ROOT / "state" / "last_scan.json").write_text(json.dumps({
+    atomic_write(report, "\n".join(out))
+    atomic_write(ROOT / "state" / "last_scan.json", json.dumps({
         "date": today.isoformat(), "new": [key(r) for r in new],
         "new_foundations": sorted(rs[0].get("foundation", "") for rs in new_found.values()),
         "changed": {key(r): snapshot_row(prev[key(r)])[0] for r in changed},
-        "removed": removed_keys}, ensure_ascii=False, indent=1), encoding="utf-8")
+        "removed": removed_keys}, ensure_ascii=False, indent=1))
     save_snapshot(snap_now, today)
-    print("\n".join(out))
+    print(term_safe("\n".join(out)))  # The report has text from web pages: no terminal control sequences.
     print(f"\nReport saved: {report}")
 
 

@@ -59,6 +59,13 @@ TEXT_FIELDS = (
     "description",
     "link",
 )
+# Maximum length in characters. Other text fields: TEXT_MAX.
+FIELD_MAX = {"foundation": 300, "program": 300, "link": 2000}
+TEXT_MAX = 5000
+# Fields that may have line breaks and tabs. All other text must be one line.
+MULTILINE_FIELDS = ("deadline_note", "eligibility", "description")
+CONTROL_CHARS = __import__("re").compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+LINE_BREAKS = __import__("re").compile(r"[\t\n\r]")
 ALLOWED_CATEGORIES = {
     "Research stay abroad",
     "Conference/travel",
@@ -133,8 +140,33 @@ def _schedule_errors(row: dict, location: str) -> list[str]:
     return errors
 
 
+def _text_errors(field: str, value, location: str) -> list[str]:
+    """Check one string value: it must be valid UTF-8 text without control characters, and not too long."""
+
+    errors = []
+    values = value if isinstance(value, list) else [value]
+    for item in values:
+        if not isinstance(item, str):
+            continue
+        try:
+            item.encode("utf-8")
+        except UnicodeEncodeError:
+            errors.append(f"{location}.{field}: has text that is not valid Unicode "
+                          "(for example a lone \\ud800 escape). Remove or replace those characters")
+            continue
+        if CONTROL_CHARS.search(item):
+            errors.append(f"{location}.{field}: has control characters. Remove them")
+        elif field not in MULTILINE_FIELDS and LINE_BREAKS.search(item):
+            errors.append(f"{location}.{field}: must be one line (no line breaks or tabs)")
+        limit = FIELD_MAX.get(field, TEXT_MAX)
+        if len(item) > limit:
+            errors.append(f"{location}.{field}: is {len(item)} characters long; the maximum is {limit}")
+    return errors
+
+
 def _valid_https_url(value) -> bool:
-    if not isinstance(value, str) or not value or any(char.isspace() for char in value):
+    if not isinstance(value, str) or not value or len(value) > FIELD_MAX["link"] \
+            or any(char.isspace() for char in value) or CONTROL_CHARS.search(value):
         return False
     try:
         parsed = urlsplit(value)
@@ -175,6 +207,10 @@ def validate_file(path: Path, seen: dict[tuple[str, str], tuple[str, int]]) -> l
                 not isinstance(row[field], str) or not row[field].strip()
             ):
                 errors.append(f"{location}.{field}: must be a non-empty string")
+
+        # Every string value, also in unknown fields: a lone surrogate would make the build fail mid-write.
+        for field, value in row.items():
+            errors.extend(_text_errors(str(field), value, location))
 
         if "category" in row and row["category"] not in ALLOWED_CATEGORIES:
             errors.append(
@@ -280,8 +316,11 @@ def backup(root: Path = ROOT) -> int:
     target.mkdir(parents=True, exist_ok=True)
     for old in target.glob("*.json"):
         old.unlink()
+    from build import atomic_write
+
     for path in sorted(source.glob("*.json")) if source.is_dir() else []:
-        shutil.copy2(path, target / path.name)
+        atomic_write(target / path.name, path.read_bytes())
+        shutil.copystat(path, target / path.name)
     return sum(group_sizes(root / "state" / "previous").values())
 
 
@@ -418,14 +457,11 @@ def _value_problem(key: str, value: str, name: str = "") -> str | list[str] | No
         if value.strip() != used:
             return f"Scan time is '{value}'. Use HH:MM, for example 07:00. The scripts now use {used}."
     elif key == "Time zone":
-        try:
-            import zoneinfo
-            known = zoneinfo.available_timezones()
-        except ImportError:  # Python 3.8 has no zoneinfo.
-            known = set()
-        if known and value.strip() not in known:
-            return (f"Time zone '{value}' is not known. Use a name such as Europe/Copenhagen."
-                    + _hint(value.strip(), known))
+        # build.schedule() uses the default for a name that is not valid, so the dashboard never shows it.
+        known = build.known_time_zones()  # Empty without a time zone database (Python 3.8, Windows without tzdata).
+        if not build.valid_time_zone(value.strip()):
+            return (f"Time zone '{value}' is not known. Use a name such as Europe/Copenhagen. "
+                    f"The scripts now use {build.DEFAULT_TZ}." + (_hint(value.strip(), known) if known else ""))
     return None
 
 
@@ -495,7 +531,7 @@ def check_settings(root: Path | None = None) -> list[str]:
 
 
 def main(argv: Iterable[str] | None = None) -> int:
-    from build import configure_stdout
+    from build import configure_stdout, term_safe
     configure_stdout()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -515,12 +551,13 @@ def main(argv: Iterable[str] | None = None) -> int:
         print(f"Saved a backup of {backup(ROOT)} listings in state/previous/data/.")
         return 0
     errors, warnings = validate(ROOT, args.previous_dir)
+    # Messages can quote text from the data files, so terminal control characters are removed.
     for warning in check_settings(ROOT):
-        print(f"SETTINGS WARNING: {warning}", file=sys.stderr)
+        print(term_safe(f"SETTINGS WARNING: {warning}"), file=sys.stderr)
     for warning in warnings:
-        print(f"WARNING: {warning}", file=sys.stderr)
+        print(term_safe(f"WARNING: {warning}"), file=sys.stderr)
     for error in errors:
-        print(f"ERROR: {error}", file=sys.stderr)
+        print(term_safe(f"ERROR: {error}"), file=sys.stderr)
     if errors:
         print(f"Validation failed with {len(errors)} error(s).", file=sys.stderr)
         return 1
