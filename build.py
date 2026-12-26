@@ -21,11 +21,8 @@ RATES = {"EUR": 7.46, "USD": 6.9, "GBP": 8.6, "CHF": 7.9, "JPY": 0.046}
 # ---------------------------------------------------------------- project settings
 PROJECT = {
     "title": "GrantLattice",
-    # The dashboard header is general: it explains the app and has nothing from the search profile.
+    # The dashboard header is general: it has nothing from the search profile.
     "eyebrow": "Grant finder for PhD students",
-    "subtitle": "Find grants for your PhD in one place: research stays abroad, conferences, courses, scholarships "
-                "and project costs. Every week, GrantLattice checks the foundations' websites, updates the list "
-                "and shows your upcoming deadlines.",
     # Research fields of the active profile. Only the weekly report title uses them.
     "focus": "natural sciences, biochemistry & molecular biology",
     "hint": 'Change the search in OpenCode. Example: "Search only for stays in the USA."',

@@ -1,25 +1,73 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>GrantLattice – user guide</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%2710 10 80 80%27%3E%3Cpath d=%27M18 37V19h18M62 19h18v18M18 62v18h18M80 62v18H62%27 fill=%27none%27 stroke=%27%23202d48%27 stroke-width=%278%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2749%27 cy=%2749%27 r=%2715%27 fill=%27%234266ef%27/%3E%3Cpath d=%27m60 60 14 14%27 stroke=%27%234266ef%27 stroke-width=%278%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2749%27 cy=%2749%27 r=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 <style>
-body{margin:0;font:16px/1.6 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:#f6f7f9;color:#1c2533}
-header{background:linear-gradient(135deg,#0b0f17,#111827 50%,#1f2937);color:#fff;padding:24px 32px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.85}
-main{max-width:780px;margin:24px auto;padding:0 20px}
-section{background:#fff;border:1px solid #e3e7ec;border-radius:10px;padding:18px 24px;margin-bottom:18px}
-h2{font-size:18px;margin:0 0 10px;color:#0f172a}
+:root{color-scheme:light;--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--ink2:#334155;--mut:#5b6b80;--line:#e2e8f0;--soft:#f8fafc;--accent:#0f172a;
+ --r:14px;--shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.06)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141414;--card:#1e1e1e;--ink:#e5e5e5;--ink2:#d4d4d4;--mut:#a3a3a3;--line:#3a3a3a;--soft:#262626;--accent:#e5e5e5;--shadow:0 1px 2px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink2);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+:where(a,button,summary,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px}
+/* header: same design as the dashboard header */
+.hero{background:radial-gradient(900px 380px at 88% -20%,rgba(255,255,255,.10),transparent 60%),linear-gradient(135deg,#0a0a0a,#171717 50%,#262626);color:#fff;padding:26px 0 24px}
+.brand{display:flex;align-items:center;gap:18px}
+.brand .logo{width:60px;height:60px;flex:none}
+.brand h1{margin:0;font-size:46px;letter-spacing:-.035em;line-height:1;color:#fff}
+.eyebrow{margin-top:7px;text-transform:uppercase;letter-spacing:.16em;font-size:11.5px;font-weight:700;color:#a3a3a3}
+.hero p{margin:14px 0 0;color:#d4d4d4;max-width:620px}
+@media (prefers-color-scheme:dark){.hero{border-bottom:1px solid rgba(255,255,255,.08)}}
+main.wrap{margin:24px auto 40px}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px 26px;margin-bottom:18px}
+h2{font-size:18px;letter-spacing:-.01em;line-height:1.3;margin:0 0 10px;color:var(--ink)}
+b{color:var(--ink)}
 ol{padding-left:22px;margin:0}li{margin:8px 0}
-.cmd{display:flex;gap:8px;align-items:center;background:#0d1117;color:#e6edf3;border-radius:8px;padding:12px 14px;font:14px ui-monospace,Menlo,monospace;margin:8px 0}
-.cmd span{flex:1}button{border:0;border-radius:6px;padding:6px 12px;background:#1e293b;color:#fff;cursor:pointer}button:hover{background:#334155}
-.note{border-left:4px solid #94a3b8;background:#f6f7f9;padding:10px 14px;border-radius:4px;margin-top:10px}
-.warn{border-left:4px solid #0f172a;background:#eef1f4;padding:10px 14px;border-radius:4px;margin-top:10px}
-table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-bottom:1px solid #e3e7ec;vertical-align:top}td:first-child{font-weight:600;white-space:nowrap}
 ul{margin:6px 0}
-a{color:#0f172a;font-weight:600;text-decoration-color:#94a3b8;text-underline-offset:2px}a:hover{text-decoration-color:currentColor}
-code{background:#eef1f4;padding:1px 5px;border-radius:4px}
+.cmd{display:flex;gap:10px;align-items:center;background:#111;color:#e5e5e5;border:1px solid #262626;border-radius:10px;padding:10px 10px 10px 14px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:8px 0}
+.cmd span{flex:1;min-width:0;overflow-wrap:anywhere}
+.cmd button{flex:none;border:1px solid rgba(255,255,255,.18);background:transparent;color:#e5e5e5;border-radius:9px;padding:6px 11px;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+.cmd button:hover{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.08);color:#fff}
+.cmd button:focus-visible{outline-color:#e5e5e5}
+.note,.warn{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--mut);padding:10px 14px;border-radius:8px;margin-top:12px;color:var(--ink2)}
+.warn{border-left-color:var(--ink)}
+table{border-collapse:collapse;width:100%}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;width:32%;color:var(--ink);padding-left:0;padding-right:16px}
+a{color:var(--ink);font-weight:600;text-decoration-color:var(--mut);text-underline-offset:2px}a:hover{text-decoration-color:currentColor}
+code{background:var(--soft);border:1px solid var(--line);padding:0 5px;border-radius:5px;font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);white-space:nowrap}
+.cmd code{background:none;border:0;padding:0;color:inherit}
+@media (max-width:640px){
+ .wrap{padding:0 16px}
+ .hero{padding:20px 0 20px}
+ .brand{gap:14px}.brand .logo{width:44px;height:44px}.brand h1{font-size:34px}
+ .eyebrow{margin-top:5px}
+ .hero p{margin-top:12px;font-size:14px}
+ main.wrap{margin-top:16px}
+ section{padding:16px 16px;margin-bottom:14px}
+ td{display:block;padding:2px 0}td:first-child{width:auto;padding-top:10px}
+ tr td:last-child{padding-bottom:10px;border-bottom:1px solid var(--line)}tr:last-child td:last-child{border-bottom:0}
+ td:first-child{border-bottom:0}
+ .cmd{font-size:13px}
+}
+@media print{
+ :root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--ink2:#222;--mut:#555;--line:#ccc;--soft:#f5f5f5;--accent:#000;--shadow:none}
+ body{background:#fff}
+ .hero{background:none;color:var(--ink);border:0;padding:0 0 8px}
+ .brand h1{color:var(--ink)}.eyebrow,.hero p{color:var(--ink2)}.brand .logo{display:none}
+ section{box-shadow:none}
+ h2{break-after:avoid}tr,.cmd,.note,.warn{break-inside:avoid}
+ .cmd{background:#f5f5f5;color:#000;border-color:#ccc}.cmd button{display:none}
+}
 </style></head><body>
-<header><h1>GrantLattice – user guide</h1>
-<p>Grants for PhD students: research stays abroad, conferences, courses and PhD projects. Weekly automatic update in OpenCode. The dashboard and your search profile stay on your computer.</p></header>
-<main>
+<header class="hero"><div class="wrap">
+<div class="brand"><svg class="logo" viewBox="10 10 80 80" aria-hidden="true"><path d="M18 37V19h18M62 19h18v18M18 62v18h18M80 62v18H62" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="49" cy="49" r="15" fill="#e5e5e5"/><path d="m60 60 14 14" stroke="#e5e5e5" stroke-width="7" stroke-linecap="round"/><circle cx="49" cy="49" r="5" fill="#171717"/></svg><div><h1>GrantLattice</h1><div class="eyebrow">User guide</div></div></div>
+<p>Grants for PhD students: research stays abroad, conferences, courses and PhD projects. Weekly automatic update in OpenCode. The dashboard and your search profile stay on your computer.</p>
+</div></header>
+<main class="wrap">
 
 <section><h2>1. What this tool does</h2>
 <p>GrantLattice finds grants that PhD students can apply for. The grants are for:</p>
@@ -153,5 +201,16 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 </section>
 
 </main>
-<script>function cp(id,b){navigator.clipboard.writeText(document.getElementById(id).textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1500)}</script>
+<script>
+function cp(id,b){
+ var el=document.getElementById(id),t=el.textContent;
+ function done(m){b.textContent=m;clearTimeout(b._t);b._t=setTimeout(function(){b.textContent="Copy"},m==="Copied"?1500:4000)}
+ function fallback(){
+  var r=document.createRange(),s=window.getSelection();r.selectNodeContents(el);s.removeAllRanges();s.addRange(r);
+  var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  if(ok){s.removeAllRanges();done("Copied")}else done("Press Ctrl+C");
+ }
+ if(navigator.clipboard&&window.isSecureContext!==false){navigator.clipboard.writeText(t).then(function(){done("Copied")},fallback)}else fallback();
+}
+</script>
 </body></html>

@@ -46,8 +46,7 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(meta["focus"], "history, art history, archaeology")
         # The dashboard header is general and has nothing from the profile.
         self.assertEqual(meta["eyebrow"], build.PROJECT["eyebrow"])
-        self.assertEqual(meta["subtitle"], build.PROJECT["subtitle"])
-        self.assertNotIn("history", meta["eyebrow"] + meta["subtitle"])
+        self.assertNotIn("history", meta["eyebrow"])
         self.assertEqual(meta["active_categories"], ["Research stay abroad", "Conference/travel"])
         self.assertIn("GrantLattice", title)
         self.assertIn("history", title)
@@ -58,7 +57,7 @@ class SettingsTests(unittest.TestCase):
             encoding="utf-8")
         with patch.object(build, "ROOT", self.root):
             meta = build.project_meta()
-        self.assertNotIn("Copenhagen", meta["eyebrow"] + meta["subtitle"])
+        self.assertNotIn("Copenhagen", meta["eyebrow"])
         self.assertEqual(meta["active_categories"], build.CATS)
 
     def test_schedule_defaults_and_meta(self):

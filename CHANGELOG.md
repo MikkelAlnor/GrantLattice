@@ -29,7 +29,7 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 - **One meaning per colour.** Colours now show only the grant type, and red means the deadline is soon (solid red within the urgent days, light red within the notice days). Orange dates are gone. Badges, marks, links, buttons, destinations and the header are neutral grey or black. The user guide follows the same rule.
 - **Grey dark mode.** Dark mode uses neutral greys instead of blue-grey. Grant-type names are lighter in dark mode, so they are easier to read.
 - **General header.** The header now explains what GrantLattice does. It no longer shows your research fields or your university. The weekly report title still names your research fields.
-- **Search profile in the header.** The search profile is a button next to Last scan, Next scan and the theme button. Click it to see the full profile. The four buttons form a 2 × 2 grid.
+- **Search profile in the header.** The search profile is a button next to Last scan, Next scan and the theme button. Click it to see the full profile.
 - **Shorter top of the page.** The key numbers are one slim strip with three numbers: deadlines within the notice days, new or changed since the last scan, and total listings. "Deadline within 3 months" and "Distinct foundations" are gone from the strip; the "in the next 3 months" card and At a glance still show them. Upcoming deadlines are five compact cards plus a "in the next 3 months" card that filters the list. "Groups and overview" (bubble chart and At a glance) is folded by default; click the title to open it. The dashboard remembers when you open it.
 - The README images (preview, quick start, logo) show the new look.
 - **Calendar reminders follow Notice (days).** The `.ics` alarm uses the notice setting (30 days by default) instead of 7 days. Events have `SEQUENCE` and `LAST-MODIFIED`, so a new import updates them in calendar apps that support it.
@@ -37,6 +37,8 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 - **Accessibility.** Each listing title is a real button, and the link and the star are separate controls. Muted text has a contrast of 4.5:1 or more, and labels are 11 px or larger. Dark mode fixes for the deadline pills and the timeline.
 - **Small screens.** A **Filters (n)** button shows or hides the filters. The search field stays visible. On narrow screens the **Open** link is a compact ↗ icon.
 - Printing in dark mode uses light colours. The calendar export shows a message on the page instead of a pop-up.
+- **New header.** The logo and the title are larger. The description text is gone, and the tagline is under the title. Last scan, Next scan, Profile and the theme button are one row of compact buttons with icons. The three key numbers are tiles inside the dark header. In dark mode a thin line separates the header from the page.
+- **User guide in the dashboard style.** `START_HERE.html` has the same header, logo, colours and buttons as the dashboard, and dark mode follows the system setting. The copy buttons also work when the browser blocks the clipboard.
 
 ### Fixed
 - **A second scan on the same day keeps the report and the badges.** Each scan also saves its snapshot in `state/history/`. The report compares with the newest snapshot from before today, so the NEW and CHANGED badges stay.
