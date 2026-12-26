@@ -40,6 +40,8 @@ class ReportFixTests(unittest.TestCase):
     def run_report(self, rows, snapshot=None, args=()):
         (self.root / "data" / "example.json").write_text(json.dumps(rows), encoding="utf-8")
         if snapshot is not None:
+            # An explicit snapshot acts as a legacy install: no state/history/ folder.
+            shutil.rmtree(self.root / "state" / "history", ignore_errors=True)
             self.snap.write_text(json.dumps(snapshot), encoding="utf-8")
         out = io.StringIO()
         with patch.object(build, "ROOT", self.root), patch.object(report, "ROOT", self.root), \
@@ -64,6 +66,9 @@ class ReportFixTests(unittest.TestCase):
             self.run_report([first], {})
             snap = json.loads(self.snap.read_text(encoding="utf-8"))
             self.assertEqual(snap[report.key(row)]["recurrence"], rec)
+            # Scan 1 was a week ago.
+            hist = self.root / "state" / "history"
+            (hist / f"{self.today}.json").replace(hist / f"{self.today - timedelta(days=7)}.json")
             text = self.run_report([row])
         self.assertIn("New or changed deadlines (0)", text)
         self.assertEqual(json.loads((self.root / "state" / "last_scan.json").read_text(encoding="utf-8"))["changed"], {})

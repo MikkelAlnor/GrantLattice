@@ -57,7 +57,7 @@ Users do not need these scripts. OpenCode runs them.
 
 | Script | Purpose |
 |---|---|
-| `python3 build.py` | Builds `dashboard.html` and `grants.csv` from `data/`. |
+| `python3 build.py` | Builds `dashboard.html` and `grants.csv` from `data/`. `--import-marks` first adds your saved marks file from the Downloads folder to `state/marks.json`. |
 | `python3 report.py` | Compares `data/` with the last snapshot and writes the report to `reports/`. |
 | `python3 validate.py` | Checks the data files. `--backup` saves a copy before a scan. |
 | `python3 check_links.py` | Checks that every link still opens. |
