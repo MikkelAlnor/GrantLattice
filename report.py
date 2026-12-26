@@ -18,6 +18,7 @@ from datetime import date
 from pathlib import Path
 
 from build import configure_stdout, hide_reason, load, profile_filters, notice_days, project_meta, read_state, saved_marks, visible
+from build import link_states
 
 ROOT = Path(__file__).parent
 SNAP = ROOT / "state" / "snapshot.json"
@@ -96,6 +97,16 @@ def shortlist_section(rows, prev, today):
             name = f"{d['foundation']} – {d['program']}" if d else k
             out.append(f"- ⚠ Removed: {name} ({label})")
     return out + [""]
+
+
+def broken_links_section(shown):
+    """Return report lines for the shown listings that state/links.json marks as broken (empty if none)."""
+    links = link_states()
+    broken = [r for r in shown if isinstance(r.get("link"), str) and links.get(r["link"]) == "broken"]
+    if not broken:
+        return []
+    return [f"## Broken links ({len(broken)})",
+            *[f"- {r['foundation']} – {r['program']} · {r['link']}" for r in broken], ""]
 
 
 def breakdown(reasons):
@@ -290,6 +301,7 @@ def main():
            f"## New or changed deadlines ({len(changed)})",
            *[line(r) + f" (previously: {snapshot_row(prev[key(r)])[0] or 'none'})" for r in changed], "",
            *also(len(hidden_changed), "listing with a changed deadline/listings with a changed deadline", why(hidden_changed))]
+    out += broken_links_section(shown)
     report = new_report_path(ROOT / "reports", today.isoformat())
     report.parent.mkdir(exist_ok=True)
     report.write_text("\n".join(out), encoding="utf-8")

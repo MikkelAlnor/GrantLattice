@@ -193,6 +193,7 @@ body.dark .item:hover{border-color:#525252}
 .tag{font-size:11px;font-weight:600;padding:1px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 28%,#fff)}
 .b-new,.b-chg,.b-unv{font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:6px}
 .b-new{background:var(--ink);color:var(--card)}.b-chg{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.b-unv{background:#f1f5f9;color:var(--mut);font-weight:600;letter-spacing:0}.b-rec{background:var(--soft);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line);font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px}
+.b-brk{color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .cd{font-size:11px;font-weight:700}
 .dest{font-size:11px;font-weight:600;color:var(--ink2);background:var(--soft);border:1px solid var(--line);padding:1px 8px;border-radius:999px}
 .k .l{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:700}
@@ -396,6 +397,8 @@ body.nodata .layout{display:none}
       <span><span class="b-new">NEW</span> added during the latest weekly scan</span>
       <span><span class="b-chg">CHANGED DEADLINE</span> deadline added or changed since the last scan</span>
       <span><span class="b-unv">unverified</span> information from a secondary source</span>
+      <span><span class="b-chg b-brk">Broken link</span> the link did not open at the last link check</span>
+      <span><span class="b-unv">Not checked for 9 weeks</span> the scan did not check the listing on the official website for more than 8 weeks</span>
       <span><b style="color:var(--red)">Red</b> date = deadline soon: solid red within <span id="legend-urgent">14</span> days, light red within <span id="legend-notice">30</span> days. Other colours show the grant type.</span>
       <span><b>Added</b> = date when the listing first appeared</span>
       <span><span class="mk mk-interested">★ INTERESTED</span> <span class="mk mk-applied">✓ APPLIED</span> <span class="mk mk-skip">⊘ SKIP</span> your own marks. Click ☆ on a listing to mark it as interested, or open a listing to set any mark. Filter with <i>My status</i>. Marks and notes are saved in this browser. Use <i>Save my marks</i> to keep a copy.</span>
@@ -556,6 +559,8 @@ function cats(){
 }
 
 const recText=r=>"Every year: "+(r.recurrence||[]).map(s=>fmtD(new Date(2000,+s.slice(0,2)-1,+s.slice(3,5)),{day:"numeric",month:"short"})).join(", ");
+// Badges for link status (state/links.json) and listing age (last_checked, more than 8 weeks old).
+const linkAge=r=>{const c=D(r.last_checked),n=c?Math.round((TODAY-c)/864e5):0;return (r.link_status==="broken"?'<span class="b-chg b-brk" title="The link did not open at the last link check">Broken link</span>':"")+(n>56?`<span class="b-unv" title="Last checked on the official website: ${fmtD(c)}">Not checked for ${Math.floor(n/7)} weeks</span>`:"")};
 function rowHTML(r){
   const d=r._d,n=r._days,u=!d?"none":n<=URGENT?"u1":n<=NOTICE?"u2":"";
   const link=r.link&&/^https?:\/\//i.test(r.link)?r.link:"";
@@ -563,6 +568,7 @@ function rowHTML(r){
   const badges=(r.status==="new"?'<span class="b-new">NEW</span>':r.status?`<span class="b-chg" title="Previous deadline: ${esc(r.previous_deadline||"none")}">CHANGED DEADLINE</span>`:"")+
     (r.deadline_type==="recurring"&&r.recurrence?.length?`<span class="b-rec" title="${esc(recText(r))}">recurring</span>`:r.deadline_type==="rolling"?`<span class="b-rec" title="${esc(r.deadline_rule||"Rolling applications")}">rolling</span>`:"")+
     (r.source_verified?"":'<span class="b-unv" title="Information from a secondary source">unverified</span>')+
+    linkAge(r)+
     (n!=null?`<span class="cd" style="color:${cdCol(n)}">${cdText(n)}</span>`:r.deadline_rule?`<span class="cd" style="color:var(--mut)">${esc(r.deadline_rule)}</span>`:"")+
     (mark(r)?`<span class="mk mk-${mark(r)}"><span aria-hidden="true">${MKI[mark(r)]}</span> ${MKL[mark(r)].toUpperCase()}</span>`:"")+
     `<span class="nt" id="nt${r._i}" title="You wrote a note"${note(r)?"":" hidden"}>📝</span>`;
@@ -576,7 +582,7 @@ function rowHTML(r){
    <div class="k added"><div class="l">Added</div><div class="v">${fmtD(r.added)}</div></div>
    <div class="act">${link?`<a class="go" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open the official page for ${esc(r.program)} (new tab)">Open ↗</a>`:""}${star}${CHEV}</div></div>
    <div class="det" id="det${r._i}"><div style="grid-column:1/-1"><h4>My status</h4><div class="mine" role="group" aria-label="My status for this listing">${Object.entries(MKL).map(([v,l])=>`<button type="button" data-mark="${v}" data-i="${r._i}" aria-pressed="${mark(r)===v}"><span aria-hidden="true">${MKI[v]}</span> ${l}</button>`).join("")}<span class="mut" style="font-size:11px">Click again to clear. Saved in this browser. Use Save my marks to keep a copy.</span></div><label class="mut" style="font-size:12px;display:block;margin:8px 0 3px" for="note${r._i}">My notes</label><textarea class="note" id="note${r._i}" data-note="${r._i}" rows="2" maxlength="5000" placeholder="Your own notes about this listing">${esc(note(r))}</textarea></div>${dt("Eligibility",r.eligibility)}${dt("Description",r.description)}${dt("Amount",r.amount_text)}${dt("Deadline",deadlineDetails)}${dt("Destination",r.destination)}${dt("Research field",r.research_field)}${dt("Duration",r.duration)}
-     <div><h4>Source · added ${fmtD(r.added)}</h4><p>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(host(link))}</a>`:"–"} · ${r.source_verified?"verified on the official website":"not verified on the official website"}</p></div></div></div>`;
+     <div><h4>Source · added ${fmtD(r.added)}</h4><p>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(host(link))}</a>`:"–"} · ${r.source_verified?"verified on the official website":"not verified on the official website"}${r.last_checked?` · Last checked: ${fmtD(r.last_checked)}`:""}</p></div></div></div>`;
 }
 
 const SORT={deadline:(a,b)=>(a._d==null)-(b._d==null)||(a._d-b._d)||a.foundation.localeCompare(b.foundation,"en"),

@@ -28,6 +28,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 | `history/` | One snapshot of the listings for each scan day, for example `2026-12-23.json`. `report.py` compares the scan with the newest file from before today. Because of this, a second scan on the same day gives the same report. The folder keeps the 26 newest files. |
 | `snapshot.json` | The listings at the last scan. `report.py` uses it only when `history/` has no older scan, for example after an update from an older version. |
 | `last_scan.json` | The listings that are new or changed in the last scan. The dashboard uses it for the `NEW` and `CHANGED DEADLINE` badges. |
+| `links.json` | The results of the last link check. `check_links.py` writes it. The dashboard shows the **Broken link** badge from it, and the report lists the broken links. |
 | `previous/` | A backup of `data/` from before the last scan (`validate.py --backup` creates it). |
 | `marks.json` | Your shortlist marks and notes. Click **Save my marks** in the dashboard, then tell OpenCode "Import my marks." (`python3 build.py --import-marks`). The script finds the saved file in your Downloads folder and adds the marks to this file. `build.py` adds the marks to the dashboard. |
 | `marks.backup.json` | A copy of `marks.json` from before the last import. |

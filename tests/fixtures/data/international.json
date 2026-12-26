@@ -15,7 +15,8 @@
     "research_field": "Life sciences",
     "description": "Supports a research visit to a laboratory in another European country.",
     "link": "https://example.com/embo-like/short-term-visit",
-    "source_verified": true
+    "source_verified": true,
+    "last_checked": "2026-01-15"
   },
   {
     "foundation": "Global Life Science Trust",

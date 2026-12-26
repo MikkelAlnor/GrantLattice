@@ -23,7 +23,7 @@ OpenCode reads this file when the automation runs. The *Schedule* section of the
    Then **start parallel subagents** of type `general`, one for each active group. Give each group agent the shared instructions, its **GROUP** and the **USER SETTINGS**. Give the discovery agent the shared instructions, the "Instructions for the discovery agent" and the **USER SETTINGS**. Replace `FILE` with the absolute path to the group's `data/<group>.json`.
 4. **Wait for all agents to finish.** When each agent finishes, send one short status line to the user: the group, the number of listings and the problems, for example "eu: 14 listings, 2 broken links". If an agent reports many unverified listings, send one follow-up request to check them with web search.
 5. **Run `python3 validate.py`.** If it reports errors, fix the listed records in `data/` and run it again. If it reports a duplicate program, such as EMBO or FEBS in both `eu` and `international`, remove the duplicate and keep the most complete listing. If one copy is in `discovered.json`, keep the copy in the other group file. If it warns that a group shrank a lot, check that the agent did not drop listings by mistake. Restore them from `state/previous/data/` if needed.
-   Then **run `python3 check_links.py`.** For each broken link, find the current official page with web search and update `link`. If no official page exists, link to the closest official overview page and say so in `deadline_note`. List links marked "check by hand" in your reply.
+   Then **run `python3 check_links.py`.** It saves the results in `state/links.json`. The dashboard and the report show the broken links. For each broken link, find the current official page with web search and update `link`. If no official page exists, link to the closest official overview page and say so in `deadline_note`. List links marked "check by hand" in your reply.
 6. **Run `python3 build.py --import-marks`.** This imports the marks that the user saved since the last scan, so the report includes them. If it finds no marks file, continue. Then **run `python3 report.py`.**
 7. **Run `python3 build.py`.** The report identifies new and changed listings for the dashboard.
 8. **Reply to the user.** Start with one line about the active search profile. Include the new report from `reports/`: approaching deadlines, new foundations, new, changed and removed listings, and removed deadlines. Tell the user that they can stop a new foundation with "Exclude <foundation>". State that `dashboard.html` is updated. Give the scan duration (start to end) and the number of agents that ran. Keep the reply short. Do not send data outside the machine through email or GitHub.
@@ -68,7 +68,8 @@ Each item uses this schema:
   "research_field": "Research fields",
   "description": "Program description",
   "link": "https://example.org/",
-  "source_verified": false
+  "source_verified": false,
+  "last_checked": "2026-12-21"
 }
 ```
 
@@ -82,6 +83,8 @@ Use a `YYYY-MM-DD` string or `null` for `deadline`.
 - `"rolling"`: apply at any time, relative to the trip or event. Set `deadline` to `null`. Give `lead_time_days` as a whole number, such as 60 for "at least 60 days before the stay". Keep the rule in `deadline_note`.
 - `"per-event"`: each event or conference has its own deadline. Set `deadline` to `null`.
 If the source does not state a schedule, leave out `deadline_type`. Never guess a schedule. Use a number or `null` for `amount_max_dkk`. Use `true` or `false` for `source_verified`.
+
+`last_checked` is optional. It is the date when you last checked the listing on the official website. Use a `YYYY-MM-DD` string. Set it to today's date for each listing that you checked on the official website. Keep the old value for a listing that you did not check. Never use a future date. The dashboard shows a badge when the date is more than 8 weeks old.
 
 Convert amounts to DKK with these rates: EUR × 7.46, USD × 6.9, GBP × 8.6, CHF × 7.9 and JPY × 0.046. Keep these numbers in sync with RATES in build.py.
 
