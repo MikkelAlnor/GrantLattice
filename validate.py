@@ -317,6 +317,8 @@ PREFIX_KEYS = ("Destinations", "Internal", "Grants that require membership", "Mi
 YES_NO_KEYS = ("Internal", "Grants that require membership")
 SETTING_SECTIONS = ("profile", "what to include", "foundation groups", "schedule", "notifications")
 SEARCH_SCOPES = ("narrow", "normal", "broad")
+# The group names are fixed. Each group has one file in data/ (settings.md, "Foundation groups").
+GROUPS = ("dk_major", "dk_grants", "sdu", "phd_project", "bilateral", "eu", "international", "discovered")
 FIX = "Tell OpenCode the fix, or edit the line."
 
 
@@ -471,6 +473,9 @@ def check_settings(root: Path | None = None) -> list[str]:
         elif checked and line.startswith("- **"):
             group = re.match(r"- \*\*(\w+)\*\*(?:\s*\(.*\))?\s*:\s*(.*)$", line)
             if section.startswith("foundation groups") and group:
+                if group.group(1) not in GROUPS:
+                    warnings.append(f"{where} '{group.group(1)}' is not a foundation group. The group names are fixed: "
+                                    + ", ".join(GROUPS) + "." + _hint(group.group(1), GROUPS) + f" {FIX}")
                 if not build.GROUP_LINE.match(line):
                     warnings.append(f"{where} The group '{group.group(1)}' is set to '{group.group(2).strip()}'. "
                                     f"Use yes or no. The scripts now treat the group as on. {FIX}")

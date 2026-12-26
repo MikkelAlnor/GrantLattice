@@ -46,7 +46,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 |---|---|
 | `build.py` | Builds `dashboard.html` and `grants.csv` from `data/`. |
 | `report.py` | Compares `data/` with the last snapshot and writes the weekly report. |
-| `validate.py` | Checks the data files. `--backup` saves a copy of `data/` before a scan. |
+| `validate.py` | Checks the data files and the settings. `--backup` saves a copy of `data/` before a scan. |
 | `check_links.py` | Checks that the link of each listing still opens. |
 | `template.html` | The dashboard template that `build.py` uses. |
 | `tests/` | Unit tests. |

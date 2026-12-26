@@ -281,8 +281,12 @@ def load():
             r["foundation"], r["program"] = text(r.get("foundation")), text(r.get("program"))
             key = (r["foundation"].lower().strip(), r["program"].lower().strip())
             if key in seen:
-                print(f"WARNING: {r['foundation']} - {r['program']} is in both data/{seen[key]} and data/{f.name}. "
-                      f"The copy in data/{f.name} is left out.")
+                if seen[key] == f.name:
+                    print(f"WARNING: {r['foundation']} - {r['program']} appears twice in data/{f.name}. "
+                          "The second copy is left out.")
+                else:
+                    print(f"WARNING: {r['foundation']} - {r['program']} is in both data/{seen[key]} and data/{f.name}. "
+                          f"The copy in data/{f.name} is left out.")
                 continue
             seen[key] = f.name
             r["category"] = norm_cat(r.get("category"))
@@ -422,7 +426,7 @@ def import_marks(path=None):
     if path is None:
         path = find_marks_file()
         if path is None:
-            print(f"No saved marks file found in {downloads_folder()}. "
+            print(f"No saved marks file found in {downloads_folder()} or {ROOT}. "
                   "Click 'Save my marks' in the dashboard, then try again.")
             return
     elif not path.is_file():
@@ -466,6 +470,9 @@ def main():
     if wanted:
         import_marks(path)
     import validate
+    # validate.validate() checks only the data. The settings check is separate, so these warnings show once.
+    for warning in validate.check_settings(ROOT):
+        print(f"SETTINGS WARNING: {warning}", file=sys.stderr)
     errors, _ = validate.validate(ROOT)
     if errors:
         print("The data has problems, so the dashboard was not built:")

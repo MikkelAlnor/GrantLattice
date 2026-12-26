@@ -506,7 +506,7 @@ function header(){
   $("#pills").innerHTML=
    `<span class="pill"><span class="dot" style="background:${ran?"#e5e5e5":"transparent"};box-shadow:inset 0 0 0 1px #e5e5e5"></span>Last scan: <b>${ran?fmtD(ran):"not run yet"}</b></span>`+
    `<span class="pill">Next scan: <b>${SCHEDULE.day} ${fmtD(next,{day:"numeric",month:"short"})} at ${SCHEDULE.time||"07:00"}${tzLabel}</b></span>`+
-   ((TODAY-BUILT)/864e5>8?`<span class="pill pill-wide" style="border-color:rgba(255,255,255,.5)">⚠ Data built ${fmtD(BUILT)}. Run a scan to refresh it.</span>`:"")+
+   (!ran&&DATA.length&&(TODAY-BUILT)/864e5>8?`<span class="pill pill-wide" style="border-color:rgba(255,255,255,.5)">⚠ Data built ${fmtD(BUILT)}. Run a scan to refresh it.</span>`:"")+
    `<details class="profile" id="profile"></details><button class="pill themebtn" id="theme" type="button" aria-pressed="false"></button>`;
   applyTheme(THEME);
   const V=NOTICE,shown=DATA.filter(isShown);const n30=shown.filter(r=>r._days!=null&&r._days<=V).length,n90=shown.filter(r=>r._days!=null&&r._days<=90).length;

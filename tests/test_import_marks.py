@@ -120,7 +120,7 @@ class ImportMarksTests(unittest.TestCase):
 
     def test_no_file_found_is_not_an_error(self):
         out = self.run_build("--import-marks")
-        self.assertIn(f"No saved marks file found in {self.downloads}.", out)
+        self.assertIn(f"No saved marks file found in {self.downloads} or {self.root}.", out)
         self.assertFalse(self.target.exists())
         self.assertIn("listings;", out)
 
