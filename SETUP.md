@@ -17,7 +17,7 @@ Requirements: Python 3.8 or newer and an OpenCode model with web search. Current
 
 ## What the automation does
 
-Every week, the session receives the prompt below. By default this is Monday at **07:00 (Europe/Copenhagen)**. The Schedule section of the settings sets the day, time and time zone. The prompt is: "Run the weekly scan as described in WEEKLY_SCAN.md."
+Every week, the session receives the prompt below. By default this is Monday at **07:00 (Europe/Copenhagen)**. The Schedule section of the settings sets the day, time and time zone. The prompt is: "Run the weekly scan as described in WEEKLY_SCAN.md in the project folder. Reply with the report."
 
 OpenCode:
 1. Starts research agents using Haiku or Sonnet. One agent per foundation group checks the known foundations. One more agent looks for new foundations that match the profile.
@@ -49,7 +49,13 @@ settings in the active file and at the top of `dashboard.html`.
 
 ## Instructions for the OpenCode agent: configure the scan
 
-The project ships `opencode.json`. It pre-approves what the weekly scan needs: the GrantLattice scripts, web pages and web search, subagents, and edits to `data/` and `settings.local.md`. So the scan can run unattended. OpenCode loads it when it opens the project and reloads it when the file changes. If OpenCode still asks for permission during setup, tell the user to click Allow. This can happen if the user's own global OpenCode settings are stricter.
+The project ships `opencode.json`. It sets the permissions for this folder. OpenCode loads it when it opens the project and reloads it when the file changes.
+- The first rule makes every action ask for approval. OpenCode allows everything by default, so this rule is necessary.
+- Later rules allow only what the weekly scan needs: reads in the project folder, the GrantLattice scripts, `git status`, edits to `data/*.json` and `settings.local.md`, and the `grant-research` agent.
+- The `grant-research` agent does the web research. It can read web pages, search the web and write `data/*.json`. It cannot run commands, read `settings.local.md`, `state/` or `reports/`, or change automations.
+- The main session cannot use web pages or web search. It cannot edit the scripts, `template.html`, the instructions, `opencode.json` or `.opencode/`. Redirects such as `>` are blocked in shell commands.
+
+During setup and updates, OpenCode can ask for approval, for example before it copies files to a backup folder. Tell the user to approve only commands that the GrantLattice files describe, and to reject other requests. Tell the user not to choose "Allow always" for a command that they do not understand.
 
 If `python3` is not found, use `py` or `python` for all commands in this file. `opencode.json` allows all three.
 
@@ -144,7 +150,7 @@ The scripts read the notification threshold from **Notice (days)** in the active
 
 Use these steps during setup when the user selects "Build a list from my goal", and when the user asks for a new list.
 
-1. Start one subagent of type `general`. Use a Sonnet model. If no Sonnet model is available, use the cheapest model that supports webfetch and websearch. Give it:
+1. Start one subagent of type `grant-research`. Use a Sonnet model. If no Sonnet model is available, use the cheapest model that supports webfetch and websearch. Give it:
    - the *Profile* and *What to include* sections of `settings.local.md`, including **Goal**.
    - the *Foundation groups* section of `settings.md` as an example of the format.
    - the instructions in step 2.
@@ -175,10 +181,16 @@ Use these steps when the user says "Update GrantLattice." Never delete the user'
 2. Back up the user's files. Create a new folder outside the project, such as `~/GrantLattice-backup-YYYY-MM-DD`. Copy these items into it, if they exist: `data/`, `state/`, `settings.local.md`, `reports/`, `added.json`. Also copy `grants.csv` and `dashboard.html`. Use `cp -R`. Do not use `mv`.
 3. Show the user what you backed up: the backup path, and the list of files and their sizes. Count the listings in `data/*.json`. Continue only when the backup has every file that the project folder had.
 4. Get the new version.
-   - **Git clone:** run `git status --short`. If it lists tracked files in `data/` or `added.json`, they are older tracked copies from 1.0.0 or 1.0.1. The backup holds them, so run `git restore data added.json` for those paths only. If other tracked files have changes that the user did not mention, stop and ask. Then run `git pull`. Version 1.0.2 does not track `data/*.json` and `added.json`, so the pull removes the old tracked copies. This is expected.
-   - **ZIP:** tell the user to download `GrantLattice.zip` from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest) and unzip it into a **new** folder. Do not unzip over the old folder. Ask for the path of the new folder, and do the next steps there.
+   - **Git clone:** update to the newest release tag, not to the newest commit on `main`. The tip of `main` can contain changes that are not released.
+     1. Run `git status --short`. If it lists tracked files in `data/` or `added.json`, they are older tracked copies from 1.0.0 or 1.0.1. The backup holds them, so run `git restore data added.json` for those paths only. If other files have changes that the user did not mention, stop and ask.
+     2. Run `git fetch --tags origin`.
+     3. Run `git tag --list "v*" --sort=-v:refname`. The first line is the newest release tag, for example `v1.2.0`.
+     4. Show the user what changes. Run `git log --oneline HEAD..<tag>` and `git diff --stat HEAD <tag>`. Tell the user the installed version (the `VERSION` file) and the new tag. Ask: "Update to <tag>?" Use the question tool if available. Continue only if the user says yes.
+     5. Run `git merge --ff-only <tag>`. If Git refuses, stop and tell the user. Do not use `git pull`, `git reset` or a forced checkout.
+     Version 1.0.2 does not track `data/*.json` and `added.json`, so the update removes the old tracked copies. This is expected.
+   - **ZIP:** tell the user to download `GrantLattice.zip` from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest). Tell the user to check the file before they unzip it. The release notes give the SHA-256 checksum of `GrantLattice.zip`. On macOS or Linux, run `shasum -a 256 GrantLattice.zip`. On Windows, run `certutil -hashfile GrantLattice.zip SHA256`, or `Get-FileHash GrantLattice.zip` in PowerShell. The result must be the same as the checksum in the release notes. If it is different, do not use the file. Unzip it into a **new** folder. Do not unzip over the old folder. Ask for the path of the new folder, and do the next steps there.
 5. Copy the user files back from the backup into the project folder: `data/`, `state/`, `settings.local.md` and `reports/`. If the backup has `added.json` and `state/added.json` is missing, copy `added.json` into `state/`. Do not overwrite a newer file without asking. If `data/` in the project folder already has files, ask first.
-6. Run `python3 validate.py`. Fix errors in the data before you continue. Then run `python3 build.py`. Tell the user to reload `dashboard.html`.
+6. Only now run the scripts of the new version. Run `python3 validate.py`. Fix errors in the data before you continue. Then run `python3 build.py`. Tell the user to reload `dashboard.html`.
 7. Check the automation. Follow "Instructions for the OpenCode agent: repair the weekly scan" below. If the user moved to a new folder (ZIP update), the old automation points at the old folder.
 8. Tell the user which version is installed (the `VERSION` file and the dashboard footer), where the backup is, and that they can delete the backup when everything works. Mention `CHANGELOG.md`.
 
