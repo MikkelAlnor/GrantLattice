@@ -127,7 +127,7 @@ The user can change the search at any time. Examples:
 - "Stop the search for new foundations."
 
 1. If `settings.local.md` does not exist, copy `settings.md` to `settings.local.md`.
-2. Update the relevant lines in `settings.local.md` and its *Last changed* date. Keep user-specific settings in this ignored file. Do not change the generic `settings.md`, `WEEKLY_SCAN.md` or the agent instructions.
+2. Update the relevant lines in `settings.local.md` and its *Last changed* date. Keep user-specific settings in this ignored file. Do not change the generic `settings.md`, `WEEKLY_SCAN.md` or the agent instructions. Then run `python3 validate.py`. If it shows a settings warning, fix the line that it names.
 3. Show a short before-and-after summary.
 4. Explain that the changes apply from the next scan. Offer to run the scan now.
 5. Foundation lists:
