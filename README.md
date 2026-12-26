@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/2007c0bc-635b-4fd3-996c-82f429814fd6
 <p align="center"><img src="docs/quickstart.svg?v=2" alt="Quick start: 1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type 'Read SETUP.md. Configure the weekly scan.' Keep this session. 3. At the end of setup, OpenCode asks if it should run the first scan now (10–20 minutes). 4. Open dashboard.html in your browser. Then every Monday at 07:00 by default, AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session." width="100%"></p>
 </details>
 
-1. Download the project: `git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice`, or the ZIP from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest). Check the ZIP before you unzip it. The release notes give its SHA-256 checksum. Compare it with the output of `shasum -a 256 GrantLattice.zip` (macOS, Linux) or `certutil -hashfile GrantLattice.zip SHA256` (Windows).
+1. Download the project: `git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice`, or the ZIP from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest).
 2. Open the `GrantLattice` folder in the [OpenCode](https://opencode.ai) desktop app and start a new session.
 3. Type: `Read SETUP.md. Configure the weekly scan.`
 4. Answer the questions about your field, planned stay and grant types, or skip them. Choose the standard foundation list, or describe your goal and let OpenCode build a list for you. Keep this session.
