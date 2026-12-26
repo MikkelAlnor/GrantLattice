@@ -314,6 +314,11 @@
         },
         {
           "action": "read",
+          "resource": "data",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
           "resource": "data/*.json",
           "effect": "allow"
         },
@@ -360,6 +365,11 @@
           "action": "*",
           "resource": "*",
           "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "data",
+          "effect": "allow"
         },
         {
           "action": "read",

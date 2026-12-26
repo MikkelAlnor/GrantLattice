@@ -238,7 +238,10 @@ class LinkCheckSafetyTests(unittest.TestCase):
     def test_redirects_are_checked(self):
         h = check_links.SafeRedirectHandler()
         req = urllib.request.Request("https://example.org/")
-        for target in ("http://example.org/", "file:///etc/passwd", "ftp://x/"):
+        # A redirect to http is tried as https. It never opens an http URL.
+        new = h.redirect_request(req, None, 301, "Moved", {}, "http://www.example.org/a?b=1")
+        self.assertEqual(new.full_url, "https://www.example.org/a?b=1")
+        for target in ("file:///etc/passwd", "ftp://x/", "http://exa mple.org/"):
             with self.subTest(target=target), self.assertRaises(check_links.BlockedURL):
                 h.redirect_request(req, None, 302, "Found", {}, target)
         self.assertIsNotNone(h.redirect_request(req, None, 302, "Found", {}, "https://example.org/b"))

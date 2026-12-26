@@ -274,6 +274,10 @@ class OpencodeConfigTests(unittest.TestCase):
         self.assertTrue(agent["description"])
         self.assertEqual(agent["permissions"][0], {"action": "*", "resource": "*", "effect": "deny"})
         self.assert_locked_research_agent("grant-research")
+        rules = self.rules("grant-research")
+        # Listing the data folder shows only file names. The test scan showed that agents do it.
+        self.assertEqual(effect(rules, "read", "data"), "allow")
+        self.assertEqual(effect(rules, "read", "state"), "deny")
 
     def test_general_agent_is_locked_like_the_research_agent(self):
         self.assert_locked_research_agent("general")

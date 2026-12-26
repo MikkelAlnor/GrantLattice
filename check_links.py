@@ -121,7 +121,11 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
     max_repeats = 2
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        check_url(newurl)  # Also refuses a downgrade to http.
+        # Some sites redirect https to http by mistake (for example https://sdu.dk/... to http://www.sdu.dk/...).
+        # Never open http: try the same address with https instead. The connection still checks the address.
+        if newurl[:7].lower() == "http://":
+            newurl = "https://" + newurl[7:]
+        check_url(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
