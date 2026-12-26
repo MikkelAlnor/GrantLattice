@@ -21,7 +21,8 @@ def entry(mark, updated, note=""):
 
 
 def marks_file(**entries):
-    return {"version": 1, "exported": "2027-01-01", "marks": entries}
+    """Listing keys are 'foundation|program'. The tests name each entry by its foundation part."""
+    return {"version": 1, "exported": "2027-01-01", "marks": {f"{k}|p": e for k, e in entries.items()}}
 
 
 class ImportMarksTests(unittest.TestCase):
@@ -52,7 +53,8 @@ class ImportMarksTests(unittest.TestCase):
         return out.getvalue()
 
     def saved(self):
-        return json.loads(self.target.read_text(encoding="utf-8"))["marks"]
+        marks = json.loads(self.target.read_text(encoding="utf-8"))["marks"]
+        return {k.split("|", 1)[0]: e for k, e in marks.items()}
 
     def test_merge_rules_newer_wins_and_ties_go_to_the_import(self):
         old = {"a": entry("interested", "2027-01-05"), "b": entry("applied", "2027-01-05"),
@@ -144,13 +146,13 @@ class ImportMarksTests(unittest.TestCase):
         names = ["grantlattice-marks.json", "grantlattice-marks (1).json", "grantlattice-marks(2).json",
                  "grantlattice-marks-3.json"]
         for i, name in enumerate(names):
-            self.write(self.downloads / name, marks_file(**{name: entry("skip", "2027-01-05")}), mtime=1_800_000_000 + i)
-        self.write(self.downloads / "other-marks.json", marks_file(), mtime=1_900_000_000)  # Wrong name: ignored.
+            self.write(self.downloads / name, marks_file(**{name: entry("skip", "2027-01-05")}), mtime=1_700_000_000 + i)
+        self.write(self.downloads / "other-marks.json", marks_file(), mtime=1_710_000_000)  # Wrong name: ignored.
         with patch.object(build, "ROOT", self.root), \
                 patch.dict(os.environ, {"GRANTLATTICE_DOWNLOADS": str(self.downloads)}):
             self.assertEqual(build.find_marks_file(), self.downloads / "grantlattice-marks-3.json")
             # A newer file in the project folder wins.
-            in_project = self.write(self.root / "grantlattice-marks.json", marks_file(), mtime=1_800_000_100)
+            in_project = self.write(self.root / "grantlattice-marks.json", marks_file(), mtime=1_700_000_100)
             self.assertEqual(build.find_marks_file(), in_project)
 
     def test_downloads_folder_default_and_override(self):

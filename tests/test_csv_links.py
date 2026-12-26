@@ -50,7 +50,7 @@ class CsvSafeTests(unittest.TestCase):
 
     def test_template_helper_and_columns(self):
         html = (ROOT / "template.html").read_text(encoding="utf-8")
-        self.assertIn('const cs=v=>typeof v==="string"&&/^[=+\\-@\\t\\r]/.test(v)?"\'"+v:v', html)
+        self.assertIn('const cs=v=>typeof v==="string"&&/^(?:[\\t\\r]|\\s*[=+\\-@])/.test(v)?"\'"+v:v', html)
         self.assertIn("String(cs(v)??", html)
         for field in ("deadline_note", "research_field", "description", "region"):
             self.assertIn(f'"{field}"', html.split('$("#csv").onclick', 1)[1].split("\n", 1)[0])

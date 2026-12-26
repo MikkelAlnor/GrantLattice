@@ -61,7 +61,7 @@ class ShortlistTests(unittest.TestCase):
     def test_build_puts_valid_marks_into_meta(self):
         self.write_data([self.record()])
         key = report.key(self.record())
-        self.write_marks(marks_file(**{key: {"mark": "interested", "note": "Ask <b>Eva</b>", "updated": "2027-01-01"}}))
+        self.write_marks(marks_file(**{key: {"mark": "interested", "note": "Ask <b>Eva</b>", "updated": "2026-01-01"}}))
         out, html = self.run_build()
         self.assertNotIn("WARNING", out)
         self.assertIn('"saved_marks"', html)
@@ -70,7 +70,7 @@ class ShortlistTests(unittest.TestCase):
     def test_build_ignores_invalid_marks_with_a_warning(self):
         self.write_data([self.record()])
         for bad in ('not json', json.dumps({"version": 2, "marks": {}}), json.dumps({"version": 1, "marks": []}),
-                    json.dumps(marks_file(x={"mark": "maybe", "note": "", "updated": "2027-01-01"}))):
+                    json.dumps(marks_file(x={"mark": "maybe", "note": "", "updated": "2026-01-01"}))):
             (self.root / "state" / "marks.json").write_text(bad, encoding="utf-8")
             out, html = self.run_build()
             self.assertIn("WARNING: state/marks.json", out)
@@ -86,9 +86,9 @@ class ShortlistTests(unittest.TestCase):
         a, b, c = self.record("A", "2999-05-01"), self.record("B", "2999-06-01"), self.record("C", "2999-07-01")
         self.write_data([a, b, c])
         self.write_marks(marks_file(**{
-            report.key(a): {"mark": "interested", "note": "line one\nline two", "updated": "2027-01-01"},
-            report.key(b): {"mark": "applied", "note": "", "updated": "2027-01-01"},
-            report.key(c): {"mark": "skip", "note": "", "updated": "2027-01-01"}}))
+            report.key(a): {"mark": "interested", "note": "line one\nline two", "updated": "2026-01-01"},
+            report.key(b): {"mark": "applied", "note": "", "updated": "2026-01-01"},
+            report.key(c): {"mark": "skip", "note": "", "updated": "2026-01-01"}}))
         text = self.run_report()
         self.assertIn("## Your shortlist (2)", text)
         section = text.split("## Your shortlist (2)")[1].split("\n## ")[0]
@@ -107,8 +107,8 @@ class ShortlistTests(unittest.TestCase):
         kept, gone = self.record("Kept", "2999-05-01"), self.record("Gone", "2999-06-01")
         self.write_data([kept])
         self.write_marks(marks_file(**{
-            report.key(kept): {"mark": "interested", "note": "", "updated": "2027-01-01"},
-            report.key(gone): {"mark": "interested", "note": "", "updated": "2027-01-01"}}))
+            report.key(kept): {"mark": "interested", "note": "", "updated": "2026-01-01"},
+            report.key(gone): {"mark": "interested", "note": "", "updated": "2026-01-01"}}))
         (self.root / "state" / "snapshot.json").write_text(json.dumps({
             report.key(kept): {"deadline": "2999-04-01", "foundation": "Example Foundation", "program": "Kept",
                                "category": "Research stay abroad", "link": ""},
