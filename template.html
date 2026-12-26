@@ -101,6 +101,12 @@ body.dark .hedge{background:linear-gradient(rgba(0,0,0,.5),transparent);border-t
 .hero .kpi .l{white-space:normal;line-height:1.25}
 .hero .kpi .kshort{line-height:1.25;color:#c4c4c4;font-weight:500;opacity:0}
 .kd{display:block;border-radius:50%;background:var(--red)}
+/* the red dot in the number tiles hums: a soft red glow that slowly brightens and fades */
+.kpi .kd{background:#ef4444;animation:hum 2.6s ease-in-out infinite}
+@keyframes hum{0%,100%{background:#dc2626;box-shadow:0 0 2px 1px rgba(239,68,68,.45),0 0 0 0 rgba(239,68,68,.35)}
+ 50%{background:#f87171;box-shadow:0 0 8px 3px rgba(248,113,113,.85),0 0 18px 7px rgba(239,68,68,.25)}}
+@media(prefers-reduced-motion:reduce){.kpi .kd{animation:none;box-shadow:0 0 6px 2px rgba(239,68,68,.6)}}
+@media print{.kpi .kd{animation:none;box-shadow:none}}
 .kshort .ks{display:none}
 .kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:min(1040px,100%);margin-top:64px;visibility:hidden}
 .kph{border:1px solid transparent;border-radius:16px;padding:24px 26px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
