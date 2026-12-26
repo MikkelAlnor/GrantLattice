@@ -116,7 +116,10 @@ class BuildSmokeTests(unittest.TestCase):
         reports = list((self.root / "reports").glob("*.md"))
         self.assertEqual(len(reports), 1)
         text = reports[0].read_text(encoding="utf-8")
-        self.assertIn("New listings since the last scan (0)", text)
+        # --baseline and the report run on the same day: the report has no
+        # snapshot from before today, so it is a first-scan summary (report.py baseline_file()).
+        self.assertIn(f"First scan: {len(self.fixture_rows)} listings found", text)
+        self.assertTrue(any((self.root / "state" / "history").glob("*.json")))
 
     def test_repository_data_and_state_are_unchanged(self):
         self.assertNotEqual(self.root.resolve(), ROOT)
