@@ -120,6 +120,11 @@ body.dark .hedge{background:linear-gradient(rgba(0,0,0,.5),transparent);border-t
 @keyframes cue{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 .hbar{position:absolute;left:0;right:0;top:0;height:var(--barH);pointer-events:none}
 .hbar>.wrap{height:100%;display:flex;align-items:center;gap:10px}
+/* folded bar: the logo and the title go back to the front page. JS places this button over them. */
+.hhome{position:absolute;top:8px;height:calc(var(--barH) - 16px);padding:0;border:0;border-radius:10px;background:none;cursor:pointer;pointer-events:none;z-index:1}
+.hero.is-bar .hhome{pointer-events:auto}
+.hhome:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hero.is-bar:has(.hhome:hover) :is(.logo,#ttl){opacity:.8}
 .lslot{flex:none;width:34px;height:34px}
 .tslot{flex:none;font-size:22px;font-weight:750;letter-spacing:-.045em;line-height:1;white-space:nowrap;visibility:hidden;margin-right:14px}
 .kslots{display:flex;align-items:center;gap:6px;min-width:0;visibility:hidden}
@@ -553,7 +558,7 @@ body.dark .lane{fill:#262626}body.dark .lane.alt{fill:#1e1e1e}body.dark .todayl{
     <div class="kpis" id="kpis"></div>
     <button type="button" class="hcue" id="hcue"><span>See deadlines and listings</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
-  <div class="hbar"><div class="wrap">
+  <div class="hbar"><button type="button" class="hhome" id="hhome" title="Back to the front page" aria-label="Back to the front page" inert></button><div class="wrap">
     <span class="lslot" aria-hidden="true"></span><span class="tslot" id="tslot" aria-hidden="true"></span>
     <div class="kslots" aria-hidden="true"></div>
     <div class="pills" id="pills"></div>
@@ -1351,7 +1356,7 @@ hashIn();header();render();
 // and places the 3 KPI tiles. Each tile is one element from start to end: its box, number, label and dot get real
 // sizes between an invisible front-page copy (.kph) and an invisible bar copy (.kslot), so the text stays sharp.
 // Reduced motion: the front page scrolls away like normal content, then the bar appears at once (p is 0 or 1).
-(()=>{const hero=$("#hero"),sent=$("#hsent"),bg=hero.querySelector(".hbg"),stage=hero.querySelector(".hstage"),kp=$("#kpis"),grid=hero.querySelector(".kgrid"),slots=hero.querySelector(".kslots"),cue=$("#hcue"),rmq=matchMedia("(prefers-reduced-motion: reduce)");
+(()=>{const hero=$("#hero"),sent=$("#hsent"),bg=hero.querySelector(".hbg"),stage=hero.querySelector(".hstage"),kp=$("#kpis"),grid=hero.querySelector(".kgrid"),slots=hero.querySelector(".kslots"),cue=$("#hcue"),home=$("#hhome"),rmq=matchMedia("(prefers-reduced-motion: reduce)");
   const SH={[String(NOTICE)]:["Deadline soon","Soon"],new:["New","New"],all:["Total","Total"]};
   $("#tslot").textContent=PJ.title;
   const tiles=[...kp.querySelectorAll(".kpi")],short=a=>{const [l,ls]=SH[a]||["",""];return `<span class="kl">${l}</span><span class="ks">${ls}</span>`};
@@ -1374,6 +1379,7 @@ hashIn();header();render();
     G=tiles.map((k,i)=>{const A=ph[i],B=sl[i];if(!A||!B)return null;const a=R(A),b=R(B),n0=A.querySelector(".n"),n1=B.querySelector(".n"),l0=A.querySelector(".l"),s1=B.querySelector(".kshort");
       return {x0:a.left-st.left,y0:a.top-st.top,w0:a.width,h0:a.height,x1:b.left-st.left,y1:b.top-st.top,w1:b.width,h1:b.height,r0:parseFloat(getComputedStyle(A).borderTopLeftRadius)||14,
         N0:rel(n0,A),N1:rel(n1,B),f0:fs(n0),f1:fs(n1),L0:rel(l0,A),g0:fs(l0),S1:rel(s1,B),g1:fs(s1),D0:rel(A.querySelector(".kd"),A),D1:rel(B.querySelector(".kd"),B)}});
+    const ls=hero.querySelector(".lslot"),ts=$("#tslot");Object.assign(home.style,{left:(ls.offsetLeft-8)+"px",width:(ts.offsetLeft+ts.offsetWidth-ls.offsetLeft+16)+"px"});
     hero.classList.remove("is-hm");last=-1;frame()}
   // Place the tiles for progress p. The label goes right first (still under the number), then up beside it,
   // so it never covers the number. The long label crossfades to the short one in the second half.
@@ -1396,13 +1402,14 @@ hashIn();header();render();
     css(hero,{"--cut":cut+"px","--ry":ry+"px"});
     if(p===last)return;last=p;
     css(hero,{"--p":p,"--pl":1-(1-p)**3,"--pt":1-(1-p)**2});place(p);
-    const bar=p>=.9;if(bar!==hero.classList.contains("is-bar")){hero.classList.toggle("is-bar",bar);cue.inert=bar}
+    const bar=p>=.9;if(bar!==hero.classList.contains("is-bar")){hero.classList.toggle("is-bar",bar);cue.inert=bar;home.inert=!bar}
     const pm=p>=.25;if(pm!==hero.classList.contains("is-pm")){hero.classList.toggle("is-pm",pm);const pr=$("#profile");if(pm&&pr&&pr.open&&matchMedia("(max-width:720px)").matches)pr.open=false}}
   const ask=()=>{if(!raf)raf=requestAnimationFrame(frame)};
   addEventListener("scroll",ask,{passive:true});
   let rz=0;addEventListener("resize",()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(measure)});
   const setRm=()=>{rm=rmq.matches;hero.classList.toggle("is-rm",rm);measure()};
   rmq.addEventListener?.("change",setRm);
+  home.onclick=()=>{const tt=$("#ttl");tt.tabIndex=-1;tt.focus({preventScroll:true});scrollTo({top:0,behavior:rm?"auto":"smooth"})};
   cue.onclick=()=>scrollTo({top:scrollY+sent.getBoundingClientRect().top+D,behavior:rm?"auto":"smooth"});
   setRm();document.fonts?.ready.then(measure)})();
 </script></body></html>

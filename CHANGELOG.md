@@ -5,6 +5,7 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 ## [Unreleased]
 
 ### Changed
+- In the compact top bar, a click on the logo or the title goes back to the front page.
 - The red dot in the "Deadline soon" number tile hums: a soft red glow brightens and fades slowly. With "reduce motion" switched on, the dot has a steady glow.
 
 ## [1.1.0] - 2026-12-26
