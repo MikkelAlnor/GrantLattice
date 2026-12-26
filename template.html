@@ -150,19 +150,13 @@ body.dark #net.gb .gx-list{color:#141414}
 body.nodata .layout{display:none}
 .layout{position:relative;margin-top:34px;scroll-margin-top:8px}
 .layout:focus{outline:none}
-/* controls panel: dark rounded box in the header style. It re-defines the colour variables for its content. */
-.lpanel{--card:rgba(255,255,255,.06);--soft:rgba(255,255,255,.1);--ink:#fafafa;--ink2:#d4d4d4;--mut:#a3a3a3;--line:rgba(255,255,255,.13);--accent:#e5e5e5;--u2bg:#450a0a;--u2fg:#fca5a5;
-  color-scheme:dark;color:var(--ink);background:radial-gradient(700px 300px at 92% -40%,rgba(255,255,255,.09),transparent 60%),linear-gradient(135deg,#0a0a0a,#171717 50%,#262626);
-  border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 22px 16px;box-shadow:var(--shadow)}
+/* controls panel: a light grey rounded box around the tabs, search, type chips and count line */
+.lpanel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px 16px}
+:root{--panel:#eaeef4}body.dark{--panel:#1a1a1a}
 .lpanel .lbar,body.dark .lpanel .lbar{position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.lpanel .tab[aria-selected="true"] .tn,.lpanel .fbtn .fn{color:#171717}
-.lpanel .search input::placeholder{color:#a3a3a3}
-.lpanel .search input:focus{background:rgba(255,255,255,.1)}
-.lpanel .cat[aria-pressed="true"]{background:rgba(255,255,255,.14)}
-.lpanel .btnq:hover,.lpanel .achip button:hover{background:rgba(255,255,255,.1)}
 .lpanel .cntl{margin-top:14px}
 @media(max-width:640px){.lpanel{padding:14px 14px 12px;border-radius:14px}}
-@media print{.lpanel{background:none;border-color:#ccc;color:#000;--ink:#000;--ink2:#333;--mut:#555;--line:#ccc;--card:#fff}}
+@media print{.lpanel{background:none;border-color:#ccc}}
 .lhd{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
 .lhd h2{margin:0;font-size:18px;letter-spacing:-.015em}
 /* sticky bar: tabs + search */
