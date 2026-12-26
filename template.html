@@ -194,7 +194,10 @@ body.dark .item:hover{border-color:#525252}
 .tag{font-size:11px;font-weight:600;padding:1px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 28%,#fff)}
 .b-new,.b-chg,.b-unv{font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:6px}
 .b-new{background:var(--ink);color:var(--card)}.b-chg{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.b-unv{background:#f1f5f9;color:var(--mut);font-weight:600;letter-spacing:0}.b-rec{background:var(--soft);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line);font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.b-brk{color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .cd{font-size:11px;font-weight:700}
+/* planned stay: neutral badges (no new colour), the filter shows only when META.stay exists */
+.b-fit,.b-late{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}.b-fit{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink2)}.b-late{background:var(--soft);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}.tog[hidden],.badges [hidden]{display:none}
 .dest{font-size:11px;font-weight:600;color:var(--ink2);background:var(--soft);border:1px solid var(--line);padding:1px 8px;border-radius:999px}
 .k .l{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:700}
 .k .v{font-weight:700;font-size:14px}
@@ -387,6 +390,7 @@ body.nodata .layout{display:none}
     <div class="fl" aria-hidden="true">Show only</div>
     <label class="tog"><input type="checkbox" id="onlynew"> New/changed only</label>
     <label class="tog"><input type="checkbox" id="verified"> Verified only</label>
+    <label class="tog" id="stayTog" hidden><input type="checkbox" id="stayfit"> Fits my stay</label>
     <div class="mkf" id="mkF"><span class="mkl" id="mkL" aria-hidden="true">My status</span><div class="seg" id="mk" role="group" aria-label="Filter by my status"></div><button type="button" class="mkclr" id="mkClr" hidden>✕ Show all</button>
       <div class="mkio"><button type="button" class="linkbtn" id="mkSave" title="Download your marks and notes as grantlattice-marks.json">Save my marks</button><button type="button" class="linkbtn" id="mkLoad" title="Merge marks and notes from a saved file">Load my marks</button><input type="file" id="mkFile" accept=".json,application/json" hidden aria-label="Choose a marks file"></div>
       <div class="mkrem" id="mkRem" role="status" hidden><span id="mkRemT"></span> <button type="button" class="linkbtn" id="mkRemLater" title="Hide this until 3 more listings change">Later</button></div>
@@ -406,6 +410,9 @@ body.nodata .layout{display:none}
       <span><span class="b-new">NEW</span> added during the latest weekly scan</span>
       <span><span class="b-chg">CHANGED DEADLINE</span> deadline added or changed since the last scan</span>
       <span><span class="b-unv">unverified</span> information from a secondary source</span>
+      <span><span class="b-chg b-brk">Broken link</span> the link did not open at the last link check</span>
+      <span><span class="b-unv">Not checked for 9 weeks</span> the scan did not check the listing on the official website for more than 8 weeks</span>
+      <span id="lgStay" hidden><span class="b-fit">Fits your stay</span> <span class="b-late">Too late for your stay</span> the deadline is before or after the start of your planned stay (<span id="lgStayT"></span>). <i>Fits my stay</i> shows only the listings that fit.</span>
       <span><b style="color:var(--red)">Red</b> date = deadline soon: solid red within <span id="legend-urgent">14</span> days, light red within <span id="legend-notice">30</span> days. Other colours show the grant type.</span>
       <span><b>Added</b> = date when the listing first appeared</span>
       <span><span class="mk mk-interested">★ INTERESTED</span> <span class="mk mk-applied">✓ APPLIED</span> <span class="mk mk-skip">⊘ SKIP</span> your own marks. Click ☆ on a listing to mark it as interested, or open a listing to set any mark. Filter with <i>My status</i>. Marks and notes are saved in this browser. Use <i>Save my marks</i> to keep a copy.</span>
@@ -493,7 +500,7 @@ const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){retu
 const dt=(h,v)=>v?`<div><h4>${h}</h4><p>${esc(v)}</p></div>`:"";
 const CHEV='<svg class="chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
 
-const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",onlynew:false,verified:false,mk:"all"});
+const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",onlynew:false,verified:false,mk:"all",stay:false});
 let S=S0(),CUR=[];
 const HZ=[["all","All"],["30","30 days"],["90","3 months"],["180","6 months"],["365","12 months"],["none","No deadline"]];
 
@@ -501,6 +508,7 @@ function match(r,ignoreCat,ignoreMk){
   if(!ignoreCat&&!S.cats.has(r.category))return false;
   if(S.onlynew&&!r.status)return false;
   if(S.verified&&!r.source_verified)return false;
+  if(S.stay&&r.stay_fit!=="fits")return false;
   const m=mark(r);if(!ignoreMk&&(S.mk==="noskip"&&m==="skip"||S.mk==="none"&&m||!["all","noskip","none"].includes(S.mk)&&m!==S.mk))return false;
   if(S.hz==="none"&&r._d)return false;
   if(S.hz!=="all"&&S.hz!=="none"&&(r._days==null||r._days>+S.hz))return false;
@@ -516,7 +524,7 @@ function header(){
   $("#pills").innerHTML=
    `<span class="pill"><span class="dot" style="background:${ran?"#e5e5e5":"transparent"};box-shadow:inset 0 0 0 1px #e5e5e5"></span>Last scan: <b>${ran?fmtD(ran):"not run yet"}</b></span>`+
    `<span class="pill">Next scan: <b>${SCHEDULE.day} ${fmtD(next,{day:"numeric",month:"short"})} at ${SCHEDULE.time||"07:00"}${tzLabel}</b></span>`+
-   ((TODAY-BUILT)/864e5>8?`<span class="pill pill-wide" style="border-color:rgba(255,255,255,.5)">⚠ Data built ${fmtD(BUILT)}. Run a scan to refresh it.</span>`:"")+
+   (!ran&&DATA.length&&(TODAY-BUILT)/864e5>8?`<span class="pill pill-wide" style="border-color:rgba(255,255,255,.5)">⚠ Data built ${fmtD(BUILT)}. Run a scan to refresh it.</span>`:"")+
    `<details class="profile" id="profile"></details><button class="pill themebtn" id="theme" type="button" aria-pressed="false"></button>`;
   applyTheme(THEME);
   const V=NOTICE,shown=DATA.filter(isShown);const n30=shown.filter(r=>r._days!=null&&r._days<=V).length,n90=shown.filter(r=>r._days!=null&&r._days<=90).length;
@@ -565,7 +573,13 @@ function cats(){
    (S.cats.size<CATS.length?` <button class="linkbtn" data-all>Show all categories</button>`:` <span class="mut" style="font-size:11px">Click a category to show only that category</span>`);
 }
 
+// Planned stay: build.py sets r.stay_fit ("fits", "too_late", "unknown" or null) only when META.stay exists.
+const stayText=()=>{const s=META.stay;return s?`${s.place?s.place+", ":""}${fmtD(s.start)} to ${fmtD(s.end)}`:""};
+const stayBadge=r=>!META.stay?"":r.stay_fit==="fits"?`<span class="b-fit" title="You can apply before your planned stay starts (${esc(stayText())})">Fits your stay</span>`:
+  r.stay_fit==="too_late"?`<span class="b-late" title="The next deadline is after the start of your planned stay (${esc(stayText())})">Too late for your stay</span>`:"";
 const recText=r=>"Every year: "+(r.recurrence||[]).map(s=>fmtD(new Date(2000,+s.slice(0,2)-1,+s.slice(3,5)),{day:"numeric",month:"short"})).join(", ");
+// Badges for link status (state/links.json) and listing age (last_checked, more than 8 weeks old).
+const linkAge=r=>{const c=D(r.last_checked),n=c?Math.round((TODAY-c)/864e5):0;return (r.link_status==="broken"?'<span class="b-chg b-brk" title="The link did not open at the last link check">Broken link</span>':"")+(n>56?`<span class="b-unv" title="Last checked on the official website: ${fmtD(c)}">Not checked for ${Math.floor(n/7)} weeks</span>`:"")};
 function rowHTML(r){
   const d=r._d,n=r._days,u=!d?"none":n<=URGENT?"u1":n<=NOTICE?"u2":"";
   const link=r.link&&/^https?:\/\//i.test(r.link)?r.link:"";
@@ -573,6 +587,8 @@ function rowHTML(r){
   const badges=(r.status==="new"?'<span class="b-new">NEW</span>':r.status?`<span class="b-chg" title="Previous deadline: ${esc(r.previous_deadline||"none")}">CHANGED DEADLINE</span>`:"")+
     (r.deadline_type==="recurring"&&r.recurrence?.length?`<span class="b-rec" title="${esc(recText(r))}">recurring</span>`:r.deadline_type==="rolling"?`<span class="b-rec" title="${esc(r.deadline_rule||"Rolling applications")}">rolling</span>`:"")+
     (r.source_verified?"":'<span class="b-unv" title="Information from a secondary source">unverified</span>')+
+    linkAge(r)+
+    stayBadge(r)+
     (n!=null?`<span class="cd" style="color:${cdCol(n)}">${cdText(n)}</span>`:r.deadline_rule?`<span class="cd" style="color:var(--mut)">${esc(r.deadline_rule)}</span>`:"")+
     (mark(r)?`<span class="mk mk-${mark(r)}"><span aria-hidden="true">${MKI[mark(r)]}</span> ${MKL[mark(r)].toUpperCase()}</span>`:"")+
     `<span class="nt" id="nt${r._i}" title="You wrote a note"${note(r)?"":" hidden"}>📝</span>`;
@@ -586,7 +602,7 @@ function rowHTML(r){
    <div class="k added"><div class="l">Added</div><div class="v">${fmtD(r.added)}</div></div>
    <div class="act">${link?`<a class="go" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open the official page for ${esc(r.program)} (new tab)">Open ↗</a>`:""}${star}${CHEV}</div></div>
    <div class="det" id="det${r._i}"><div style="grid-column:1/-1"><h4>My status</h4><div class="mine" role="group" aria-label="My status for this listing">${Object.entries(MKL).map(([v,l])=>`<button type="button" data-mark="${v}" data-i="${r._i}" aria-pressed="${mark(r)===v}"><span aria-hidden="true">${MKI[v]}</span> ${l}</button>`).join("")}<span class="mut" style="font-size:11px">Click again to clear. Saved in this browser. Use Save my marks to keep a copy.</span></div><label class="mut" style="font-size:12px;display:block;margin:8px 0 3px" for="note${r._i}">My notes</label><textarea class="note" id="note${r._i}" data-note="${r._i}" rows="2" maxlength="5000" placeholder="Your own notes about this listing">${esc(note(r))}</textarea></div>${dt("Eligibility",r.eligibility)}${dt("Description",r.description)}${dt("Amount",r.amount_text)}${dt("Deadline",deadlineDetails)}${dt("Destination",r.destination)}${dt("Research field",r.research_field)}${dt("Duration",r.duration)}
-     <div><h4>Source · added ${fmtD(r.added)}</h4><p>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(host(link))}</a>`:"–"} · ${r.source_verified?"verified on the official website":"not verified on the official website"}</p></div></div></div>`;
+     <div><h4>Source · added ${fmtD(r.added)}</h4><p>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(host(link))}</a>`:"–"} · ${r.source_verified?"verified on the official website":"not verified on the official website"}${r.last_checked?` · Last checked: ${fmtD(r.last_checked)}`:""}</p></div></div></div>`;
 }
 
 const SORT={deadline:(a,b)=>(a._d==null)-(b._d==null)||(a._d-b._d)||a.foundation.localeCompare(b.foundation,"en"),
@@ -603,7 +619,7 @@ function list(rows){
    :`<div class="empty">No listings match the filters.<br><br><button class="linkbtn" data-reset>Reset filters</button></div>`;
 }
 
-function syncUI(){$("#q").value=S.q;$("#sort").value=S.sort;$("#onlynew").checked=S.onlynew;$("#verified").checked=S.verified;
+function syncUI(){$("#q").value=S.q;$("#sort").value=S.sort;$("#onlynew").checked=S.onlynew;$("#verified").checked=S.verified;$("#stayfit").checked=S.stay;
   document.querySelectorAll("#hz button").forEach(b=>{const on=b.dataset.h===S.hz;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});mkbar()}
 // "My status" filter: selected option, counts (with the other filters applied) and a clear "filter on" state.
 function mkbar(){const n={all:0,interested:0,applied:0,skip:0,none:0,noskip:0};
@@ -622,12 +638,14 @@ $("#q").addEventListener("input",e=>{S.q=e.target.value.trim();render()});
 $("#sort").onchange=e=>{S.sort=e.target.value;render()};
 $("#onlynew").onchange=e=>{S.onlynew=e.target.checked;render()};
 $("#verified").onchange=e=>{S.verified=e.target.checked;render()};
+$("#stayfit").onchange=e=>{S.stay=e.target.checked;render()};
+if(META.stay){$("#stayTog").hidden=false;$("#stayTog").title="Show only the listings that you can apply for before your planned stay starts: "+stayText();$("#lgStay").hidden=false;$("#lgStayT").textContent=stayText()}
 $("#mk").innerHTML=MKF.map(([v,c,ic,l])=>`<button type="button" data-mk="${v}" aria-pressed="false">${ic?`<span class="ico ico-${c}" aria-hidden="true">${ic}</span> `:""}${l} <span class="n"></span></button>`).join("");
 $("#mk").onclick=e=>{const b=e.target.closest("button");if(b){S.mk=b.dataset.mk;render()}};
 $("#mkClr").onclick=()=>{S.mk="all";render();$('#mk [data-mk="all"]').focus()};
 $("#reset").onclick=reset;
 // Small screens: "Filters (n)" shows or hides the filter controls. n = number of active filters (the search field is always visible).
-function nFilters(){return (S.hz!=="all")+(S.cats.size<CATS.length)+S.onlynew+S.verified+(S.mk!=="all")}
+function nFilters(){return (S.hz!=="all")+(S.cats.size<CATS.length)+S.onlynew+S.verified+S.stay+(S.mk!=="all")}
 function fcount(){$("#fN").textContent=`(${nFilters()})`}
 $("#fTog").onclick=()=>{const o=$("#listTop").classList.toggle("fopen");$("#fTog").setAttribute("aria-expanded",String(o))};
 $("#hz").onclick=e=>{const b=e.target.closest("button");if(b){S.hz=b.dataset.h;render()}};
@@ -1042,12 +1060,14 @@ if(!DATA.length){document.body.classList.add("nodata");$("#first").hidden=false}
 function hashOut(){const p=new URLSearchParams(),c=CATS.filter(x=>S.cats.has(x));
   if(S.q)p.set("q",S.q);if(S.hz!=="all")p.set("hz",S.hz);if(c.length<CATS.length)p.set("cat",c.join(","));if(S.mk!=="all")p.set("mk",S.mk);
   if(S.onlynew)p.set("new","1");if(S.verified)p.set("verified","1");if(S.sort!=="deadline")p.set("sort",S.sort);
+  if(S.stay)p.set("stay","1");
   const h=p.toString(),cur=location.hash.slice(1);if(h===cur||!h&&!cur.includes("="))return;
   try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){location.replace("#"+h)}}
 function hashIn(){const h=location.hash.slice(1);if(!h.includes("="))return false;let p;try{p=new URLSearchParams(h)}catch(e){return false}
   const s=S0(),g=k=>p.get(k)||"",c=g("cat").split(",").filter(x=>CATS.includes(x));
   s.q=g("q").trim().slice(0,200);if(/^(all|none|[1-9]\d{0,3})$/.test(g("hz")))s.hz=g("hz");if(c.length)s.cats=new Set(c);
   if(MKF.some(m=>m[0]===g("mk")))s.mk=g("mk");s.onlynew=g("new")==="1";s.verified=g("verified")==="1";if(Object.keys(SORT).includes(g("sort")))s.sort=g("sort");
+  s.stay=!!META.stay&&g("stay")==="1";  // without a planned stay, the filter does not exist
   S=s;return true}
 addEventListener("hashchange",()=>{if(hashIn())render()});
 hashIn();header();render();

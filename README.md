@@ -29,6 +29,7 @@ You need the OpenCode desktop app with a model that can search the web, and Pyth
 | **Your shortlist** | Mark listings as Interested, Applied or Skip, and add notes. To keep them, click *Save my marks* and write "Import my marks." in your OpenCode session. OpenCode adds them to `state/marks.json`. The dashboard reminds you when marks are not saved yet. |
 | **What changed** | `NEW` and `CHANGED DEADLINE` badges show what the latest scan changed. |
 | **Deadline types** | Badges show listings with recurring or rolling deadlines. |
+| **Planned stay** | If your profile has a planned stay, badges show which listings you can apply for before the stay starts. The *Fits my stay* filter shows only these listings. |
 | **Search profile** | The 🔎 *Search profile* button in the header shows the search your listings follow. |
 | **Clear colours** | Each colour shows a grant type. Red means the deadline is soon. Light and dark mode. |
 | **Weekly scan** | Every Monday at 07:00 by default, AI agents check the foundations on your list and look for new foundations that match your profile. You get a report on new foundations, new listings, changed deadlines and deadlines in the next 30 days. |
@@ -60,7 +61,7 @@ Users do not need these scripts. OpenCode runs them.
 | `python3 build.py` | Builds `dashboard.html` and `grants.csv` from `data/`. |
 | `python3 build.py --import-marks` | Merges the newest saved marks file from the Downloads folder or the project folder into `state/marks.json`. Then builds the dashboard. |
 | `python3 report.py` | Compares `data/` with the last snapshot and writes the report to `reports/`. |
-| `python3 validate.py` | Checks the data files. `--backup` saves a copy before a scan. |
+| `python3 validate.py` | Checks the data files and the settings. `--backup` saves a copy before a scan. |
 | `python3 check_links.py` | Checks that every link still opens. |
 
 See [`FILES.md`](FILES.md) for the file overview. The listing schema is in [`WEEKLY_SCAN.md`](WEEKLY_SCAN.md). `settings.md` holds the default search profile, the standard foundation list and the definition of the search scope. Scripts use `settings.local.md` instead when it exists. The version number is in `VERSION`, and `CHANGELOG.md` lists the changes.

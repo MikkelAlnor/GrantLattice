@@ -7,6 +7,9 @@ A link counts as broken when the server answers 404 or 410, or when the
 host name does not resolve. Other answers (403, 429, timeouts) often come
 from sites that block automated requests, so they are reported as
 "check by hand" and do not fail the run.
+
+Each run saves the results in state/links.json. The dashboard and the weekly
+report use the file to show broken links.
 """
 import sys
 if sys.version_info < (3, 8):
@@ -16,6 +19,7 @@ if sys.version_info < (3, 8):
 import concurrent.futures as cf
 import json
 import socket
+from datetime import date
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -26,6 +30,8 @@ from validate import _load_json
 ROOT = Path(__file__).parent
 HEADERS = {"User-Agent": "Mozilla/5.0 (GrantLattice link check)"}
 BROKEN_CODES = {404, 410}
+# Names in state/links.json for the states of check(). "manual" is "check by hand".
+SAVED_STATES = {"ok": "ok", "broken": "broken", "manual": "check"}
 
 
 def check(url, timeout=15):
@@ -65,6 +71,21 @@ def listings():
                 yield f.name, r
 
 
+def save(out, today=None):
+    """Write the results to state/links.json: {"date", "links": {url: {"status", "code", "checked"}}}."""
+    day = (today or date.today()).isoformat()
+    links = {o["link"]: {"status": SAVED_STATES[o["state"]],
+                         "code": int(o["detail"]) if o["detail"].isdigit() else None, "checked": day}
+             for o in out}
+    target = ROOT / "state" / "links.json"
+    try:
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(json.dumps({"date": day, "links": links}, ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError as e:
+        print(f"WARNING: state/links.json could not be saved ({e}). The dashboard shows no broken links.",
+              file=sys.stderr)
+
+
 def main(argv=None):
     configure_stdout()
     argv = sys.argv[1:] if argv is None else argv
@@ -79,6 +100,7 @@ def main(argv=None):
            for (f, r), (state, detail) in results]
     broken = [o for o in out if o["state"] == "broken"]
     manual = [o for o in out if o["state"] == "manual"]
+    save(out)
     if "--json" in argv:
         print(json.dumps(out, ensure_ascii=False, indent=1))
     else:

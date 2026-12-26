@@ -18,6 +18,8 @@ from datetime import date
 from pathlib import Path
 
 from build import configure_stdout, hide_reason, load, profile_filters, notice_days, project_meta, read_state, saved_marks, visible
+from build import link_states
+from build import parse_stay, settings, stay_fit, stay_last_date
 
 ROOT = Path(__file__).parent
 SNAP = ROOT / "state" / "snapshot.json"
@@ -95,6 +97,38 @@ def shortlist_section(rows, prev, today):
             d = snapshot_row(prev[k])[1]
             name = f"{d['foundation']} – {d['program']}" if d else k
             out.append(f"- ⚠ Removed: {name} ({label})")
+    return out + [""]
+
+
+def broken_links_section(shown):
+    """Return report lines for the shown listings that state/links.json marks as broken (empty if none)."""
+    links = link_states()
+    broken = [r for r in shown if isinstance(r.get("link"), str) and links.get(r["link"]) == "broken"]
+    if not broken:
+        return []
+    return [f"## Broken links ({len(broken)})",
+            *[f"- {r['foundation']} – {r['program']} · {r['link']}" for r in broken], ""]
+def stay_section(shown, stay, today):
+    """Return report lines for the shown listings that fit the planned stay (build.stay_fit()), sorted by date.
+
+    Without a planned stay, return no lines.
+    """
+    if not stay:
+        return []
+    fits, late = [], 0
+    for r in shown:
+        fit = stay_fit(r, stay, today)
+        if fit == "fits":
+            fits.append((stay_last_date(r, stay), r))
+        late += fit == "too_late"
+    fits.sort(key=lambda x: (x[0], x[1].get("foundation", "")))
+    where = f"{stay['place']}, " if stay["place"] else ""
+    out = [f"## Fits your planned stay ({len(fits)})",
+           f"Planned stay: {where}{stay['start']} to {stay['end']}. You can apply for these listings before the stay starts."]
+    for last, r in fits:
+        out.append(line(r if r["deadline"] else {**r, "deadline": f"{last} (rolling, {r['lead_time_days']} days before the stay)"}))
+    out.append(f"{late} {'listing is' if late == 1 else 'listings are'} too late for your stay: "
+               f"the next deadline is after the stay starts.")
     return out + [""]
 
 
@@ -274,6 +308,7 @@ def main():
            f"{len(shown)} listings shown" + (f" · {len(hidden)} hidden by your profile" if hidden else "")
            + f" · {sum(1 for r in shown if r['deadline'])} with a known deadline", "",
            *shortlist_section(rows, prev, today),
+           *stay_section(shown, parse_stay(settings().get("Planned stay")), today),
            f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(line, upcoming), "",
            *([f"## First scan: {len(rows)} listings found", f"{len(shown)} shown" + (f", {len(hidden)} hidden by your profile" if hidden else "")
               + ". Open `dashboard.html` to see them all.", ""] if first else
@@ -290,6 +325,7 @@ def main():
            f"## New or changed deadlines ({len(changed)})",
            *[line(r) + f" (previously: {snapshot_row(prev[key(r)])[0] or 'none'})" for r in changed], "",
            *also(len(hidden_changed), "listing with a changed deadline/listings with a changed deadline", why(hidden_changed))]
+    out += broken_links_section(shown)
     report = new_report_path(ROOT / "reports", today.isoformat())
     report.parent.mkdir(exist_ok=True)
     report.write_text("\n".join(out), encoding="utf-8")

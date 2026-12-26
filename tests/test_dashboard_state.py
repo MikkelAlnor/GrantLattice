@@ -84,16 +84,16 @@ class HashStateTests(unittest.TestCase):
     HARNESS = r"""
 const CATS=["Research stay abroad","Course/summer school","Other"];
 const MKF=[["all"],["interested"],["applied"],["none"],["noskip"],["skip"]];
-const SORT={deadline:1,added:1,amount:1,foundation:1};
-const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",onlynew:false,verified:false,mk:"all"});let S=S0();
+const SORT={deadline:1,added:1,amount:1,foundation:1};const META={stay:{place:"USA",start:"2027-09-01",end:"2027-12-31"}};
+const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",onlynew:false,verified:false,mk:"all",stay:false});let S=S0();
 const location={hash:"",pathname:"/g/dashboard.html",search:"",replace(u){this.hash=u}};
 const history={replaceState(a,b,u){const i=u.indexOf("#");location.hash=i<0?"":u.slice(i)}};
 const snap=()=>({...S,cats:[...S.cats]});
 %s
 const out={};
-S=S0();S.q="embo stay";S.hz="30";S.cats=new Set(["Course/summer school"]);S.mk="interested";S.onlynew=true;S.verified=true;S.sort="amount";
+S=S0();S.q="embo stay";S.hz="30";S.cats=new Set(["Course/summer school"]);S.mk="interested";S.onlynew=true;S.verified=true;S.sort="amount";S.stay=true;
 hashOut();out.hash=location.hash;const want=snap();S=S0();out.parsed=hashIn();out.round=snap();out.want=want;
-location.hash="#hz=abc&sort=evil&mk=bogus&cat=Nope&new=yes&q=%%20x%%20";out.p2=hashIn();out.invalid=snap();
+location.hash="#hz=abc&sort=evil&mk=bogus&cat=Nope&new=yes&stay=yes&q=%%20x%%20";out.p2=hashIn();out.invalid=snap();
 S=S0();S.q="keep";location.hash="#listTop";out.anchor=hashIn();out.anchorQ=S.q;
 S=S0();location.hash="#listTop";hashOut();out.anchorKept=location.hash;
 location.hash="#q=x";S=S0();hashOut();out.cleared=location.hash;
@@ -108,7 +108,8 @@ console.log(JSON.stringify(out));
         self.assertEqual(out["round"], out["want"])
         self.assertTrue(out["p2"])
         self.assertEqual(out["invalid"], {"cats": ["Research stay abroad", "Course/summer school", "Other"], "hz": "all",
-                                          "sort": "deadline", "q": "x", "onlynew": False, "verified": False, "mk": "all"})
+                                          "sort": "deadline", "q": "x", "onlynew": False, "verified": False, "mk": "all",
+                                          "stay": False})
         self.assertFalse(out["anchor"])
         self.assertEqual(out["anchorQ"], "keep")
         self.assertEqual(out["anchorKept"], "#listTop")
