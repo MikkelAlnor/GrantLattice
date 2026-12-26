@@ -150,6 +150,19 @@ body.dark #net.gb .gx-list{color:#141414}
 body.nodata .layout{display:none}
 .layout{position:relative;margin-top:34px;scroll-margin-top:8px}
 .layout:focus{outline:none}
+/* controls panel: dark rounded box in the header style. It re-defines the colour variables for its content. */
+.lpanel{--card:rgba(255,255,255,.06);--soft:rgba(255,255,255,.1);--ink:#fafafa;--ink2:#d4d4d4;--mut:#a3a3a3;--line:rgba(255,255,255,.13);--accent:#e5e5e5;--u2bg:#450a0a;--u2fg:#fca5a5;
+  color-scheme:dark;color:var(--ink);background:radial-gradient(700px 300px at 92% -40%,rgba(255,255,255,.09),transparent 60%),linear-gradient(135deg,#0a0a0a,#171717 50%,#262626);
+  border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 22px 16px;box-shadow:var(--shadow)}
+.lpanel .lbar,body.dark .lpanel .lbar{position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.lpanel .tab[aria-selected="true"] .tn,.lpanel .fbtn .fn{color:#171717}
+.lpanel .search input::placeholder{color:#a3a3a3}
+.lpanel .search input:focus{background:rgba(255,255,255,.1)}
+.lpanel .cat[aria-pressed="true"]{background:rgba(255,255,255,.14)}
+.lpanel .btnq:hover,.lpanel .achip button:hover{background:rgba(255,255,255,.1)}
+.lpanel .cntl{margin-top:14px}
+@media(max-width:640px){.lpanel{padding:14px 14px 12px;border-radius:14px}}
+@media print{.lpanel{background:none;border-color:#ccc;color:#000;--ink:#000;--ink2:#333;--mut:#555;--line:#ccc;--card:#fff}}
 .lhd{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
 .lhd h2{margin:0;font-size:18px;letter-spacing:-.015em}
 /* sticky bar: tabs + search */
@@ -428,6 +441,7 @@ body.dark .lane{fill:#262626}body.dark .lane.alt{fill:#1e1e1e}body.dark .todayl{
   <aside class="ov" id="ov" aria-label="Overview of the listings shown"></aside></div></section>
 
   <section class="layout" id="listTop" aria-labelledby="listHd" tabindex="-1">
+  <div class="lpanel">
   <div class="lhd"><h2 id="listHd">All listings</h2></div>
   <div class="lbar" id="listH">
     <div class="tabrow">
@@ -442,6 +456,7 @@ body.dark .lane{fill:#262626}body.dark .lane.alt{fill:#1e1e1e}body.dark .todayl{
   <div class="cats" id="cats" role="group" aria-label="Grant type"></div>
   <p class="icsmsg" id="icsMsg" role="status"></p>
   <div class="cntl"><span id="cnt" aria-live="polite"></span><span id="achips"></span><button type="button" class="linkbtn lgb" id="lgBtn" aria-expanded="false" aria-controls="lgBox">ⓘ What do the labels mean?</button></div>
+  </div>
 
   <div class="legend" id="lgBox" hidden>
     <div class="lg" id="lg"></div>
