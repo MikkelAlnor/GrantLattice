@@ -1,0 +1,11 @@
+# Dependabot keeps the pinned GitHub Actions in .github/workflows/ up to date.
+# GrantLattice uses only the Python standard library. It has no package
+# manifest, so GitHub Actions is the only ecosystem here.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "CI"
