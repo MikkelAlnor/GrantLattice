@@ -4,6 +4,8 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-26
+
 ### Security
 This release fixes the findings of a security audit.
 - **Agent permissions.** Before, `opencode.json` did not limit the agents: OpenCode allows everything by default, and the file only added more allow rules. Now every action asks first, except the steps of the weekly scan. Agents cannot edit the scripts, `template.html`, the instructions, `opencode.json` or `.opencode/`. Shell redirects are blocked.
