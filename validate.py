@@ -304,6 +304,36 @@ def suspicious_group_size_changes(
     return warnings
 
 
+# Files that the user can create in the project folder on purpose. The file check ignores them.
+CHECK_FILES_IGNORE = ("grantlattice-marks*.json",)
+
+
+def check_files(root: Path = ROOT) -> tuple[str, list[str]]:
+    """Check that the tracked project files did not change, for the start of each scan.
+
+    Return ("ok", []), ("changed", [git status lines]) or ("skipped", [reason]).
+    The scan runs this script instead of a git command, so the same allowed command works
+    in every OpenCode setup, also when a plugin rewrites shell commands.
+    """
+    import fnmatch
+    import subprocess
+    try:
+        proc = subprocess.run(["git", "status", "--porcelain", "--untracked-files=normal"], cwd=str(root),
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              timeout=60)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return "skipped", [f"Git is not available ({type(exc).__name__})"]
+    if proc.returncode != 0:
+        return "skipped", ["this folder is not a Git clone"]
+    changed = []
+    for line in proc.stdout.decode("utf-8", "replace").splitlines():
+        path = line[3:].strip().strip('"')
+        name = path.rsplit("/", 1)[-1]
+        if line.strip() and not any(fnmatch.fnmatch(name, pat) for pat in CHECK_FILES_IGNORE):
+            changed.append(line)
+    return ("changed", changed) if changed else ("ok", [])
+
+
 def backup(root: Path = ROOT) -> int:
     """Copy data/*.json to state/previous/data/ and return the number of listings saved.
 
@@ -541,12 +571,31 @@ def main(argv: Iterable[str] | None = None) -> int:
              "(default: state/previous, the backup made before the last scan)",
     )
     parser.add_argument(
+        "--check-files",
+        action="store_true",
+        help="check that the GrantLattice files did not change since the last update (run this first in a scan)",
+    )
+    parser.add_argument(
         "--backup",
         action="store_true",
         help="save a copy of data/ in state/previous/ (run this before a scan)",
     )
     args = parser.parse_args(argv)
 
+    if args.check_files:
+        status, lines = check_files(ROOT)
+        if status == "skipped":
+            print(f"Skipped the file check: {lines[0]}. Continue the scan.")
+            return 0
+        if status == "ok":
+            print("Project files unchanged. Continue the scan.")
+            return 0
+        print("STOP: these project files changed since the last update:", file=sys.stderr)
+        for line in lines:
+            print(term_safe("  " + line), file=sys.stderr)
+        print("Do not continue the scan. Tell the user to check the changes with 'git diff' "
+              "and to start the scan again when the changes are expected.", file=sys.stderr)
+        return 1
     if args.backup:
         print(f"Saved a backup of {backup(ROOT)} listings in state/previous/data/.")
         return 0

@@ -51,7 +51,7 @@ settings in the active file and at the top of `dashboard.html`.
 
 The project ships `opencode.json`. It sets the permissions for this folder. OpenCode loads it when it opens the project and reloads it when the file changes.
 - The first rule makes every action ask for approval. OpenCode allows everything by default, so this rule is necessary.
-- Later rules allow only what the weekly scan needs: reads in the project folder, the GrantLattice scripts, `git status`, edits to `data/*.json` and `settings.local.md`, and the `grant-research` agent.
+- Later rules allow only what the weekly scan needs: reads in the project folder, the GrantLattice scripts, edits to `data/*.json` and `settings.local.md`, and the `grant-research` agent.
 - The `grant-research` agent does the web research. It can read web pages, search the web and write `data/*.json`. It cannot run commands, read `settings.local.md`, `state/` or `reports/`, or change automations.
 - The main session cannot use web pages or web search. It cannot edit the scripts, `template.html`, the instructions, `opencode.json` or `.opencode/`. Redirects such as `>` are blocked in shell commands.
 

@@ -164,15 +164,16 @@ class OpencodeConfigTests(unittest.TestCase):
             for script in SCAN_SCRIPTS:
                 self.assertEqual(effect(rules, "shell", f"{py} {script}"), "allow", f"{py} {script}")
             self.assertEqual(effect(rules, "shell", f"{py} --version"), "allow", py)
-        for command in ("git status --short", "git status", "git rev-parse --is-inside-work-tree",
-                        "cp settings.md settings.local.md"):
+        for command in ("git rev-parse --is-inside-work-tree", "cp settings.md settings.local.md"):
             self.assertEqual(effect(rules, "shell", command), "allow", command)
+        # The scan checks its files with validate.py, so git status needs no allow rule.
+        self.assertEqual(effect(rules, "shell", "git status --short"), "ask")
 
     def test_commands_in_weekly_scan_are_allowed(self):
         text = (ROOT / "WEEKLY_SCAN.md").read_text(encoding="utf-8")
         commands = set(re.findall(r"`((?:python3|git) [^`]+)`", text))
         commands.discard("git diff")  # the user runs this, not the scan
-        self.assertIn("git status --short", commands)
+        self.assertIn("python3 validate.py --check-files", commands)
         self.assertIn("python3 validate.py --backup", commands)
         rules = self.rules("build")
         for command in commands:
@@ -181,6 +182,16 @@ class OpencodeConfigTests(unittest.TestCase):
                 variants += ["python " + command[8:], "py " + command[8:]]
             for variant in variants:
                 self.assertEqual(effect(rules, "shell", variant), "allow", variant)
+
+    def test_scan_steps_run_only_python_scripts(self):
+        # Every shell command of the scan steps is a GrantLattice script. A plugin that rewrites
+        # shell commands (such as RTK, which rewrites git commands) cannot turn a step into an ask.
+        text = (ROOT / "WEEKLY_SCAN.md").read_text(encoding="utf-8")
+        steps = text.split("## Steps", 1)[1].split("## Shared instructions", 1)[0]
+        commands = re.findall(r"Run `([^`]+)`", steps) + re.findall(r"run `([^`]+)`", steps)
+        self.assertTrue(commands)
+        for command in commands:
+            self.assertRegex(command, r"^python3 (validate|check_links|report|build)\.py\b", command)
 
     def test_coordinator_tools_allowed(self):
         rules = self.rules("build")

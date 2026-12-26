@@ -127,3 +127,44 @@ class ValidateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CheckFilesTests(unittest.TestCase):
+    """validate.py --check-files replaces 'git status --short' at the start of a scan."""
+
+    def setUp(self):
+        import shutil, subprocess, tempfile
+        if not shutil.which("git"):
+            self.skipTest("git is not installed")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.git = lambda *a: subprocess.run(["git", *a], cwd=str(self.root), check=True,
+                                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        (self.root / "build.py").write_text("x = 1\n", encoding="utf-8")
+        self.git("init", "-q")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.org", "add", "build.py")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "-m", "init")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_clean_folder_is_ok(self):
+        self.assertEqual(validate.check_files(self.root), ("ok", []))
+
+    def test_saved_marks_file_is_ignored(self):
+        (self.root / "grantlattice-marks (2).json").write_text("{}", encoding="utf-8")
+        self.assertEqual(validate.check_files(self.root)[0], "ok")
+
+    def test_changed_script_and_new_plugin_stop_the_scan(self):
+        (self.root / "build.py").write_text("x = 2\n", encoding="utf-8")
+        (self.root / ".opencode" / "plugins").mkdir(parents=True)
+        (self.root / ".opencode" / "plugins" / "x.js").write_text("//", encoding="utf-8")
+        status, lines = validate.check_files(self.root)
+        self.assertEqual(status, "changed")
+        self.assertTrue(any("build.py" in line for line in lines))
+        self.assertTrue(any(".opencode" in line for line in lines))
+
+    def test_folder_without_git_is_skipped(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as plain:
+            self.assertEqual(validate.check_files(Path(plain))[0], "skipped")

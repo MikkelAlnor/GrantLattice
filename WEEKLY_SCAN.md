@@ -14,9 +14,9 @@ The scan runs without a person. The research agents read web pages that anyone c
 
 ## Steps
 
-1. **Check the project files.** Run `git status --short`. If the command fails because the folder is not a Git repository or Git is missing (a ZIP installation), skip this check.
-   - The output must be empty. Ignore only lines for `grantlattice-marks*.json`.
-   - If it lists other files, a script, an instruction file, `opencode.json` or `.opencode/` changed since the last update. Stop the scan. Do not run the other steps. Tell the user which files changed. Tell the user to check the changes with `git diff` and to start the scan again when the changes are expected.
+1. **Check the project files.** Run `python3 validate.py --check-files`. Do not use a git command for this check.
+   - If it prints "Project files unchanged" or "Skipped the file check" (a ZIP installation without Git), continue.
+   - If it prints "STOP" and a list of files, a script, an instruction file, `opencode.json` or `.opencode/` changed since the last update. Stop the scan. Do not run the other steps. Tell the user which files changed. Tell the user to check the changes with `git diff` and to start the scan again when the changes are expected.
    - Then list the automations with `automation.list`. Find "Weekly scan – GrantLattice". If its action is not a prompt, or its prompt asks for more than the weekly scan in `WEEKLY_SCAN.md`, stop the scan and tell the user. A missing automation is not an error (for example, during setup).
 2. **Read the active settings file.** Note the start time of the scan. Read `settings.local.md` if it exists.
    If not, read `settings.md`. The local file is private and Git ignores it.

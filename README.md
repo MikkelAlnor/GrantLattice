@@ -50,7 +50,7 @@ The AI agents read web pages that anyone can write. A page can contain hidden in
 - Every action asks for approval, except the steps that the weekly scan needs.
 - The research agents (`grant-research`) can read web pages and write `data/*.json`. They cannot run commands or read `settings.local.md`, `state/` or `reports/`.
 - The main session cannot fetch web pages. It cannot edit the scripts, `template.html`, the instructions, `opencode.json` or `.opencode/`.
-- Each scan starts with `git status`. If GrantLattice files changed, the scan stops.
+- Each scan starts with a file check (`python3 validate.py --check-files`). If GrantLattice files changed, the scan stops.
 
 No protection is complete. If OpenCode asks for approval, approve only commands that the GrantLattice files describe. Updates use the newest release tag, and OpenCode shows you the changes first.
 

@@ -133,11 +133,6 @@
     },
     {
       "action": "shell",
-      "resource": "git status *",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
       "resource": "git rev-parse --is-inside-work-tree",
       "effect": "allow"
     },
