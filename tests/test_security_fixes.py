@@ -169,7 +169,11 @@ class TimeZoneTests(TempProject):
 
     def test_schedule_accepts_only_known_zone_names(self):
         self.assertEqual(build.schedule({"Time zone": "America/New_York"})["tz"], "America/New_York")
-        for bad in (self.HOSTILE, "Europe/Nowhere", "<b>", "a" * 100):
+        bad_names = [self.HOSTILE, "<b>", "a" * 100]
+        if build.known_time_zones():
+            # Without a time zone database (Windows without tzdata), only the name format is checked.
+            bad_names.append("Europe/Nowhere")
+        for bad in bad_names:
             with self.subTest(bad=bad):
                 self.assertEqual(build.schedule({"Time zone": bad})["tz"], "Europe/Copenhagen")
 
