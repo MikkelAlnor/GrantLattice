@@ -1,0 +1,37 @@
+[
+  {
+    "foundation": "Example Molecular Biology Organisation",
+    "program": "Short-term research visit",
+    "category": "Research stay abroad",
+    "deadline": null,
+    "deadline_type": "rolling",
+    "lead_time_days": 90,
+    "deadline_note": "Apply at any time, at least 90 days before the stay. Fictional test listing.",
+    "amount_text": "Travel plus a daily allowance of EUR 60.",
+    "amount_max_dkk": null,
+    "duration": "1–3 months",
+    "destination": "Europe",
+    "eligibility": "PhD students and postdoctoral researchers.",
+    "research_field": "Life sciences",
+    "description": "Supports a research visit to a laboratory in another European country.",
+    "link": "https://example.com/embo-like/short-term-visit",
+    "source_verified": true
+  },
+  {
+    "foundation": "Global Life Science Trust",
+    "program": "Conference travel award",
+    "category": "Conference/travel",
+    "deadline": null,
+    "deadline_type": "per-event",
+    "deadline_note": "Each partner conference has its own deadline. Fictional test listing.",
+    "amount_text": "Up to USD 1,500.",
+    "amount_max_dkk": 10350,
+    "duration": "Conference length",
+    "destination": "USA",
+    "eligibility": "PhD students who present a poster or talk.",
+    "research_field": "All life science fields",
+    "description": "Helps early-career researchers attend partner conferences.",
+    "link": "https://example.com/glst/travel-award",
+    "source_verified": false
+  }
+]
