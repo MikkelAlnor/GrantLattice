@@ -1,0 +1,37 @@
+[
+  {
+    "foundation": "Søren Ægidius' Fond",
+    "program": "Travel grant for PhD students",
+    "category": "Conference/travel",
+    "deadline": null,
+    "deadline_type": "recurring",
+    "recurrence": ["03-01", "09-01"],
+    "deadline_note": "Two calls each year, on 1 March and 1 September. Fictional test listing.",
+    "amount_text": "Up to DKK 15,000 per trip.",
+    "amount_max_dkk": 15000,
+    "duration": "Up to 4 weeks",
+    "destination": "Worldwide",
+    "eligibility": "PhD students enrolled at a Danish university.",
+    "research_field": "Biochemistry, molecular biology",
+    "description": "Covers travel and accommodation for conferences and short laboratory visits.",
+    "link": "https://example.org/aegidius/travel-grant",
+    "source_verified": true
+  },
+  {
+    "foundation": "Nordic Society for Protein Science",
+    "program": "Summer school bursary",
+    "category": "Course/summer school",
+    "deadline": "2031-04-15",
+    "deadline_type": "fixed",
+    "deadline_note": "One call for the 2031 summer school. Fictional test listing.",
+    "amount_text": "Course fee plus up to EUR 800 for travel.",
+    "amount_max_dkk": 5968,
+    "duration": "1 week",
+    "destination": "Sweden",
+    "eligibility": "PhD students who are members of the society.",
+    "research_field": "Protein science, structural biology",
+    "description": "Pays the fee and travel for the annual summer school on protein structure.",
+    "link": "https://example.org/nsps/summer-school",
+    "source_verified": false
+  }
+]
