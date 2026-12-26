@@ -25,11 +25,11 @@ You need the OpenCode desktop app with a model that can search the web, and Pyth
 |---|---|
 | **Upcoming deadlines** | The next five deadlines as cards. A strip above them shows the deadlines in the next 30 days, the new and changed listings, and the total. Click a number to filter the list. |
 | **12-month timeline and bubble chart** | One dot per listing on the timeline. Open *Groups and overview* to see the bubble chart, which groups the foundations by category or destination. Click a group to see all foundation names. An *At a glance* card sums up the listings shown. |
-| **Searchable list** | Search and filter by foundation, country, field, time range or category. Each listing links to the official website. Export the selection to CSV or to a calendar file (`.ics`). |
-| **Your shortlist** | Mark listings as Interested, Applied or Skip, and add notes. To keep them, click *Save my marks* and write "Import my marks." in your OpenCode session. OpenCode adds them to `state/marks.json`. The dashboard reminds you when marks are not saved yet. |
+| **Searchable list** | Tabs for the common views: All, Deadline soon, New and My shortlist. Search, click a grant type, or open *Filters* for time range, sort and more. Each listing links to the official website. Export the selection to CSV or to a calendar file (`.ics`). |
+| **Your shortlist** | Mark listings as Interested, Applied or Skip with one click, and add notes. The *My shortlist* tab shows your marked listings. To keep them, click *Save my marks* and write "Import my marks." in your OpenCode session. OpenCode adds them to `state/marks.json`. The dashboard reminds you when marks are not saved yet. |
 | **What changed** | `NEW` and `CHANGED DEADLINE` badges show what the latest scan changed. |
 | **Deadline types** | Badges show listings with recurring or rolling deadlines. |
-| **Planned stay** | If your profile has a planned stay, badges show which listings you can apply for before the stay starts. The *Fits my stay* filter shows only these listings. |
+| **Planned stay** | If your profile has a planned stay, badges show which listings you can apply for before the stay starts. The *Fits my stay* filter (under *Filters*) shows only these listings. |
 | **Search profile** | The *Profile* button in the header shows the search your listings follow. |
 | **Clear colours** | Each colour shows a grant type. Red means the deadline is soon. Light and dark mode. |
 | **Weekly scan** | Every Monday at 07:00 by default, AI agents check the foundations on your list and look for new foundations that match your profile. You get a report on new foundations, new listings, changed deadlines and deadlines in the next 30 days. |
