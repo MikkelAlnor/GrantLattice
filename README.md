@@ -10,7 +10,7 @@ GrantLattice collects grants that PhD students can apply for and shows them in a
 
 <p align="center"><img src="docs/quickstart.svg?v=2" alt="Quick start: 1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type 'Read SETUP.md. Configure the weekly scan.' Keep this session. 3. At the end of setup, OpenCode asks if it should run the first scan now (10–20 minutes). 4. Open dashboard.html in your browser. Then every Monday at 07:00 by default, AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session." width="100%"></p>
 
-1. Download the project: `git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice`, or the ZIP from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest).
+1. Download the project: `git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice`, or the ZIP from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest). Check the ZIP before you unzip it. The release notes give its SHA-256 checksum. Compare it with the output of `shasum -a 256 GrantLattice.zip` (macOS, Linux) or `certutil -hashfile GrantLattice.zip SHA256` (Windows).
 2. Open the `GrantLattice` folder in the [OpenCode](https://opencode.ai) desktop app and start a new session.
 3. Type: `Read SETUP.md. Configure the weekly scan.`
 4. Answer the questions about your field, planned stay and grant types, or skip them. Choose the standard foundation list, or describe your goal and let OpenCode build a list for you. Keep this session.
@@ -42,7 +42,17 @@ Always check the deadline, amount and requirements on the foundation's official 
 
 ## Privacy
 
-Your listings, dashboard, search profile, shortlist and reports stay on your computer. Git ignores `data/`, `state/`, `reports/` and `settings.local.md`. The weekly scan sends search queries and web page content to your AI provider through OpenCode. It does not send your files anywhere else.
+Your listings, dashboard, search profile, shortlist and reports stay on your computer. Git ignores `data/`, `state/`, `reports/` and `settings.local.md`.
+
+The weekly scan uses your AI provider through OpenCode. It sends your search profile (research fields, university, PhD status, planned stay, destinations and grant types), the search queries and the web pages that the agents read. GrantLattice does not send your files anywhere else.
+
+The AI agents read web pages that anyone can write. A page can contain hidden instructions for an AI. GrantLattice tells the agents to treat web pages as data. `opencode.json` limits what the agents can do:
+- Every action asks for approval, except the steps that the weekly scan needs.
+- The research agents (`grant-research`) can read web pages and write `data/*.json`. They cannot run commands or read `settings.local.md`, `state/` or `reports/`.
+- The main session cannot fetch web pages. It cannot edit the scripts, `template.html`, the instructions, `opencode.json` or `.opencode/`.
+- Each scan starts with `git status`. If GrantLattice files changed, the scan stops.
+
+No protection is complete. If OpenCode asks for approval, approve only commands that the GrantLattice files describe. Updates use the newest release tag, and OpenCode shows you the changes first.
 
 ## Cost
 

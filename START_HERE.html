@@ -78,9 +78,9 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 5px;border-ra
 </section>
 
 <section><h2>2. What you need</h2>
-<ul><li>The OpenCode desktop app. Get it from <a href="https://opencode.ai" target="_blank">opencode.ai</a>.</li>
+<ul><li>The OpenCode desktop app. Get it from <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">opencode.ai</a>.</li>
 <li>An OpenCode setup with access to AI models that can search the web. For example, connect an Anthropic account or subscription in OpenCode. Another provider with web search also works. The weekly scan uses a small model (such as Claude Haiku) and a mid-size model (such as Claude Sonnet). See section 9 for the cost.</li>
-<li>Python 3.8 or newer. Check with <code>python3 --version</code>. Current macOS versions do not always include Python. Install it from <a href="https://www.python.org/downloads/" target="_blank">python.org</a> if needed. You do not need Python packages.</li>
+<li>Python 3.8 or newer. Check with <code>python3 --version</code>. Current macOS versions do not always include Python. Install it from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">python.org</a> if needed. You do not need Python packages.</li>
 <li>The project files (see section 3).</li></ul>
 <div class="note"><b>Windows:</b> Write <code>py</code> or <code>python</code> instead of <code>python3</code>, for example <code>py --version</code>. GrantLattice allows all three commands.</div>
 <div class="warn"><b>CAUTION:</b> Use OpenCode, not Claude Code. The weekly scan works only in OpenCode.</div>
@@ -89,7 +89,11 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 5px;border-ra
 <section><h2>3. Install</h2>
 <p><b>Option A: ZIP file</b></p>
 <ol>
-<li>Download <code>GrantLattice.zip</code> from the <a href="https://github.com/MikkelAlnor/GrantLattice/releases/latest" target="_blank">latest release</a>.</li>
+<li>Download <code>GrantLattice.zip</code> from the <a href="https://github.com/MikkelAlnor/GrantLattice/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a>.</li>
+<li>Check the download. The release notes give the SHA-256 checksum of <code>GrantLattice.zip</code>. Open a terminal in the download folder and run the command for your system. The result must be the same as the checksum in the release notes. If it is different, delete the file and do not use it.
+<div class="cmd"><span id="c12">shasum -a 256 GrantLattice.zip</span><button onclick="cp('c12',this)">Copy</button></div>
+On Windows, run this in the Command Prompt (or <code>Get-FileHash GrantLattice.zip</code> in PowerShell):
+<div class="cmd"><span id="c13">certutil -hashfile GrantLattice.zip SHA256</span><button onclick="cp('c13',this)">Copy</button></div></li>
 <li>Double-click the file. A folder with the name <code>GrantLattice</code> opens.</li>
 <li>Move the folder to your home folder or your Documents folder.</li>
 </ol>
@@ -110,7 +114,7 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 5px;border-ra
 <div class="cmd"><span id="c1">Read SETUP.md. Configure the weekly scan.</span><button onclick="cp('c1',this)">Copy</button></div></li>
 <li>Answer the questions about your field, your planned stay abroad and the grant types that you want. You can also skip the questions. Your answers become your search profile.</li>
 <li>Choose a foundation list. The <b>standard list</b> is made for biochemistry and natural sciences in Denmark. If you choose <b>Build a list from my goal</b>, describe your goal in 1–3 sentences. OpenCode then finds foundations for your field and university and shows you the list. You can accept it or change it.</li>
-<li>The file <code>opencode.json</code> pre-approves what the weekly scan needs, so it can run without questions. If OpenCode still asks for permission during setup, click <b>Allow</b>. This can happen if your own global OpenCode settings are stricter.</li>
+<li>OpenCode can ask for your approval during setup, for example before it copies files. Approve only commands that the GrantLattice instructions describe. Reject other requests. Do not choose <b>Allow always</b> for a command that you do not understand. The file <code>opencode.json</code> lets the weekly scan run its own steps without questions. It blocks other actions or asks you first. See the note below.</li>
 <li>OpenCode tells you the date of the next weekly scan.</li>
 <li>Then OpenCode asks if it should run the first scan now. Choose <b>Yes</b>. The first scan takes about 10–20 minutes. OpenCode shows the progress in the session while the scan runs: one line for each foundation group that is done. When the scan is done, open <code>dashboard.html</code> in your browser.</li>
 </ol>
@@ -118,6 +122,11 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 5px;border-ra
 <div class="cmd"><span id="c11">Repair the weekly scan.</span><button onclick="cp('c11',this)">Copy</button></div></div>
 <p>If you chose <b>No</b>, the dashboard stays empty until you run the first scan. Copy this command into the same session:</p>
 <div class="cmd"><span id="c2">Run the weekly scan as described in WEEKLY_SCAN.md.</span><button onclick="cp('c2',this)">Copy</button></div>
+<div class="warn"><b>Privacy and safety:</b>
+<ul><li>The weekly scan sends your search profile to your AI provider through OpenCode: your research fields, university, PhD status, planned stay, destinations and grant types. The AI provider also receives the web pages that the agents read.</li>
+<li>The AI agents read web pages that anyone can write. A page can contain hidden instructions for an AI. GrantLattice tells the agents to treat web pages as data, and <code>opencode.json</code> limits what they can do. The research agents cannot run commands or read your private files. The main session cannot fetch web pages or change the GrantLattice scripts and instructions.</li>
+<li>No protection is complete. If OpenCode asks for approval during a scan, read the request. Reject it if the GrantLattice instructions do not describe it.</li>
+<li>At the start of each scan, OpenCode checks that the GrantLattice files did not change (with <code>git status</code>, for a git clone). If they changed, the scan stops and tells you.</li></ul></div>
 </section>
 
 <section><h2>5. Use the dashboard</h2>
@@ -184,12 +193,12 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 5px;border-ra
 <p>OpenCode copies your files to a backup folder, shows you what it saved, and does not delete anything. These are the steps:</p>
 <ol>
 <li><b>Back up</b> the folders <code>data</code>, <code>state</code> and <code>reports</code>, and the files <code>settings.local.md</code> and <code>added.json</code> (an older version has it in the main folder).</li>
-<li><b>Get the new version.</b> With git: <code>git pull</code>. With the ZIP: download the new <code>GrantLattice.zip</code> from the <a href="https://github.com/MikkelAlnor/GrantLattice/releases/latest" target="_blank">latest release</a> and unzip it into a <b>new</b> folder.</li>
+<li><b>Get the new version.</b> With git: OpenCode gets the newest release tag (<code>git fetch --tags</code>). It shows you the changes (<code>git log</code> and <code>git diff --stat</code>) and asks you before it updates. Then it updates to that tag with <code>git merge --ff-only</code>. It does not use the newest commit on <code>main</code>, because that can contain changes that are not released. With the ZIP: download the new <code>GrantLattice.zip</code> from the <a href="https://github.com/MikkelAlnor/GrantLattice/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a>. Check its SHA-256 checksum as in section 3. Then unzip it into a <b>new</b> folder.</li>
 <li><b>Copy your files back</b> into the new version.</li>
-<li><b>Check.</b> Run <code>python3 validate.py</code> and <code>python3 build.py</code>. Reload <code>dashboard.html</code>.</li>
+<li><b>Check.</b> Only after the update, run <code>python3 validate.py</code> and <code>python3 build.py</code>. Reload <code>dashboard.html</code>.</li>
 <li><b>Check the automation.</b> The weekly scan must point at the folder that you use now. If you moved to a new folder, OpenCode sets up the scan again there.</li>
 </ol>
-<div class="warn"><b>Already using 1.0.0 or 1.0.1?</b> Version 1.0.2 does not keep listings in Git any more. A <code>git pull</code> deletes the old <code>data/*.json</code> files and <code>added.json</code> from your folder. Copy <code>data</code> and <code>added.json</code> to a safe place first, and copy them back after the pull.</div>
+<div class="warn"><b>Already using 1.0.0 or 1.0.1?</b> Version 1.0.2 does not keep listings in Git any more. The update deletes the old <code>data/*.json</code> files and <code>added.json</code> from your folder. Copy <code>data</code> and <code>added.json</code> to a safe place first, and copy them back after the update.</div>
 </section>
 
 <section><h2>9. What it costs</h2>
