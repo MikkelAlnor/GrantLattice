@@ -4,11 +4,11 @@
 
 GrantLattice collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) runs a weekly scan: AI agents check the foundations' websites and update your listings. GrantLattice starts with no listings. The first scan collects them for your own search profile.
 
-<p align="center"><img src="docs/preview.png" alt="GrantLattice dashboard: key numbers, upcoming deadlines, a 12-month timeline and the list of listings with filters" width="100%"></p>
+<p align="center"><img src="docs/preview.png?v=2" alt="GrantLattice dashboard: key numbers, upcoming deadlines, a 12-month timeline and the list of listings with filters" width="100%"></p>
 
 ## Quick start
 
-<p align="center"><img src="docs/quickstart.svg" alt="Quick start: 1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type 'Read SETUP.md. Configure the weekly scan.' Keep this session. 3. At the end of setup, OpenCode asks if it should run the first scan now (10–20 minutes). 4. Open dashboard.html in your browser. Then every Monday at 07:00 by default, AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session." width="100%"></p>
+<p align="center"><img src="docs/quickstart.svg?v=2" alt="Quick start: 1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type 'Read SETUP.md. Configure the weekly scan.' Keep this session. 3. At the end of setup, OpenCode asks if it should run the first scan now (10–20 minutes). 4. Open dashboard.html in your browser. Then every Monday at 07:00 by default, AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session." width="100%"></p>
 
 1. Download the project: `git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice`, or the ZIP from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest).
 2. Open the `GrantLattice` folder in the [OpenCode](https://opencode.ai) desktop app and start a new session.
