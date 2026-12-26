@@ -52,6 +52,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 | `template.html` | The dashboard template that `build.py` uses. |
 | `tests/` | Unit tests. |
 | `.github/workflows/ci.yml` | GitHub runs the unit tests on every push. |
+| `.github/dependabot.yml` | Dependabot checks each week for new versions of the GitHub Actions in `ci.yml`. |
 
 ## Other
 
@@ -59,4 +60,17 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 |---|---|
 | `docs/` | Images for the README: `logo.svg`, `preview.png` and `quickstart.svg`. |
 | `LICENSE` | The MIT License. |
+| `SECURITY.md` | How to report a security problem, and how to verify a download. |
 | `VERSION` | The version number. `CHANGELOG.md` lists the changes in each version. |
+
+## Release checklist
+
+For maintainers. Do these steps for each release. Replace `vX.Y.Z` with the new version.
+
+1. Run `python3 -m unittest discover -s tests`. All tests must pass. The CI run on GitHub must be green.
+2. Write the new version in `VERSION`. Add the changes to `CHANGELOG.md`. Commit the two files.
+3. Make an annotated tag: `git tag -a vX.Y.Z -m "vX.Y.Z"`.
+4. Build the ZIP from the tag: `git archive --format=zip --prefix=GrantLattice/ -o GrantLattice.zip vX.Y.Z`.
+5. Unpack the ZIP in a new, empty folder. Run the tests there.
+6. Calculate the checksum: `shasum -a 256 GrantLattice.zip`.
+7. Push the tag. Publish the release with `GrantLattice.zip`. Write the SHA-256 checksum in the release note.
