@@ -150,13 +150,22 @@ body.dark #net.gb .gx-list{color:#141414}
 body.nodata .layout{display:none}
 .layout{position:relative;margin-top:34px;scroll-margin-top:8px}
 .layout:focus{outline:none}
-/* controls panel: a light grey rounded box around the tabs, search, type chips and count line */
-.lpanel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px 16px}
-:root{--panel:#eaeef4}body.dark{--panel:#1a1a1a}
+/* controls panel: a white card. Its top strip (title and tabs) is grey like the number tiles in the header. */
+.lpanel{--strip:#2a2a2a;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;box-shadow:var(--shadow)}
+body.dark .lpanel{--strip:#262626}
+.lpanel .lhd,.lpanel .tabrow{background:var(--strip)}
+.lpanel .lhd{margin:0;padding:16px 22px 2px}.lpanel .lhd h2{color:#fafafa}
 .lpanel .lbar,body.dark .lpanel .lbar{position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.lpanel .cntl{margin-top:14px}
-@media(max-width:640px){.lpanel{padding:14px 14px 12px;border-radius:14px}}
-@media print{.lpanel{background:none;border-color:#ccc}}
+.lpanel .tabrow{padding:0 22px;border-bottom:1px solid rgba(255,255,255,.11)}
+.lpanel .tab{color:#b5b5b5}.lpanel .tab:hover,.lpanel .tab[aria-selected="true"]{color:#fff}
+.lpanel .tab[aria-selected="true"]:after{background:#fff}
+.lpanel .tab .tn{background:rgba(255,255,255,.1);color:#e5e5e5;box-shadow:none}
+.lpanel .tab[aria-selected="true"] .tn{background:#fff;color:#171717}
+.lpanel .tab .tn.red{background:#5b1414;color:#fecaca}
+.lpanel .btnq{color:#d4d4d4}.lpanel .btnq:hover{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
+.lpanel .sbar{padding:16px 22px 12px}.lpanel .cats{padding:0 22px}.lpanel .cntl{margin-top:14px;padding:0 22px 16px}
+@media(max-width:640px){.lpanel{border-radius:14px}.lpanel .lhd,.lpanel .tabrow{padding-left:14px;padding-right:14px}.lpanel .sbar{padding:14px 14px 10px}.lpanel .cats{padding:0 14px}.lpanel .cntl{padding:0 14px 14px}}
+@media print{.lpanel{box-shadow:none;border-color:#ccc}.lpanel .lhd,.lpanel .tabrow{background:none}.lpanel .lhd h2,.lpanel .tab[aria-selected="true"]{color:#000}}
 .lhd{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
 .lhd h2{margin:0;font-size:18px;letter-spacing:-.015em}
 /* sticky bar: tabs + search */
