@@ -10,7 +10,8 @@ if sys.version_info < (3, 8):
           "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
     sys.exit(1)
 import csv, json, os, re, shutil
-from datetime import date, datetime
+import calendar
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -217,6 +218,106 @@ def visible(rows, meta_or_settings=None):
     for r in rows:
         (hidden if hide_reason(r, p) else shown).append(r)
     return shown, hidden
+
+
+# ---------------------------------------------------------------- planned stay
+MONTH = (r"\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
+         r"sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?")
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+# "<start month> [year] – <end month> <year>" or "<month> <year>" at the end of the setting.
+STAY_DATES = re.compile(r"(?:" + MONTH + r"\s*(\d{4})?\s*(?:–|—|-|\bto\b)\s*)?" + MONTH + r"\s+(\d{4})\s*$", re.I)
+
+
+def parse_stay(text):
+    """Parse the 'Planned stay' setting. Return {place, start, end, region} or None.
+
+    Format (SETUP.md): '<country or city>, <start month year>–<end month year>'.
+    The separator can be an en dash, a hyphen or 'to'. Months are English names or abbreviations.
+    A single month ('USA, March 2027') is a stay of one month. 'March–June 2027' uses the end year for both months.
+    start is the first day of the start month, end is the last day of the end month (YYYY-MM-DD).
+    '(not specified)', text without dates and an end before the start give None.
+    """
+    t = re.sub(r"\s*\([^)]*\)\s*$", "", (text or "").strip())  # a note in brackets at the end
+    m = STAY_DATES.search(t)
+    if not m:
+        return None
+    m1, y1, m2, y2 = m.groups()
+    end_month, end_year = MONTHS.index(m2[:3].lower()) + 1, int(y2)
+    if m1:
+        start_month = MONTHS.index(m1[:3].lower()) + 1
+        start_year = int(y1) if y1 else end_year - (start_month > end_month)
+    else:
+        start_month, start_year = end_month, end_year
+    start = date(start_year, start_month, 1)
+    end = date(end_year, end_month, calendar.monthrange(end_year, end_month)[1])
+    if end < start:
+        return None
+    place = re.sub(r"\s*\b(from|in|during)$", "", t[:m.start()].strip(" ,;:–—-"), flags=re.I).strip(" ,;:")
+    return {"place": place, "start": start.isoformat(), "end": end.isoformat(), "region": region(place)}
+
+
+def stay_destination_fits(r, stay):
+    """Return True if the listing's destination fits the place of the planned stay.
+
+    It fits if the destination is empty or worldwide, if a part of the place (for example 'Boston' or 'USA'
+    in 'Boston, USA') is in the destination, or if the regions match. A European listing fits a stay in
+    any European country, and a stay in 'Europe' fits a listing in any European country. A stay without
+    a place fits every destination.
+    """
+    dest = r.get("destination") if isinstance(r.get("destination"), str) else ""
+    reg = r.get("region") or region(dest)
+    if not dest.strip() or reg == "Worldwide":
+        return True
+    parts = [p.strip().lower() for p in re.split(r",|/|;", stay.get("place") or "") if len(p.strip()) > 1]
+    if not parts:
+        return True
+    if any(re.search(r"\b" + re.escape(p) + r"\b", dest.lower()) for p in parts):
+        return True
+    want = stay.get("region") or "Unspecified"
+    return want != "Unspecified" and (reg == want or (reg == "Europe" and want in EUROPE)
+                                      or (want == "Europe" and reg in EUROPE))
+
+
+def stay_last_date(r, stay):
+    """Return the last day to apply as a date, or None if it is not known.
+
+    The next deadline is used if there is one (load() computes it for recurring listings).
+    Rolling listings with lead_time_days use the stay start minus lead_time_days.
+    Per-event listings have no single date, so they give None.
+    """
+    if r.get("deadline_type") == "per-event":
+        return None
+    if r.get("deadline"):
+        try: return date.fromisoformat(r["deadline"])
+        except (TypeError, ValueError): return None
+    days = r.get("lead_time_days")
+    if r.get("deadline_type") == "rolling" and isinstance(days, int) and not isinstance(days, bool) and days > 0:
+        return date.fromisoformat(stay["start"]) - timedelta(days=days)
+    return None
+
+
+def stay_fit(r, stay, today=None):
+    """Return how a listing fits the planned stay: "fits", "too_late", "unknown" or None.
+
+    None: there is no stay, or the destination does not fit (stay_destination_fits()).
+    "fits": the last day to apply (stay_last_date()) is today or later and on or before the stay start.
+    "too_late": the last day to apply is after the stay start. For rolling listings: today is after
+    the stay start minus lead_time_days.
+    "unknown": there is no usable date (no deadline, rolling without lead_time_days, per-event).
+    The fit never hides a listing.
+    """
+    if not stay or not stay_destination_fits(r, stay):
+        return None
+    today = today or TODAY
+    last = stay_last_date(r, stay)
+    if last is None:
+        return "unknown"
+    if last > date.fromisoformat(stay["start"]):
+        return "too_late"
+    if last >= today:
+        return "fits"
+    # A rolling date before today is too late. A fixed deadline before today has passed and the next one is unknown.
+    return "too_late" if r.get("deadline_type") == "rolling" and not r.get("deadline") else "unknown"
 
 
 def notice_days(s=None):
@@ -511,8 +612,14 @@ def main():
     for r in rows:
         why = hide_reason(r, pf)
         if why: r["hidden"] = why
+    stay = parse_stay(s.get("Planned stay"))
+    if stay:  # Without a planned stay, the listings get no stay_fit field.
+        for r in rows:
+            r["stay_fit"] = stay_fit(r, stay)
     meta = {"version": read_version(), "built": TODAY.isoformat(), "last_scan": scan["date"], **scan_meta(s, notice), "project": project_meta(s),
             "profile": [[label, s.get(k) or PROFILE_DEFAULTS.get(k, "")] for k, label in PROJECT["profile_fields"]]}
+    if stay:
+        meta["stay"] = stay
     marks = saved_marks()
     if marks:
         meta["saved_marks"] = marks
