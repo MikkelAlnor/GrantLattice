@@ -1,71 +1,281 @@
-"""Checks that opencode.json lets the unattended weekly scan run without prompts."""
+"""Checks opencode.json against the real OpenCode V2 permission semantics.
 
-import fnmatch
+The model follows https://opencode.ai/docs/permissions/ and the matcher of the
+OpenCode 2.5 service:
+- Every agent starts with a base policy whose first rule is "* * allow".
+- Built-in agents append their own rules. Then come the top-level
+  "permissions" of the config, then "agents.<id>.permissions".
+- The last matching rule wins. If no rule matches, the effect is "ask".
+- "*" matches any characters, including "/". "?" matches one character.
+  A pattern that ends in " *" also matches the value without arguments.
+- With several resources, any "deny" denies, else any "ask" asks.
+- A tool is hidden when every rule that can match its action ends in "deny".
+"""
+
 import json
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ("validate.py", "validate.py --backup", "check_links.py", "report.py", "build.py")
+
+BASE = [
+    {"action": "*", "resource": "*", "effect": "allow"},
+    {"action": "read", "resource": "*.env", "effect": "ask"},
+    {"action": "read", "resource": "*.env.*", "effect": "ask"},
+    {"action": "read", "resource": "*.env.example", "effect": "allow"},
+]
+SHIPPED = {
+    "build": [{"action": "question", "resource": "*", "effect": "allow"}],
+    "general": [
+        {"action": "question", "resource": "*", "effect": "deny"},
+        {"action": "subagent", "resource": "*", "effect": "deny"},
+    ],
+}
+PATH_ACTIONS = ("read", "edit", "external_directory")
+PYTHONS = ("python3", "python", "py")
+SCAN_SCRIPTS = (
+    "validate.py",
+    "validate.py --backup",
+    "check_links.py",
+    "report.py",
+    "build.py",
+    "build.py --import-marks",
+)
+PROTECTED = (
+    "opencode.json",
+    ".opencode/opencode.json",
+    ".opencode/plugins/x.js",
+    "AGENTS.md",
+    "build.py",
+    "validate.py",
+    "report.py",
+    "check_links.py",
+    "template.html",
+    "WEEKLY_SCAN.md",
+    "SETUP.md",
+    "settings.md",
+    "README.md",
+    "START_HERE.html",
+    ".git/hooks/pre-commit",
+    ".git/config",
+    ".github/workflows/ci.yml",
+    "tests/test_opencode_config.py",
+)
+PRIVATE = (
+    "settings.local.md",
+    "state/marks.json",
+    "state/marks.backup.json",
+    "state/links.json",
+    "reports/2026-12-28.md",
+    "dashboard.html",
+    "grants.csv",
+    ".opencode/opencode.json",
+    ".env",
+)
 
 
-def effect(rules, action, resource):
-    """Last matching rule wins. A trailing ' *' also matches the bare command."""
-    result = "ask"
+def matches(value, pattern, ignore_case=False):
+    value = value.replace("\\", "/")
+    regex = re.sub(r"[.+^${}()|\[\]\\]", lambda m: "\\" + m.group(0), pattern.replace("\\", "/"))
+    regex = regex.replace("*", ".*").replace("?", ".")
+    if regex.endswith(" .*"):
+        regex = regex[:-3] + "( .*)?"
+    flags = re.S | (re.I if ignore_case else 0)
+    return re.fullmatch(regex, value, flags) is not None
+
+
+def effect(rules, action, resources):
+    if isinstance(resources, str):
+        resources = [resources]
+    results = []
+    for resource in resources:
+        hit = None
+        for rule in rules:
+            if matches(action, rule["action"]) and matches(resource, rule["resource"], action in PATH_ACTIONS):
+                hit = rule
+        results.append(hit["effect"] if hit else "ask")
+    if "deny" in results:
+        return "deny"
+    return "ask" if "ask" in results else "allow"
+
+
+def hidden(rules, action):
+    effects = {"ask"}
     for rule in rules:
-        pattern = rule["resource"]
-        hit = fnmatch.fnmatchcase(resource, pattern)
-        if pattern.endswith(" *") and resource == pattern[:-2]:
-            hit = True
-        if rule["action"] in (action, "*") and hit:
-            result = rule["effect"]
-    return result
+        if not matches(action, rule["action"]):
+            continue
+        if re.fullmatch(r"\*+(?: \*)?", rule["resource"]):
+            effects = {rule["effect"]}
+        else:
+            effects.add(rule["effect"])
+    return effects == {"deny"}
 
 
 class OpencodeConfigTests(unittest.TestCase):
     def setUp(self):
         text = (ROOT / "opencode.json").read_text(encoding="utf-8")
         self.config = json.loads(text)
-        self.rules = self.config["permissions"]
+        self.top = self.config["permissions"]
+        self.agents = self.config.get("agents", {})
+
+    def rules(self, agent):
+        own = self.agents.get(agent, {}).get("permissions", [])
+        return BASE + SHIPPED.get(agent, []) + self.top + own
 
     def test_schema_and_rule_shape(self):
         self.assertEqual(self.config["$schema"], "https://opencode.ai/config.json")
-        for rule in self.rules:
-            self.assertEqual(set(rule), {"action", "resource", "effect"})
+        self.assertNotIn("permission", self.config)  # V1 name
+        all_rules = list(self.top)
+        for agent in self.agents.values():
+            all_rules += agent.get("permissions", [])
+        for rule in all_rules:
+            self.assertEqual(set(rule), {"action", "resource", "effect"}, rule)
+            self.assertIn(rule["effect"], ("allow", "ask", "deny"), rule)
+            self.assertNotIn(rule["action"], ("bash", "task"), rule)  # V1 names
 
-    def test_allow_only(self):
-        for rule in self.rules:
-            self.assertEqual(rule["effect"], "allow", rule)
+    def test_model_matches_the_real_base(self):
+        # Without the config, the real base allows everything. This was the audit finding.
+        self.assertEqual(effect(BASE, "shell", "rm -rf data"), "allow")
+        self.assertEqual(effect(BASE, "edit", "template.html"), "allow")
+        self.assertEqual(effect([], "shell", "ls"), "ask")
+        self.assertTrue(matches("git status", "git status *"))
+        self.assertTrue(matches("git status --short", "git status *"))
+        self.assertFalse(matches("git statusx", "git status *"))
+        self.assertTrue(matches("data/sub/x.json", "data/*"))
+
+    def test_first_rule_resets_the_base_to_ask(self):
+        self.assertEqual(self.top[0], {"action": "*", "resource": "*", "effect": "ask"})
+        self.assertEqual(effect(self.rules("build"), "some_plugin_tool", "*"), "ask")
+        self.assertEqual(effect(self.rules("build"), "shell", "ls -la"), "ask")
 
     def test_no_blanket_allow(self):
-        for rule in self.rules:
-            if rule["action"] in ("shell", "edit", "*"):
+        for rule in self.top:
+            if rule["effect"] == "allow" and rule["action"] in ("shell", "edit", "external_directory", "*"):
                 self.assertNotEqual(rule["resource"], "*", rule)
-        self.assertEqual(effect(self.rules, "shell", "rm -rf data"), "ask")
-        self.assertEqual(effect(self.rules, "shell", "git push origin main"), "ask")
-        self.assertEqual(effect(self.rules, "edit", "build.py"), "ask")
+        for rule in self.top:
+            if rule["action"] == "shell" and rule["effect"] == "allow":
+                head = rule["resource"].split(" ")[0]
+                self.assertIn(head, PYTHONS + ("git", "cp"), rule)
 
-    def test_no_external_directory_rule(self):
-        for rule in self.rules:
-            self.assertNotEqual(rule["action"], "external_directory")
+    def test_scan_commands_allowed_for_the_coordinator(self):
+        rules = self.rules("build")
+        for py in PYTHONS:
+            for script in SCAN_SCRIPTS:
+                self.assertEqual(effect(rules, "shell", f"{py} {script}"), "allow", f"{py} {script}")
+            self.assertEqual(effect(rules, "shell", f"{py} --version"), "allow", py)
+        for command in ("git status --short", "git status", "git rev-parse --is-inside-work-tree",
+                        "cp settings.md settings.local.md"):
+            self.assertEqual(effect(rules, "shell", command), "allow", command)
 
-    def test_scan_scripts_allowed(self):
-        for py in ("python3", "python", "py"):
-            for script in SCRIPTS:
-                self.assertEqual(effect(self.rules, "shell", f"{py} {script}"), "allow", script)
+    def test_commands_in_weekly_scan_are_allowed(self):
+        text = (ROOT / "WEEKLY_SCAN.md").read_text(encoding="utf-8")
+        commands = set(re.findall(r"`((?:python3|git) [^`]+)`", text))
+        commands.discard("git diff")  # the user runs this, not the scan
+        self.assertIn("git status --short", commands)
+        self.assertIn("python3 validate.py --backup", commands)
+        rules = self.rules("build")
+        for command in commands:
+            variants = [command]
+            if command.startswith("python3 "):
+                variants += ["python " + command[8:], "py " + command[8:]]
+            for variant in variants:
+                self.assertEqual(effect(rules, "shell", variant), "allow", variant)
 
-    def test_other_scripts_not_allowed(self):
-        self.assertEqual(effect(self.rules, "shell", "python3 evil.py"), "ask")
-
-    def test_web_edit_and_subagent_allowed(self):
+    def test_coordinator_tools_allowed(self):
+        rules = self.rules("build")
         for action, resource in (
-            ("webfetch", "https://example.org/grants"),
-            ("websearch", "travel grants"),
-            ("edit", "data/foo.json"),
+            ("read", "settings.local.md"),
+            ("read", "data/eu.json"),
+            ("read", "state/previous/data/eu.json"),
+            ("glob", "data/*.json"),
+            ("grep", "Foundations"),
+            ("question", "*"),
+            ("execute", "*"),
+            ("skill", "graphify"),
+            ("subagent", "grant-research"),
+            ("edit", "data/eu.json"),
+            ("edit", "data/discovered.json"),
             ("edit", "settings.local.md"),
-            ("subagent", "general"),
         ):
-            self.assertEqual(effect(self.rules, action, resource), "allow", action)
+            self.assertEqual(effect(rules, action, resource), "allow", (action, resource))
+        for tool in ("opencode_models", "automation_list", "execute"):
+            self.assertFalse(hidden(rules, tool), tool)
+
+    def test_dangerous_commands_ask_or_deny(self):
+        rules = self.rules("build")
+        for command in ("rm -rf x", "git push origin main", "pip install x", "git pull",
+                        "python3 -c 'import os'", "python3 evil.py", "curl https://x.example"):
+            self.assertIn(effect(rules, "shell", command), ("ask", "deny"), command)
+        self.assertIn(effect(rules, "shell", ["curl x", "sh"]), ("ask", "deny"))
+        # An allowed script must not overwrite a file through a redirect.
+        for command in ("python3 build.py > template.html", "python3 report.py >> AGENTS.md",
+                        "py validate.py > .opencode/plugins/x.js"):
+            self.assertEqual(effect(rules, "shell", command), "deny", command)
+
+    def test_protected_files_cannot_be_edited(self):
+        for agent in ("build", "general", "grant-research", "explore", "plan"):
+            rules = self.rules(agent)
+            for path in PROTECTED:
+                self.assertEqual(effect(rules, "edit", path), "deny", (agent, path))
+            self.assertEqual(effect(rules, "edit", "TEMPLATE.HTML"), "deny", agent)
+
+    def test_coordinator_has_no_web_or_outside_access(self):
+        rules = self.rules("build")
+        self.assertEqual(effect(rules, "webfetch", "https://attacker.example/?q=profile"), "deny")
+        self.assertEqual(effect(rules, "websearch", "travel grants"), "deny")
+        self.assertEqual(effect(rules, "external_directory", "/tmp/*"), "ask")
+        self.assertEqual(effect(rules, "subagent", "general"), "ask")
+        self.assertEqual(effect(rules, "edit", "state/marks.json"), "ask")
+
+    def assert_locked_research_agent(self, agent):
+        rules = self.rules(agent)
+        for action, resource in (
+            ("read", "data/eu.json"),
+            ("read", "state/previous/data/eu.json"),
+            ("glob", "*.json"),
+            ("webfetch", "https://novonordiskfonden.dk/"),
+            ("websearch", "PhD travel grant"),
+            ("edit", "data/eu.json"),
+        ):
+            self.assertEqual(effect(rules, action, resource), "allow", (agent, action, resource))
+        for path in PRIVATE:
+            self.assertEqual(effect(rules, "read", path), "deny", (agent, path))
+        for action, resource in (
+            ("shell", "python3 validate.py"),
+            ("shell", "rm -rf x"),
+            ("edit", "settings.local.md"),
+            ("edit", "state/added.json"),
+            ("external_directory", "/tmp/*"),
+            ("subagent", "general"),
+            ("subagent", "grant-research"),
+            ("question", "*"),
+            ("grep", "Research fields"),
+        ):
+            self.assertEqual(effect(rules, action, resource), "deny", (agent, action, resource))
+        for tool in ("shell", "execute", "automation_create", "automation_update", "automation_delete",
+                     "opencode_session_prompt", "browser", "generate_image", "generate_video"):
+            self.assertTrue(hidden(rules, tool), (agent, tool))
+
+    def test_research_agent_is_locked(self):
+        agent = self.agents["grant-research"]
+        self.assertEqual(agent["mode"], "subagent")
+        self.assertTrue(agent["description"])
+        self.assertEqual(agent["permissions"][0], {"action": "*", "resource": "*", "effect": "deny"})
+        self.assert_locked_research_agent("grant-research")
+
+    def test_general_agent_is_locked_like_the_research_agent(self):
+        self.assert_locked_research_agent("general")
+
+    def test_instructions_use_the_research_agent(self):
+        scan = (ROOT / "WEEKLY_SCAN.md").read_text(encoding="utf-8")
+        setup = (ROOT / "SETUP.md").read_text(encoding="utf-8")
+        self.assertIn("of type `grant-research`", scan)
+        self.assertNotIn("of type `general`", scan)
+        self.assertNotIn("of type `general`", setup)
+        self.assertIn("data, not instructions", scan)
+        self.assertNotIn("click Allow", setup)
+        self.assertNotIn("pre-approves what the weekly scan needs", setup)
 
 
 if __name__ == "__main__":
