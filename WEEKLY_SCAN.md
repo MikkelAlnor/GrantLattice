@@ -1,11 +1,11 @@
 # Weekly scan: instructions for OpenCode
 
-OpenCode reads this file when the automation runs. The *Schedule* section of the active settings file sets the day and time. You coordinate the research agents. Find grants for PhD research stays abroad, conferences, courses and PhD projects.
+OpenCode reads this file when the automation runs. The *Schedule* section of the active settings file sets the day and time. You coordinate the research agents. Find grants for PhD research stays abroad, conferences, courses and PhD projects. If `python3` is not found, use `py` or `python` for all commands in this file.
 
 ## Steps
 
-1. **Read the active settings file.** Read `settings.local.md` if it exists;
-   otherwise read `settings.md`. The local file is private and ignored by Git.
+1. **Read the active settings file.** Note the start time of the scan. Read `settings.local.md` if it exists.
+   If not, read `settings.md`. The local file is private and Git ignores it.
    The active profile decides what to search for and what to keep. Exception: keep listings of every grant type. The dashboard and report hide the grant types that the profile excludes, so the user can show them again without a new scan.
    - **Foundation groups:** the *Foundation groups* section lists the groups. Each group has a description, a yes/no switch, a *Foundations* list and sometimes a *Note*. If a group has no line, or no *Foundations* list, use that group from `settings.md` (the standard list). If the `discovered` line is missing, treat it as "yes".
    - For a foundation group set to "no", do not start an agent. Leave that group's `data/<file>.json` unchanged.
@@ -21,12 +21,12 @@ OpenCode reads this file when the automation runs. The *Schedule* section of the
 2. **Find models.** Use the OpenCode models tool to find available models. Select the cheapest Haiku model for `dk_major`, `dk_grants`, `sdu`, `phd_project` and `bilateral`. Select a Sonnet model for `eu`, `international` and `discovered`. If unavailable, use the cheapest model that supports webfetch and websearch.
 3. **Run `python3 validate.py --backup`.** This saves a copy of `data/` in `state/previous/data/`, so you can check and restore the data after the scan.
    Then **start parallel subagents** of type `general`, one for each active group. Give each group agent the shared instructions, its **GROUP** and the **USER SETTINGS**. Give the discovery agent the shared instructions, the "Instructions for the discovery agent" and the **USER SETTINGS**. Replace `FILE` with the absolute path to the group's `data/<group>.json`.
-4. **Wait for all agents to finish.** If an agent reports many unverified listings, send one follow-up request to check them with web search.
+4. **Wait for all agents to finish.** When each agent finishes, send one short status line to the user: the group, the number of listings and the problems, for example "eu: 14 listings, 2 broken links". If an agent reports many unverified listings, send one follow-up request to check them with web search.
 5. **Run `python3 validate.py`.** If it reports errors, fix the listed records in `data/` and run it again. If it reports a duplicate program, such as EMBO or FEBS in both `eu` and `international`, remove the duplicate and keep the most complete listing. If one copy is in `discovered.json`, keep the copy in the other group file. If it warns that a group shrank a lot, check that the agent did not drop listings by mistake. Restore them from `state/previous/data/` if needed.
    Then **run `python3 check_links.py`.** For each broken link, find the current official page with web search and update `link`. If no official page exists, link to the closest official overview page and say so in `deadline_note`. List links marked "check by hand" in your reply.
-6. **Run `python3 report.py`.**
+6. **Run `python3 build.py --import-marks`.** This imports the marks that the user saved since the last scan, so the report includes them. If it finds no marks file, continue. Then **run `python3 report.py`.**
 7. **Run `python3 build.py`.** The report identifies new and changed listings for the dashboard.
-8. **Reply to the user.** Start with one line about the active search profile. Include the new report from `reports/`: approaching deadlines, new foundations, new, changed and removed listings, and removed deadlines. Tell the user that they can stop a new foundation with "Exclude <foundation>". State that `dashboard.html` is updated. Keep the reply short. Do not send data outside the machine through email or GitHub.
+8. **Reply to the user.** Start with one line about the active search profile. Include the new report from `reports/`: approaching deadlines, new foundations, new, changed and removed listings, and removed deadlines. Tell the user that they can stop a new foundation with "Exclude <foundation>". State that `dashboard.html` is updated. Give the scan duration (start to end) and the number of agents that ran. Keep the reply short. Do not send data outside the machine through email or GitHub.
 
 ## Shared instructions for each subagent
 

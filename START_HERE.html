@@ -34,6 +34,7 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 <li>An OpenCode setup with access to AI models that can search the web. For example, connect an Anthropic account or subscription in OpenCode. Another provider with web search also works. The weekly scan uses a small model (such as Claude Haiku) and a mid-size model (such as Claude Sonnet). See section 9 for the cost.</li>
 <li>Python 3.8 or newer. Check with <code>python3 --version</code>. Current macOS versions do not always include Python. Install it from <a href="https://www.python.org/downloads/" target="_blank">python.org</a> if needed. You do not need Python packages.</li>
 <li>The project files (see section 3).</li></ul>
+<div class="note"><b>Windows:</b> Write <code>py</code> or <code>python</code> instead of <code>python3</code>, for example <code>py --version</code>. GrantLattice allows all three commands.</div>
 <div class="warn"><b>CAUTION:</b> Use OpenCode, not Claude Code. The weekly scan works only in OpenCode.</div>
 </section>
 
@@ -46,6 +47,9 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 </ol>
 <p><b>Option B: git clone</b></p>
 <div class="cmd"><span id="c0">git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice</span><button onclick="cp('c0',this)">Copy</button></div>
+<div class="note"><b>Windows:</b>
+<ul><li>A double-click on the ZIP file only shows its content. Right-click the file and choose <b>Extract All</b>.</li>
+<li>A path such as <code>~/GrantLattice</code> means <code>C:\Users\&lt;name&gt;\GrantLattice</code>.</li></ul></div>
 </section>
 
 <section><h2>4. Set up in OpenCode (one time, approximately 5 minutes)</h2>
@@ -60,9 +64,10 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 <li>Choose a foundation list. The <b>standard list</b> is made for biochemistry and natural sciences in Denmark. If you choose <b>Build a list from my goal</b>, describe your goal in 1–3 sentences. OpenCode then finds foundations for your field and university and shows you the list. You can accept it or change it.</li>
 <li>The file <code>opencode.json</code> pre-approves what the weekly scan needs, so it can run without questions. If OpenCode still asks for permission during setup, click <b>Allow</b>. This can happen if your own global OpenCode settings are stricter.</li>
 <li>OpenCode tells you the date of the next weekly scan.</li>
-<li>Then OpenCode asks if it should run the first scan now. Choose <b>Yes</b>. The first scan takes about 10–20 minutes. When it is done, open <code>dashboard.html</code> in your browser.</li>
+<li>Then OpenCode asks if it should run the first scan now. Choose <b>Yes</b>. The first scan takes about 10–20 minutes. OpenCode shows the progress in the session while the scan runs: one line for each foundation group that is done. When the scan is done, open <code>dashboard.html</code> in your browser.</li>
 </ol>
-<div class="note"><b>NOTE:</b> Keep this session. OpenCode sends the weekly report to it.</div>
+<div class="note"><b>NOTE:</b> Keep this session. OpenCode sends the weekly report to it. If you lose the session, or if you move to a new computer or folder, open the <code>GrantLattice</code> folder in OpenCode. Start a new session and write:
+<div class="cmd"><span id="c11">Repair the weekly scan.</span><button onclick="cp('c11',this)">Copy</button></div></div>
 <p>If you chose <b>No</b>, the dashboard stays empty until you run the first scan. Copy this command into the same session:</p>
 <div class="cmd"><span id="c2">Run the weekly scan as described in WEEKLY_SCAN.md.</span><button onclick="cp('c2',this)">Copy</button></div>
 </section>
@@ -74,8 +79,8 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 <tr><td>Filter</td><td>Filter the list by foundation, country, field, time range or category.</td></tr>
 <tr><td>Track updates</td><td>Choose <b>New/changed only</b>. <code>NEW</code> means added in the latest scan. <code>CHANGED DEADLINE</code> means a deadline was added or changed.</td></tr>
 <tr><td>Keep a shortlist</td><td>Click ☆ on a listing to mark it <b>Interested</b>. Or open a listing and click <b>Interested</b>, <b>Applied</b> or <b>Skip</b>. Write a note in the listing. Use <i>My status</i> to filter.</td></tr>
-<tr><td>Save your marks</td><td>The marks and notes are saved in your browser. Clearing the browser data deletes them. To keep them, click <b>Save my marks</b>. Put the file in the <code>GrantLattice</code> folder with the name <code>state/marks.json</code>. After the next dashboard rebuild, the marks also show in other browsers. <b>Load my marks</b> merges a saved file into your browser. When 3 or more listings have marks that are not saved to a file yet, the dashboard reminds you. The weekly report lists your shortlist.</td></tr>
-<tr><td>Export</td><td>Filter the list. Then click <b>Export CSV</b> for Excel, or <b>Add to calendar</b> for a calendar file (<code>.ics</code>). The calendar file has one event for each listing with a known deadline, with a reminder 7 days before. Open the file in your calendar app.</td></tr>
+<tr><td>Save your marks</td><td>The marks and notes are saved in your browser. Clearing the browser data deletes them. To keep them, click <b>Save my marks</b>. Then write in the session: <i>"Import my marks."</i> OpenCode finds the newest saved file in your Downloads folder or in the <code>GrantLattice</code> folder. It adds the marks to <code>state/marks.json</code> and rebuilds the dashboard. If a listing has marks in both files, the newer marks stay. OpenCode keeps a copy of the old file in <code>state/marks.backup.json</code>. The marks then also show in other browsers. You can also move the file yourself: put it in the <code>GrantLattice</code> folder with the name <code>state/marks.json</code>. <b>Load my marks</b> merges a saved file into your browser. When 3 or more listings have marks that are not saved to a file yet, the dashboard reminds you. The weekly scan also imports saved marks, so the weekly report lists your shortlist.</td></tr>
+<tr><td>Export</td><td>Filter the list. Then click <b>Export CSV</b> for Excel, or <b>Add to calendar</b> for a calendar file (<code>.ics</code>). The calendar file has one event for each listing with a known deadline. Each event has a reminder before the deadline. The <b>Notice (days)</b> setting gives the number of days (30 by default). To change it, write in the session, for example: <i>"Warn me 60 days before a deadline."</i> Open the file in your calendar app.</td></tr>
 <tr><td>Hidden by profile</td><td>Listings that your search profile excludes stay in your data, but the dashboard hides them. Click <b>Show</b> to display them again.</td></tr>
 <tr><td>Deadline badges</td><td>A <b>recurring</b> badge means that the same dates repeat each year. A <b>rolling</b> badge means that you can apply at any time, for example some days before your trip. These listings have no single fixed deadline.</td></tr>
 <tr><td>Read the report</td><td>Open the OpenCode session. Or open the folder <code>reports</code>.</td></tr>
@@ -116,13 +121,14 @@ code{background:#eef1f4;padding:1px 5px;border-radius:4px}
 <tr><td>The dashboard did not change after a scan</td><td>Reload the open browser tab. The browser does not update a page that is already open.</td></tr>
 <tr><td>The weekly scan did not run</td><td>The computer and OpenCode must be on at the scan time (Monday at 07:00 by default). If they were off, the missed scan runs the next time you start OpenCode.</td></tr>
 <tr><td>No report in the session</td><td>Use the session where you ran the setup. Or open the folder <code>reports</code>.</td></tr>
+<tr><td>I lost the session, or I moved to a new computer or folder</td><td>Open the <code>GrantLattice</code> folder in OpenCode. Start a new session and write: <i>"Repair the weekly scan."</i> OpenCode creates the weekly scan again in this session. It asks you before it pauses or deletes the old weekly scan.</td></tr>
 </table>
 </section>
 
 <section><h2>8. Update GrantLattice</h2>
 <p>A new version can change the scripts, the dashboard and the instructions. Your listings, search profile and reports are your own files. Back them up before you update.</p>
 <p>The easy way: open your GrantLattice folder in OpenCode and write:</p>
-<div class="cmd"><span id="c9">Update GrantLattice.</span><button onclick="cp('c9',this)">Copy</button></div>
+<div class="cmd"><span id="c10">Update GrantLattice.</span><button onclick="cp('c10',this)">Copy</button></div>
 <p>OpenCode copies your files to a backup folder, shows you what it saved, and does not delete anything. These are the steps:</p>
 <ol>
 <li><b>Back up</b> the folders <code>data</code>, <code>state</code> and <code>reports</code>, and the files <code>settings.local.md</code> and <code>added.json</code> (an older version has it in the main folder).</li>

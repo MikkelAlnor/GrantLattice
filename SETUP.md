@@ -13,7 +13,7 @@ GrantLattice finds grants for PhD research stays abroad, conferences, courses an
 7. At the end of setup, OpenCode asks if it should run the first scan now. GrantLattice starts with no listings. The first scan collects them (about 10–20 minutes).
 8. Open `dashboard.html` in your browser.
 
-Requirements: Python 3.8 or newer and an OpenCode model with web search. Current macOS versions do not always include Python. Check with `python3 --version` and install Python from [python.org](https://www.python.org/downloads/) if needed. No Python packages are required.
+Requirements: Python 3.8 or newer and an OpenCode model with web search. Current macOS versions do not always include Python. Check with `python3 --version` and install Python from [python.org](https://www.python.org/downloads/) if needed. No Python packages are required. On Windows, use `py` or `python` instead of `python3`, and right-click the ZIP archive and choose **Extract All** (a double-click only shows its content). A path such as `~/GrantLattice` means `C:\Users\<name>\GrantLattice`.
 
 ## What the automation does
 
@@ -28,6 +28,10 @@ OpenCode:
 
 The computer and OpenCode must be on. A missed scan runs when OpenCode next starts.
 
+The automation belongs to the session that creates it. If you lose this session, or if you move to a new computer or folder, open the project folder in OpenCode, start a new session and write: "Repair the weekly scan."
+
+To keep your shortlist marks, click **Save my marks** in the dashboard. Then write in the session: "Import my marks."
+
 **Cost:** The scan runs up to 8 research agents in parallel: 5 on a small model (such as Claude Haiku) and 3 on a mid-size model (such as Claude Sonnet). A real scan with 7 agents, before the search for new foundations existed, used about 1.8 million cached input tokens, 0.3 million cache-write tokens and 30,000 output tokens. The agent that looks for new foundations adds to this. The coordinating session adds more. With pay-as-you-go API pricing, a weekly scan costs roughly USD 1–3. It costs more if the coordinating session uses a large model. The first scan can cost more, because it builds every list from scratch. With a subscription plan, the scan counts toward the usage limits of the plan. These numbers are estimates. The usage page of the provider shows the real cost.
 
 ## Change the search
@@ -38,14 +42,16 @@ Write your changes in the session. Examples:
 - "Notify me 60 days before each deadline."
 - "Build a new foundation list. My goal: a 6-month stay in a structural biology lab in the USA."
 
-OpenCode updates the active settings file. If `settings.local.md` exists, it is used
-for the private profile; otherwise `settings.md` is used. The local file is
-ignored by Git. The changes apply from the next scan. You can see the current
+OpenCode updates the active settings file. If `settings.local.md` exists, OpenCode
+uses it for the private profile. If not, OpenCode uses `settings.md`. Git ignores
+the local file. The changes apply from the next scan. You can see the current
 settings in the active file and at the top of `dashboard.html`.
 
 ## Instructions for the OpenCode agent: configure the scan
 
 The project ships `opencode.json`. It pre-approves what the weekly scan needs: the GrantLattice scripts, web pages and web search, subagents, and edits to `data/` and `settings.local.md`. So the scan can run unattended. OpenCode loads it when it opens the project and reloads it when the file changes. If OpenCode still asks for permission during setup, tell the user to click Allow. This can happen if the user's own global OpenCode settings are stricter.
+
+If `python3` is not found, use `py` or `python` for all commands in this file. `opencode.json` allows all three.
 
 1. Run `python3 validate.py` in the project folder. A new installation prints "No listings yet". This is normal. If it reports errors, fix the data before continuing.
 2. Run `python3 build.py`. With no listings, the dashboard shows "No listings yet" and the command for the first scan.
@@ -58,7 +64,7 @@ The project ships `opencode.json`. It pre-approves what the weekly scan needs: t
      - If the user selects "Build a list from my goal", ask: "Describe your goal in 1–3 sentences. Example: I need funding for a 3-month stay in a structural biology lab in Germany in 2027."
    - Should the search scope be narrow, normal or broad?
    - Optional: On which day and at what time should the weekly scan run? The default is Monday at 07:00 in your time zone.
-4. If `settings.local.md` does not exist, copy `settings.md` to `settings.local.md`. Write the answers into `settings.local.md`, and update its *Last changed* date. This file contains private, user-specific preferences; do not upload or commit it. Map the answers to the settings lines like this:
+4. If `settings.local.md` does not exist, copy `settings.md` to `settings.local.md`. Write the answers into `settings.local.md`, and update its *Last changed* date. This file contains private, user-specific preferences. Do not upload or commit it. Map the answers to the settings lines like this:
 
    | Answer | Settings line |
    | --- | --- |
@@ -173,5 +179,27 @@ Use these steps when the user says "Update GrantLattice." Never delete the user'
    - **ZIP:** tell the user to download `GrantLattice.zip` from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest) and unzip it into a **new** folder. Do not unzip over the old folder. Ask for the path of the new folder, and do the next steps there.
 5. Copy the user files back from the backup into the project folder: `data/`, `state/`, `settings.local.md` and `reports/`. If the backup has `added.json` and `state/added.json` is missing, copy `added.json` into `state/`. Do not overwrite a newer file without asking. If `data/` in the project folder already has files, ask first.
 6. Run `python3 validate.py`. Fix errors in the data before you continue. Then run `python3 build.py`. Tell the user to reload `dashboard.html`.
-7. Check the automation. List the automations (`automation.list`). Find "Weekly scan – GrantLattice". It must belong to a session in the project folder that the user uses now. If the user moved to a new folder (ZIP update), the old automation points at the old folder. Create the automation again in the new folder as in the setup steps above, and ask the user if the old one should be paused or deleted. Do not delete it without asking.
+7. Check the automation. Follow "Instructions for the OpenCode agent: repair the weekly scan" below. If the user moved to a new folder (ZIP update), the old automation points at the old folder.
 8. Tell the user which version is installed (the `VERSION` file and the dashboard footer), where the backup is, and that they can delete the backup when everything works. Mention `CHANGELOG.md`.
+
+## Instructions for the OpenCode agent: repair the weekly scan
+
+Use these steps when the user says "Repair the weekly scan." This is for a lost session, a new computer or a moved project folder. Never delete an automation without asking the user.
+
+1. Find the project folder (the folder with `SETUP.md`). Read the Schedule section of the active settings file.
+2. List the automations with `automation.list`. Find every automation with the name "Weekly scan – GrantLattice".
+3. Check each one. It must belong to the current session, and the current session must be in the current project folder.
+   - If one belongs to the current session: compare its cron and `tz` with the Schedule section. If they differ, update it with `automation.update`. Do not create another one. Go to step 6.
+   - If none belongs to the current session: go to step 4. This includes an automation in another session, an automation in another folder, and no automation at all.
+4. Create the automation again in the current session with `automation.create` in Code Mode. Use the same name, trigger and prompt as in setup step 6. Build the cron from the Schedule section with the same rules.
+5. If an old automation exists, show its schedule and its session or folder. Ask the user what to do with it. Use the question tool if available. Options: "Pause the old weekly scan (recommended)", "Delete the old weekly scan" and "Keep it". Tell the user that two active automations run two scans. Pause or delete only after the user answers.
+6. Confirm the next scan time as in setup step 7. Tell the user to keep this session, because the automation sends its prompt to it.
+7. If `data/` has no listings (for example on a new computer), tell the user to copy `data/`, `state/`, `settings.local.md` and `reports/` from the old folder. Otherwise, offer the first scan as in setup step 8.
+
+## Instructions for the OpenCode agent: import marks
+
+Use these steps when the user says "Import my marks." The user first clicks **Save my marks** in the dashboard. The browser saves a file such as `grantlattice-marks.json` in the Downloads folder.
+
+1. Run `python3 build.py --import-marks` in the project folder. It finds the newest `grantlattice-marks*.json` file in the Downloads folder and in the project folder. It merges the file into `state/marks.json`, keeps a backup in `state/marks.backup.json` and builds the dashboard.
+2. Tell the user what the command printed: the file that it used and the number of marks. If it found no file, tell the user to click **Save my marks** in the dashboard first and then ask again.
+3. Tell the user to reload `dashboard.html`.
