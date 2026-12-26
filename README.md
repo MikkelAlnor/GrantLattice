@@ -17,7 +17,7 @@ GrantLattice collects grants that PhD students can apply for and shows them in a
 5. Say yes when OpenCode asks to run the first scan (10–20 minutes).
 6. Open `dashboard.html` in your browser.
 
-You need the OpenCode desktop app with a model that can search the web, and Python 3.8 or newer. **Read [`START_HERE.html`](START_HERE.html) for the full guide.**
+You need the OpenCode desktop app with a model that can search the web, and Python 3.8 or newer. On Windows, use `py` or `python` instead of `python3`. If you lose the session, or move to a new computer or folder, write "Repair the weekly scan." in a new session. **Read [`START_HERE.html`](START_HERE.html) for the full guide.**
 
 ## What you get
 
@@ -26,7 +26,7 @@ You need the OpenCode desktop app with a model that can search the web, and Pyth
 | **Upcoming deadlines** | The next five deadlines as cards. A strip above them shows the deadlines in the next 30 days, the new and changed listings, and the total. Click a number to filter the list. |
 | **12-month timeline and bubble chart** | One dot per listing on the timeline. Open *Groups and overview* to see the bubble chart, which groups the foundations by category or destination. Click a group to see all foundation names. An *At a glance* card sums up the listings shown. |
 | **Searchable list** | Search and filter by foundation, country, field, time range or category. Each listing links to the official website. Export the selection to CSV or to a calendar file (`.ics`). |
-| **Your shortlist** | Mark listings as Interested, Applied or Skip, and add notes. Save your marks to `state/marks.json` to keep them. The dashboard reminds you when marks are not saved yet. |
+| **Your shortlist** | Mark listings as Interested, Applied or Skip, and add notes. To keep them, click *Save my marks* and write "Import my marks." in your OpenCode session. OpenCode adds them to `state/marks.json`. The dashboard reminds you when marks are not saved yet. |
 | **What changed** | `NEW` and `CHANGED DEADLINE` badges show what the latest scan changed. |
 | **Deadline types** | Badges show listings with recurring or rolling deadlines. |
 | **Search profile** | The 🔎 *Search profile* button in the header shows the search your listings follow. |
@@ -58,6 +58,7 @@ Users do not need these scripts. OpenCode runs them.
 | Script | Purpose |
 |---|---|
 | `python3 build.py` | Builds `dashboard.html` and `grants.csv` from `data/`. |
+| `python3 build.py --import-marks` | Merges the newest saved marks file from the Downloads folder or the project folder into `state/marks.json`. Then builds the dashboard. |
 | `python3 report.py` | Compares `data/` with the last snapshot and writes the report to `reports/`. |
 | `python3 validate.py` | Checks the data files. `--backup` saves a copy before a scan. |
 | `python3 check_links.py` | Checks that every link still opens. |
