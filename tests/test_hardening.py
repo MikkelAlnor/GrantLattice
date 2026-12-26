@@ -65,8 +65,8 @@ class HardeningTests(unittest.TestCase):
         rows, out = self.run_in_root(build.load)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["source_file"], "a")
-        self.assertIn("data/a.json", out)
-        self.assertIn("data/b.json", out)
+        self.assertIn("is in both data/a.json and data/b.json. The copy in data/b.json is left out.", out)
+        self.assertNotIn("appears twice", out)
 
     def test_load_warns_about_unreadable_json(self):
         (self.root / "data" / "bad.json").write_text("{nope", encoding="utf-8")

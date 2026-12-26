@@ -60,7 +60,7 @@ Users do not need these scripts. OpenCode runs them.
 | `python3 build.py` | Builds `dashboard.html` and `grants.csv` from `data/`. |
 | `python3 build.py --import-marks` | Merges the newest saved marks file from the Downloads folder or the project folder into `state/marks.json`. Then builds the dashboard. |
 | `python3 report.py` | Compares `data/` with the last snapshot and writes the report to `reports/`. |
-| `python3 validate.py` | Checks the data files. `--backup` saves a copy before a scan. |
+| `python3 validate.py` | Checks the data files and the settings. `--backup` saves a copy before a scan. |
 | `python3 check_links.py` | Checks that every link still opens. |
 
 See [`FILES.md`](FILES.md) for the file overview. The listing schema is in [`WEEKLY_SCAN.md`](WEEKLY_SCAN.md). `settings.md` holds the default search profile, the standard foundation list and the definition of the search scope. Scripts use `settings.local.md` instead when it exists. The version number is in `VERSION`, and `CHANGELOG.md` lists the changes.

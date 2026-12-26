@@ -177,8 +177,12 @@ class PipelineTests(unittest.TestCase):
     def test_load_handles_duplicates_and_past_deadlines(self):
         row = self.record(deadline="2026-12-31")
         self.write_data([row, row])
-        with patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", self.today):
+        out = io.StringIO()
+        with patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", self.today), \
+                contextlib.redirect_stdout(out):
             rows = build.load()
+        self.assertEqual(out.getvalue().strip(), "WARNING: Example Foundation - Research visit appears twice in "
+                                                 "data/example.json. The second copy is left out.")
         self.assertEqual(len(rows), 1)
         self.assertIsNone(rows[0]["deadline"])
         self.assertIn("(listed as 2026-12-31)", rows[0]["deadline_note"])

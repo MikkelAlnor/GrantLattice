@@ -150,6 +150,33 @@ class SettingsCheckTests(unittest.TestCase):
         self.assertIn("The group 'eu' is set to 'maybe'. Use yes or no.", warning)
         self.assertEqual(self.one("Foundation groups", "- **eu** (European programs): No"), [])
 
+    def test_group_names_are_fixed(self):
+        warnings = self.one("Foundation groups", "- **dk_majr** (major Danish foundations): yes")
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("'dk_majr' is not a foundation group.", warnings[0])
+        self.assertIn("Did you mean 'dk_major'?", warnings[0])
+        warning = self.one("Foundation groups", "- **zebras** (zoo funds): no")[0]
+        self.assertIn("The group names are fixed: dk_major,", warning)
+        self.assertNotIn("Did you mean", warning)
+        # An unknown name with a bad value gives both warnings.
+        self.assertEqual(len(self.one("Foundation groups", "- **dk_majr** (x): maybe")), 2)
+        for name in validate.GROUPS:
+            self.assertEqual(self.one("Foundation groups", f"- **{name}** (description): yes"), [], name)
+
+    def test_build_prints_settings_warnings_once_and_still_builds(self):
+        import build
+        (self.root / "data").mkdir()
+        shutil.copy(ROOT / "template.html", self.root)
+        self.check(GOOD.replace("**Search scope:** broad", "**Search scope:** wide"))
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(build, "ROOT", self.root), patch.object(sys, "argv", ["build.py"]), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            build.main()
+        self.assertEqual(err.getvalue().count("SETTINGS WARNING: settings.md line"), 1, err.getvalue())
+        self.assertIn("Search scope is 'wide'.", err.getvalue())
+        self.assertNotIn("SETTINGS WARNING", out.getvalue())
+        self.assertTrue((self.root / "dashboard.html").exists())
+
     def test_yes_no_settings(self):
         warning = self.one("What to include", "- **Internal university funds:** sometimes")[0]
         self.assertIn("'Internal university funds' is 'sometimes'. Use yes or no.", warning)
