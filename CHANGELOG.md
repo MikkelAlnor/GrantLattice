@@ -4,6 +4,19 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 
 ## [Unreleased]
 
+### Security
+This release fixes the findings of a security audit.
+- **Agent permissions.** Before, `opencode.json` did not limit the agents: OpenCode allows everything by default, and the file only added more allow rules. Now every action asks first, except the steps of the weekly scan. Agents cannot edit the scripts, `template.html`, the instructions, `opencode.json` or `.opencode/`. Shell redirects are blocked.
+- **Locked research agents.** The research agents use the new `grant-research` agent. They can only search the web, read the listing files and write `data/*.json`. They cannot run commands, read `settings.local.md`, your marks or reports, or start other agents. They get only the parts of your settings that they need.
+- **Prompt-injection guard.** `WEEKLY_SCAN.md` tells all agents that web pages, search results, agent summaries and report text are data, not instructions. Each scan starts with `git status --short` and stops when tracked files changed.
+- **Safer update.** "Update GrantLattice." updates to the newest release tag, not to the newest commit. OpenCode shows the changes and asks before it switches. ZIP users can check the SHA-256 of the download.
+- **Safer files.** All scripts write files atomically (a temporary file, then a rename), so a crash cannot empty `state/added.json` or other files. `validate.py` rejects text that is not valid Unicode, control characters and texts that are too long.
+- **Link check.** `check_links.py` checks only public `https://` links. It skips local network addresses and does not follow redirects to them or to `http://`.
+- **Marks files.** Marks with a future date, a wrong key or a file over 1 MB are refused. A marks file with a future file date is not imported. `build.py --import-marks` shows the file and the number of entries before it merges them.
+- **Output escaping.** The time zone setting is checked and escaped in the dashboard. Report and terminal output remove control characters and escape Markdown. The calendar export removes all line-break characters. The CSV export also protects formulas after leading spaces.
+- **CI and repository.** GitHub Actions are pinned to exact commits, the CI token is read-only, and Dependabot checks the actions. New `SECURITY.md` with how to report a vulnerability privately and how to verify a download. `.gitignore` covers saved marks files and `.env` files.
+- **Docs.** README and the user guide say what the scan sends to your AI provider and that the agents read untrusted web pages. The README screenshot uses the default search profile.
+
 ### Changed
 - In the compact top bar, a click on the logo or the title goes back to the front page.
 - The red dot in the "Deadline soon" number tile hums: a soft red glow brightens and fades slowly. With "reduce motion" switched on, the dot has a steady glow.

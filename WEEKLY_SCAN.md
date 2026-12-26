@@ -103,6 +103,11 @@ If the source does not state a schedule, leave out `deadline_type`. Never guess 
 
 `last_checked` is optional. It is the date when you last checked the listing on the official website. Use a `YYYY-MM-DD` string. Set it to today's date for each listing that you checked on the official website. Keep the old value for a listing that you did not check. Never use a future date. The dashboard shows a badge when the date is more than 8 weeks old.
 
+Text rules (`validate.py` rejects records that break them):
+- Write each text on one line. Only `description`, `eligibility` and `deadline_note` can have line breaks. Do not use tabs or other control characters.
+- Keep `foundation` and `program` to 300 characters or less, `link` to 2000 characters or less and other texts to 5000 characters or less.
+- Use `https://` links to the official public website.
+
 Convert amounts to DKK with these rates: EUR × 7.46, USD × 6.9, GBP × 8.6, CHF × 7.9 and JPY × 0.046. Keep these numbers in sync with RATES in build.py.
 
 Write the complete array to `FILE`. Return a short summary of listing counts, new listings, changed deadlines and problems.

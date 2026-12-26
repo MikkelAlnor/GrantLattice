@@ -4,7 +4,7 @@
 
 GrantLattice collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) runs a weekly scan: AI agents check the foundations' websites and update your listings. GrantLattice starts with no listings. The first scan collects them for your own search profile.
 
-<p align="center"><img src="docs/preview.png?v=3" alt="GrantLattice dashboard. Top: the front page with the logo, the title and three key numbers. Bottom: after scrolling, a compact bar at the top with the key numbers, then upcoming deadlines, a 12-month timeline and the list of listings" width="100%"></p>
+<p align="center"><img src="docs/preview.png?v=4" alt="GrantLattice dashboard. Top: the front page with the logo, the title and three key numbers. Bottom: after scrolling, a compact bar at the top with the key numbers, then upcoming deadlines, a 12-month timeline and the list of listings" width="100%"></p>
 
 ## Quick start
 

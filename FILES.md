@@ -39,7 +39,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 |---|---|
 | `SETUP.md` | Setup instructions. You start them with "Read SETUP.md. Configure the weekly scan." |
 | `WEEKLY_SCAN.md` | Instructions for the weekly scan, including the listing schema. |
-| `opencode.json` | Permissions that let the weekly scan run without questions. |
+| `opencode.json` | Permissions. Every action asks first, except the steps of the weekly scan. It defines the locked `grant-research` agent: the research agents can only search the web, read the listing files and write `data/*.json`. Scripts, instructions and settings files cannot be edited by agents. |
 
 ## Scripts and code
 
