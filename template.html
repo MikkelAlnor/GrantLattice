@@ -66,6 +66,111 @@ section{margin-top:30px}
 @media(max-width:640px){.hero{padding:20px 0 18px}.brand{gap:14px}.brand .logo{width:44px;height:44px}.hero h1{font-size:34px}.pills .pw{display:none}
   .kpis{gap:6px;margin-top:18px}.kpi{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px}.kpi:before{position:absolute;top:12px;right:12px}
   .kpi .n{font-size:24px}.kpi .l{font-size:11.5px}}
+/* ===== Front page → top bar (mock A: continuous morph) =====
+   At scroll 0 the header fills the screen. While the first screen scrolls, JS sets --p from 0 to 1 and --cut (px).
+   The header is sticky and only --barH high in the layout; the front page (.hbg + .hstage) hangs below it, clipped at the
+   top of the content (--cut), so the content never jumps. Elements move to their bar slots with transforms only:
+   --lx/--ly/--lk (logo), --tx/--ty/--tk (title), --kx/--ky/--kk (each KPI tile → its chip), set by JS on resize. */
+:root{--barH:64px;--H:100vh;scroll-padding-top:calc(var(--barH) + 10px)}
+@supports(height:100svh){:root{--H:100svh}}
+.hsent{height:0}
+.hero{position:sticky;top:0;z-index:20;height:var(--barH);padding:0;background:none;color:#fff;--p:0;--cut:0px;--ry:0px}
+body.dark .hero{border-bottom:0}
+.hspace{height:calc(var(--H) - var(--barH))}
+.hbg{position:absolute;left:0;right:0;top:0;height:var(--H);background:radial-gradient(1100px 620px at 86% -12%,rgba(255,255,255,.11),transparent 62%),radial-gradient(900px 500px at 8% 110%,rgba(255,255,255,.05),transparent 60%),linear-gradient(135deg,#0a0a0a,#171717 50%,#262626);clip-path:inset(0 0 var(--cut) 0)}
+.hedge{position:absolute;left:0;right:0;top:0;height:16px;pointer-events:none;background:linear-gradient(rgba(0,0,0,.16),transparent);transform:translateY(calc(var(--H) - var(--cut)));opacity:clamp(0,(var(--p) - .8)*5,1)}
+body.dark .hedge{background:linear-gradient(rgba(0,0,0,.5),transparent);border-top:1px solid rgba(255,255,255,.08)}
+.hstage{position:absolute;left:0;right:0;top:0;height:var(--H);clip-path:inset(0 0 var(--cut) 0);pointer-events:none;display:flex}
+.hfront{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-top:var(--barH);padding-bottom:96px}
+.hero .brand{flex-direction:column;gap:26px;text-align:center}
+.hero .brand .logo{width:124px;height:124px;transform-origin:0 0;transform:translate(calc(var(--lx,0px)*var(--pl,0)),calc(var(--ly,0px)*var(--pl,0))) scale(calc(1 + (var(--lk,1) - 1)*var(--pl,0)))}
+.hero h1{display:inline-block;font-size:92px;font-weight:750;letter-spacing:-.045em;line-height:1;transform-origin:0 0;transform:translate(calc(var(--tx,0px)*var(--pt,0)),calc(var(--ty,0px)*var(--pt,0))) scale(calc(1 + (var(--tk,1) - 1)*var(--pt,0)))}
+.hero .eyebrow{margin-top:18px;font-size:13px;letter-spacing:.24em;opacity:clamp(0,1 - var(--p)*3.5,1);transform:translateY(calc(var(--ty,0px)*var(--pt,0)))}
+/* KPI tiles: one element each, from the front page to the bar. Every frame JS sets the real box (position, width, height,
+   radius) and the real text sizes and positions, between two invisible copies: .kph (front page) and .kslot (bar). */
+.hero .kpis{position:absolute;left:0;top:0;width:0;height:0;margin:0;display:block}
+.hero .kpi{position:absolute;left:0;top:0;padding:0;margin:0;display:block;overflow:hidden;pointer-events:auto;transition:none;border-radius:14px;
+  background:rgba(255,255,255,calc(.05 + .02*var(--p)));border-color:rgba(255,255,255,calc(.11 + .03*var(--p)))}
+.hero .kpi:hover{background:rgba(255,255,255,calc(.1 + .05*var(--p)));border-color:rgba(255,255,255,.24)}
+.hero .kpi:before{display:none}
+.hero .kpi>*{position:absolute;left:0;top:0;white-space:nowrap}
+.hero .kpi .n{font-weight:750;letter-spacing:-.03em;line-height:1}
+.hero .kpi .l{white-space:normal;line-height:1.25}
+.hero .kpi .kshort{line-height:1.25;color:#c4c4c4;font-weight:500;opacity:0}
+.kd{display:block;border-radius:50%;background:var(--red)}
+.kshort .ks{display:none}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:min(1040px,100%);margin-top:64px;visibility:hidden}
+.kph{border:1px solid transparent;border-radius:16px;padding:24px 26px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.kph .kr{display:flex;align-items:center;gap:12px}
+.kph .kd{width:11px;height:11px;flex:none}
+.kph .n{font-size:56px;font-weight:750;letter-spacing:-.03em;line-height:1}
+.kph .l{font-size:15px;font-weight:500;line-height:1.25}
+.hcue{position:absolute;left:50%;bottom:26px;white-space:nowrap;translate:-50% 0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;border-radius:10px;padding:6px 12px;color:#a3a3a3;font-size:12.5px;font-weight:600;letter-spacing:.04em;opacity:clamp(0,1 - var(--p)*5,1)}
+.hcue:hover{color:#fff}
+.hcue svg{animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.hbar{position:absolute;left:0;right:0;top:0;height:var(--barH);pointer-events:none}
+.hbar>.wrap{height:100%;display:flex;align-items:center;gap:10px}
+.lslot{flex:none;width:34px;height:34px}
+.tslot{flex:none;font-size:22px;font-weight:750;letter-spacing:-.045em;line-height:1;white-space:nowrap;visibility:hidden;margin-right:14px}
+.kslots{display:flex;align-items:center;gap:6px;min-width:0;visibility:hidden}
+.kslot{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border:1px solid transparent;font-size:12.5px;font-weight:500;line-height:1.25;white-space:nowrap}
+.kslot .kd{width:8px;height:8px;flex:none}
+.kslot .n{font-size:14px;font-weight:750;letter-spacing:-.03em;line-height:1}
+.hcue:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hbar .pills{margin-left:auto;pointer-events:auto;flex-wrap:nowrap}
+body.nodata .kgrid,body.nodata .kslots{display:none}
+.hero.is-rm .hstage,.hero.is-rm .hbar .pills{transform:translateY(var(--ry))}.hero.is-rm .hstage{clip-path:none}
+.hero.is-hm .hstage,.hero.is-hm .hstage *{transform:none!important;translate:none!important}
+/* Narrower screens: short chip labels; then Last/Next scan leave the bar (Profile and theme stay); then all pills stay on the front page. */
+@media(max-width:1180px){.pills .pw{display:none}.kshort .kl{display:none}.kshort .ks{display:inline}}
+@media(max-width:1060px){.hbar .profile>summary b{display:none}
+  .hbar .profile .pb{left:auto;right:0}
+  .hbar .pills>span.pill{opacity:clamp(0,1 - var(--p)*4,1)}
+  .hero.is-pm .hbar .pills>span.pill{display:none}}
+@media(max-width:720px){
+  .hbar .pills{position:absolute;top:16px;left:28px;right:28px;justify-content:center;flex-wrap:wrap;opacity:clamp(0,1 - var(--p)*4,1)}
+  .hbar .pills>span.pill{opacity:1}
+  .hero.is-pm .hbar .pills{visibility:hidden}
+  .hero.is-pm .hbar .pills>span.pill{display:inline-flex}
+  .hbar .profile{position:static}
+  .hbar .profile .pb{left:0;right:0;width:auto}
+  .hfront{padding-top:calc(var(--barH) + 24px)}}
+@media(max-width:640px){
+  :root{--barH:56px}
+  .hbar .pills{left:16px;right:16px;top:12px}
+  .hfront{padding-top:118px;padding-bottom:84px}
+  .hero .brand{gap:18px}
+  .hero .brand .logo{width:84px;height:84px}
+  .hero h1{font-size:56px}
+  .hero .eyebrow{font-size:11px;margin-top:12px;letter-spacing:.2em}
+  .kgrid{margin-top:40px;gap:8px}
+  .kph{padding:14px 12px 12px;gap:6px;border-radius:14px}
+  .kph .kr{gap:7px}.kph .kd{width:9px;height:9px}
+  .kph .n{font-size:36px}.kph .l{font-size:11.5px}
+  .hcue{bottom:16px}
+  .lslot{width:28px;height:28px}
+  .tslot{font-size:18px;margin-right:auto}
+  .kslots{gap:4px}
+  .kslot{height:28px;padding:0 9px;gap:5px;font-size:11.5px}.kslot .n{font-size:13px}
+  .kshort .kl{display:none}.kshort .ks{display:inline}}
+/* Short screens: a smaller front page so it still fits in one screen. */
+@media(max-height:800px) and (min-width:641px){.hero .brand{gap:18px}.hero .brand .logo{width:92px;height:92px}.hero h1{font-size:76px}.kgrid{margin-top:40px}.kph{padding:18px 22px}.kph .n{font-size:46px}.hfront{padding-bottom:80px}}
+@media(max-height:640px){.hero .brand{gap:12px}.hero .brand .logo{width:60px;height:60px}.hero h1{font-size:54px}.hero .eyebrow{margin-top:10px}
+  .kgrid{margin-top:22px}.kph{padding:12px 16px;gap:4px}.kph .n{font-size:32px}.kph .l{font-size:12.5px}.hfront{padding-bottom:56px}.hcue{bottom:8px}}
+@media(max-height:480px){.hero .eyebrow,.hcue{display:none}.hfront{padding-bottom:12px}}
+@media print{
+  .hero{position:static;height:auto;color:var(--ink)}
+  .hbg,.hedge,.hcue,.hspace,.hbar{display:none}
+  .hstage{position:static;height:auto;clip-path:none;display:block}
+  .hstage *{transform:none!important;opacity:1!important}
+  .hfront{display:block;padding:20px 0 0}
+  .hero .brand{flex-direction:row;text-align:left;gap:0}.hero h1{font-size:32px}.hero .eyebrow{margin-top:6px}
+  .kgrid,.kslots{display:none}
+  .hero .kpis{position:static;width:auto;max-width:1320px;height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px auto 0;padding:0 28px}
+  .hero .kpi{position:relative!important;transform:none!important;width:auto!important;height:auto!important;border-radius:12px!important;display:flex!important;align-items:center;gap:10px;padding:10px 14px!important;background:none!important;border-color:var(--line)!important}
+  .hero .kpi>*{position:static!important;transform:none!important;width:auto!important;opacity:1!important}
+  .hero .kpi .n{font-size:26px!important}.hero .kpi .l{font-size:13px!important}.hero .kpi .kd{width:9px!important;height:9px!important;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hero .kpi .kshort{display:none}}
 /* upcoming */
 .upcoming{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:2px}
 .uc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px 9px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;transition:transform .12s;min-width:0}
@@ -430,12 +535,22 @@ body.dark .lane{fill:#262626}body.dark .lane.alt{fill:#1e1e1e}body.dark .todayl{
   <span class="cp"><code id="staleP">Run the weekly scan as described in WEEKLY_SCAN.md.</code><button type="button" class="btn2" id="staleCopy">Copy</button></span><p>After a scan, reload this page.</p>
   <button type="button" class="linkbtn x" id="staleX" title="Hide this message until you close this browser tab">Hide</button></div></div>
 
-<header class="hero"><div class="wrap"><div class="top">
-  <div class="brand"><svg class="logo" viewBox="10 10 80 80" aria-hidden="true"><path d="M18 37V19h18M62 19h18v18M18 62v18h18M80 62v18H62" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="49" cy="49" r="15" fill="#e5e5e5"/><path d="m60 60 14 14" stroke="#e5e5e5" stroke-width="7" stroke-linecap="round"/><circle cx="49" cy="49" r="5" fill="#171717"/></svg><div><h1 id="ttl"></h1><div class="eyebrow" id="eyebrow"></div></div></div>
-  <div class="pills" id="pills"></div>
-</div>
-  <div class="kpis" id="kpis"></div>
-</div></header>
+<div class="hsent" id="hsent"></div>
+<header class="hero" id="hero">
+  <div class="hbg" aria-hidden="true"></div><div class="hedge" aria-hidden="true"></div>
+  <div class="hstage"><div class="wrap hfront">
+    <div class="brand"><svg class="logo" viewBox="10 10 80 80" aria-hidden="true"><path d="M18 37V19h18M62 19h18v18M18 62v18h18M80 62v18H62" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="49" cy="49" r="15" fill="#e5e5e5"/><path d="m60 60 14 14" stroke="#e5e5e5" stroke-width="7" stroke-linecap="round"/><circle cx="49" cy="49" r="5" fill="#171717"/></svg><div><h1 id="ttl"></h1><div class="eyebrow" id="eyebrow"></div></div></div>
+    <div class="kgrid" aria-hidden="true"></div></div>
+    <div class="kpis" id="kpis"></div>
+    <button type="button" class="hcue" id="hcue"><span>See deadlines and listings</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+  <div class="hbar"><div class="wrap">
+    <span class="lslot" aria-hidden="true"></span><span class="tslot" id="tslot" aria-hidden="true"></span>
+    <div class="kslots" aria-hidden="true"></div>
+    <div class="pills" id="pills"></div>
+  </div></div>
+</header>
+<div class="hspace" aria-hidden="true"></div>
 
 <main class="wrap">
 
@@ -1221,4 +1336,64 @@ function hashIn(){const h=location.hash.slice(1);if(!h.includes("="))return fals
   S=s;return true}
 addEventListener("hashchange",()=>{if(hashIn())render()});
 hashIn();header();render();
+// ---------- front page → top bar: one continuous morph while the first screen scrolls ----------
+// p = 0: front page. p = 1: compact bar. Per frame JS writes --p, --pl and --pt (eased: the logo leads the title and the
+// title reaches the bar row before the tiles, so nothing crosses) and --cut. CSS moves the logo and title with them
+// and places the 3 KPI tiles. Each tile is one element from start to end: its box, number, label and dot get real
+// sizes between an invisible front-page copy (.kph) and an invisible bar copy (.kslot), so the text stays sharp.
+// Reduced motion: the front page scrolls away like normal content, then the bar appears at once (p is 0 or 1).
+(()=>{const hero=$("#hero"),sent=$("#hsent"),bg=hero.querySelector(".hbg"),stage=hero.querySelector(".hstage"),kp=$("#kpis"),grid=hero.querySelector(".kgrid"),slots=hero.querySelector(".kslots"),cue=$("#hcue"),rmq=matchMedia("(prefers-reduced-motion: reduce)");
+  const SH={[String(NOTICE)]:["Deadline soon","Soon"],new:["New","New"],all:["Total","Total"]};
+  $("#tslot").textContent=PJ.title;
+  const tiles=[...kp.querySelectorAll(".kpi")],short=a=>{const [l,ls]=SH[a]||["",""];return `<span class="kl">${l}</span><span class="ks">${ls}</span>`};
+  tiles.forEach(k=>{if(!k.classList.contains("nc"))k.insertAdjacentHTML("afterbegin",'<i class="kd" aria-hidden="true"></i>');
+    k.insertAdjacentHTML("beforeend",`<span class="kshort" aria-hidden="true">${short(k.dataset.a)}</span>`)});
+  const num=k=>esc(k.querySelector(".n").textContent),dot=k=>k.querySelector(".kd")?'<i class="kd"></i>':"";
+  grid.innerHTML=tiles.map(k=>`<div class="kph"><div class="kr">${dot(k)}<span class="n">${num(k)}</span></div><span class="l">${esc(k.querySelector(".l").textContent)}</span></div>`).join("");
+  slots.innerHTML=tiles.map(k=>`<span class="kslot">${dot(k)}<span class="n">${num(k)}</span><span class="kshort">${short(k.dataset.a)}</span></span>`).join("");
+  let H=1,D=1,last=-1,raf=0,rm=rmq.matches,G=[];
+  const css=(el,o)=>{for(const k in o)el.style.setProperty(k,o[k])};
+  const L=(a,b,t)=>a+(b-a)*t,sm=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)},r=Math.round;
+  // Measure without transforms: logo and title get translate + scale (CSS), the tiles get start and end boxes.
+  function measure(){hero.classList.add("is-hm");H=bg.offsetHeight;D=Math.max(1,H-hero.offsetHeight);
+    const R=el=>el.getBoundingClientRect(),fl=(f,t)=>{const a=R(f),b=R(t),k=a.height?b.height/a.height:1;return [(b.left-a.left)+"px",(b.top+b.height/2-a.top-a.height*k/2)+"px",k]};
+    const [lx,ly,lk]=fl(hero.querySelector(".logo"),hero.querySelector(".lslot")),[tx,ty,tk]=fl($("#ttl"),$("#tslot"));
+    css(hero,{"--lx":lx,"--ly":ly,"--lk":lk,"--tx":tx,"--ty":ty,"--tk":tk});
+    const st=R(stage),fs=el=>parseFloat(getComputedStyle(el).fontSize),ph=[...grid.children],sl=[...slots.children];
+    // inner positions are relative to the padding box (inside the 1px border), like the absolutely placed parts of a tile
+    const rel=(el,B)=>{if(!el)return null;const a=R(el),b=R(B);return {x:a.left-b.left-B.clientLeft,y:a.top-b.top-B.clientTop,w:a.width,h:a.height}};
+    G=tiles.map((k,i)=>{const A=ph[i],B=sl[i];if(!A||!B)return null;const a=R(A),b=R(B),n0=A.querySelector(".n"),n1=B.querySelector(".n"),l0=A.querySelector(".l"),s1=B.querySelector(".kshort");
+      return {x0:a.left-st.left,y0:a.top-st.top,w0:a.width,h0:a.height,x1:b.left-st.left,y1:b.top-st.top,w1:b.width,h1:b.height,r0:parseFloat(getComputedStyle(A).borderTopLeftRadius)||14,
+        N0:rel(n0,A),N1:rel(n1,B),f0:fs(n0),f1:fs(n1),L0:rel(l0,A),g0:fs(l0),S1:rel(s1,B),g1:fs(s1),D0:rel(A.querySelector(".kd"),A),D1:rel(B.querySelector(".kd"),B)}});
+    hero.classList.remove("is-hm");last=-1;frame()}
+  // Place the tiles for progress p. The label goes right first (still under the number), then up beside it,
+  // so it never covers the number. The long label crossfades to the short one in the second half.
+  function place(p){const qx=sm(.3,.6,p),qy=sm(.52,.92,p),oL=1-sm(.25,.45,p),oS=sm(.45,.68,p);
+    tiles.forEach((k,i)=>{const g=G[i];if(!g)return;const [d,n,l,s]=[k.querySelector(".kd"),k.querySelector(".n"),k.querySelector(".l"),k.querySelector(".kshort")];
+      const nf=L(g.f0,g.f1,p),nx=L(g.N0.x,g.N1.x,p),ny=L(g.N0.y,g.N1.y,p),nw=L(g.N0.w,g.N1.w,p),nh=L(g.N0.h,g.N1.h,p);
+      const lf=L(g.g0,g.g1,p),lhS=lf*1.25,lhL=g.L0.h*lf/g.g0;
+      const bx=L(g.L0.x,g.N1.x,p),by=ny+nh+L(g.L0.y-g.N0.y-g.N0.h,2,p);
+      const rx=nx+nw+(g.S1.x-g.N1.x-g.N1.w),ry=ny+(nh-lhS)/2+(g.S1.y-g.N1.y-(g.N1.h-g.g1*1.25)/2);
+      const lx=bx+(rx-bx)*qx,ly=by+(ry-by)*qy;
+      const cb=Math.max(ny+nh,ly+L(lhS,lhL,oL)),h=Math.max(L(g.h0,g.h1,p),cb+L(g.h0-g.L0.y-g.L0.h,g.h1-Math.max(g.N1.y+g.N1.h,g.S1.y+g.S1.h),p));
+      Object.assign(k.style,{transform:`translate(${r(L(g.x0,g.x1,p))}px,${r(L(g.y0,g.y1,p))}px)`,width:L(g.w0,g.w1,p)+"px",height:h+"px",borderRadius:L(g.r0,g.h1/2,p)+"px"});
+      Object.assign(n.style,{fontSize:nf+"px",transform:`translate(${r(nx)}px,${r(ny)}px)`});
+      const lt=`translate(${r(lx)}px,${r(ly)}px)`;
+      Object.assign(l.style,{fontSize:lf+"px",width:g.L0.w*lf/g.g0+"px",transform:lt,opacity:oL,visibility:oL?"":"hidden"});
+      Object.assign(s.style,{fontSize:lf+"px",transform:lt,opacity:oS});
+      if(d&&g.D0&&g.D1){const ds=L(g.D0.w,g.D1.w,p);Object.assign(d.style,{width:ds+"px",height:ds+"px",transform:`translate(${L(g.D0.x,g.D1.x,p)}px,${L(g.D0.y,g.D1.y,p)}px)`})}})}
+  function frame(){raf=0;const t=Math.max(0,-sent.getBoundingClientRect().top);let p=Math.min(1,t/D),cut=p*D,ry=0;
+    if(rm&&p<1){p=0;cut=t;ry=-t}
+    css(hero,{"--cut":cut+"px","--ry":ry+"px"});
+    if(p===last)return;last=p;
+    css(hero,{"--p":p,"--pl":1-(1-p)**3,"--pt":1-(1-p)**2});place(p);
+    const bar=p>=.9;if(bar!==hero.classList.contains("is-bar")){hero.classList.toggle("is-bar",bar);cue.inert=bar}
+    const pm=p>=.25;if(pm!==hero.classList.contains("is-pm")){hero.classList.toggle("is-pm",pm);const pr=$("#profile");if(pm&&pr&&pr.open&&matchMedia("(max-width:720px)").matches)pr.open=false}}
+  const ask=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+  addEventListener("scroll",ask,{passive:true});
+  let rz=0;addEventListener("resize",()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(measure)});
+  const setRm=()=>{rm=rmq.matches;hero.classList.toggle("is-rm",rm);measure()};
+  rmq.addEventListener?.("change",setRm);
+  cue.onclick=()=>scrollTo({top:scrollY+sent.getBoundingClientRect().top+D,behavior:rm?"auto":"smooth"});
+  setRm();document.fonts?.ready.then(measure)})();
 </script></body></html>
