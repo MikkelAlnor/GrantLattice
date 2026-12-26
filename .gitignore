@@ -11,3 +11,8 @@ settings.local.md
 # Each user's own listings, created by the scans
 data/*.json
 added.json
+
+# Saved marks files (Save my marks) and secrets
+grantlattice-marks*.json
+.env
+.env.*
