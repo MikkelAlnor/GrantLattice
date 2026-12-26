@@ -10,6 +10,16 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 - The search profile in the dashboard shows **Goal** and **Foundation list**.
 - **At a glance.** A compact overview next to the bubble chart: next deadline, deadlines soon and the busiest month, grant types, destinations, amounts, changes since the last scan, unconfirmed listings and your shortlist. It follows the filters. Click a highlighted part to filter or to open the listing.
 - **Save reminder for marks.** When 3 or more listings have marks or notes that are not in a saved file yet, a note under **Save my marks** reminds you to save them, and the button stands out. Marks that match `state/marks.json` count as saved. **Later** hides the note until 3 more listings change.
+- **"Import my marks."** After **Save my marks**, tell OpenCode "Import my marks." `python3 build.py --import-marks` finds the newest saved marks file in the Downloads folder or the project folder and merges it into `state/marks.json`. For each listing the newer mark wins. The old file is kept as `state/marks.backup.json`. The weekly scan imports saved marks before it writes the report.
+- **"Repair the weekly scan."** A new prompt for a lost session, a new computer or a moved folder. OpenCode creates the automation again in the current session and asks before it pauses or deletes the old one.
+- **Planned stay.** If your profile has a planned stay with a place and dates, badges show which listings you can apply for before the stay starts ("Fits your stay" or "Too late for your stay"). The **Fits my stay** filter shows only these listings, and the weekly report lists them.
+- **Link and age badges.** A **Broken link** badge shows when the link did not open at the last link check. A **Not checked for N weeks** badge shows when no scan confirmed the listing for more than 8 weeks. The listing details show the date of the last check. `check_links.py` saves its results in `state/links.json`, the report lists broken links, and listings get an optional `last_checked` date.
+- **Old-data banner.** When the last scan is more than 8 days old, a banner shows the date and the prompt to start a scan.
+- **Filters in the page address.** The filters are saved in the URL, so a reload or a bookmark keeps them.
+- **Settings check.** `validate.py` and `build.py` warn about unknown setting names and foundation group names (with a "Did you mean" hint) and about values that the scripts cannot use. Each warning names the file and the line.
+- **Scan progress.** The weekly scan sends one status line when each group finishes. The final reply gives the scan duration and the number of agents.
+- **Windows notes** in the user guide and in the setup instructions.
+- A build smoke test runs validate, report and build on test data and checks the dashboard JavaScript with `node --check`. CI now sets up Node.js.
 
 ### Changed
 - The scan instructions no longer name biochemistry fields or foundations. The agents search for the fields, university and goal in your profile. A settings file without foundation lists (from an earlier version) uses the standard list, and the search for new foundations is on.
@@ -22,6 +32,16 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 - **Search profile in the header.** The search profile is a button next to Last scan, Next scan and the theme button. Click it to see the full profile. The four buttons form a 2 × 2 grid.
 - **Shorter top of the page.** The key numbers are one slim strip with three numbers: deadlines within the notice days, new or changed since the last scan, and total listings. "Deadline within 3 months" and "Distinct foundations" are gone from the strip; the "in the next 3 months" card and At a glance still show them. Upcoming deadlines are five compact cards plus a "in the next 3 months" card that filters the list. "Groups and overview" (bubble chart and At a glance) is folded by default; click the title to open it. The dashboard remembers when you open it.
 - The README images (preview, quick start, logo) show the new look.
+- **Calendar reminders follow Notice (days).** The `.ics` alarm uses the notice setting (30 days by default) instead of 7 days. Events have `SEQUENCE` and `LAST-MODIFIED`, so a new import updates them in calendar apps that support it.
+- The old "Data built …" warning shows only when no scan date is known. The old-data banner covers the other cases.
+- **Accessibility.** Each listing title is a real button, and the link and the star are separate controls. Muted text has a contrast of 4.5:1 or more, and labels are 11 px or larger. Dark mode fixes for the deadline pills and the timeline.
+- **Small screens.** A **Filters (n)** button shows or hides the filters. The search field stays visible. On narrow screens the **Open** link is a compact ↗ icon.
+- Printing in dark mode uses light colours. The calendar export shows a message on the page instead of a pop-up.
+
+### Fixed
+- **A second scan on the same day keeps the report and the badges.** Each scan also saves its snapshot in `state/history/`. The report compares with the newest snapshot from before today, so the NEW and CHANGED badges stay.
+- A listing that appears twice in one data file now gets a clear warning.
+- Two copy buttons in the user guide had the same id. The second button did not copy its text.
 
 ## [1.0.2] - 2026-12-25
 
