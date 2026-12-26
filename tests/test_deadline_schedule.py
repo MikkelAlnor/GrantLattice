@@ -129,6 +129,7 @@ class ScheduleTests(unittest.TestCase):
         for old in ({k: "2027-02-01"}, {k: {"deadline": "2027-02-01", "foundation": "Example Foundation",
                                               "program": "Visit", "category": "Research stay abroad", "link": ""}}):
             snap.write_text(json.dumps(old), encoding="utf-8")
+            shutil.rmtree(self.root / "state" / "history", ignore_errors=True)  # A legacy install has no history.
             out = self.run_report(date(2027, 1, 10), [row])
             self.assertIn("## New or changed deadlines (", out)
 

@@ -1,10 +1,15 @@
-"""Combine data/*.json into dashboard.html and grants.csv."""
+"""Combine data/*.json into dashboard.html and grants.csv.
+
+Usage: python3 build.py                     -> build dashboard.html and grants.csv
+       python3 build.py --import-marks       -> first merge the newest saved marks file into state/marks.json
+       python3 build.py --import-marks PATH  -> first merge the marks file PATH into state/marks.json
+"""
 import sys
 if sys.version_info < (3, 8):
     print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
           "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
     sys.exit(1)
-import csv, json, re
+import csv, json, os, re, shutil
 from datetime import date, datetime
 from pathlib import Path
 
@@ -246,7 +251,8 @@ def read_state(path, default, what):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except ValueError as e:
-        print(f"WARNING: state/{path.name} is damaged ({e}). It is ignored; {what}.")
+        name = path.name if path.parent.name == "state" else f"{path.parent.name}/{path.name}"
+        print(f"WARNING: state/{name} is damaged ({e}). It is ignored; {what}.")
         return default
 
 
@@ -333,21 +339,33 @@ def csv_safe(v):
 MARK_NAMES = ("interested", "applied", "skip")
 
 
+MARKS_PATTERN = "grantlattice-marks*.json"  # Browsers add " (1)", "-2" and similar to a second download.
+
+
+def read_marks(f):
+    """Return the 'marks' object of a marks file. Raise an exception if the file is not a valid marks file.
+
+    The dashboard writes {"version": 1, "marks": {key: {"mark", "note", "updated"}}}.
+    """
+    data = json.loads(f.read_text(encoding="utf-8"))
+    marks = data.get("marks") if isinstance(data, dict) else None
+    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(marks, dict):
+        raise ValueError("expected {\"version\": 1, \"marks\": {...}}")
+    for k, e in marks.items():
+        if not isinstance(e, dict) or e.get("mark") not in MARK_NAMES + (None,) \
+                or not isinstance(e.get("note", ""), str) \
+                or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(e.get("updated", ""))):
+            raise ValueError(f"invalid entry: {k}")
+    return marks
+
+
 def saved_marks(warn=True):
     """Return the 'marks' object of state/marks.json ({} if the file is missing or invalid)."""
     f = ROOT / "state" / "marks.json"
     if not f.exists():
         return {}
     try:
-        data = json.loads(f.read_text(encoding="utf-8"))
-        marks = data["marks"]
-        if data.get("version") != 1 or not isinstance(marks, dict):
-            raise ValueError("expected {\"version\": 1, \"marks\": {...}}")
-        for k, e in marks.items():
-            if not isinstance(e, dict) or e.get("mark") not in MARK_NAMES + (None,) \
-                    or not isinstance(e.get("note", ""), str) \
-                    or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(e.get("updated", ""))):
-                raise ValueError(f"invalid entry: {k}")
+        marks = read_marks(f)
     except Exception as e:
         if warn:
             print(f"WARNING: state/marks.json is not a valid marks file ({e}). Ignoring it. "
@@ -356,8 +374,90 @@ def saved_marks(warn=True):
     return marks
 
 
+def downloads_folder():
+    """Return the browser's download folder: GRANTLATTICE_DOWNLOADS if it is set, else ~/Downloads (also on Windows)."""
+    env = os.environ.get("GRANTLATTICE_DOWNLOADS")
+    return Path(env).expanduser() if env else Path.home() / "Downloads"
+
+
+def find_marks_file():
+    """Return the newest grantlattice-marks*.json in the download folder or the project folder (None if there is none)."""
+    found = [f for folder in (downloads_folder(), ROOT) if folder.is_dir()
+             for f in folder.glob(MARKS_PATTERN) if f.is_file()]
+    return max(found, key=lambda f: (f.stat().st_mtime, f.name)) if found else None
+
+
+def merge_marks(old, new):
+    """Merge new marks into old marks. Return (merged, added, updated, unchanged).
+
+    For each listing key, the entry with the newer 'updated' date wins. If the dates are equal, the new entry wins.
+    Entries that are only in the old marks stay.
+    """
+    merged, added, updated, unchanged = dict(old), 0, 0, 0
+    for k, e in new.items():
+        if k not in old:
+            merged[k] = e
+            added += 1
+        elif e != old[k] and str(e["updated"]) >= str(old[k]["updated"]):
+            merged[k] = e
+            updated += 1
+        else:
+            unchanged += 1
+    return merged, added, updated, unchanged
+
+
+def import_marks(path=None):
+    """Merge a saved marks file into state/marks.json. Without a path, use find_marks_file().
+
+    Before the write, the old state/marks.json is copied to state/marks.backup.json.
+    A missing or invalid file gives a message and changes nothing.
+    """
+    if path is None:
+        path = find_marks_file()
+        if path is None:
+            print(f"No saved marks file found in {downloads_folder()}. "
+                  "Click 'Save my marks' in the dashboard, then try again.")
+            return
+    elif not path.is_file():
+        print(f"WARNING: {path} does not exist. No marks were imported.")
+        return
+    try:
+        new = read_marks(path)
+    except Exception as e:
+        print(f"WARNING: {path} is not a valid marks file ({e}). No marks were imported.")
+        return
+    target = ROOT / "state" / "marks.json"
+    merged, added, updated, unchanged = merge_marks(saved_marks(), new)
+    print(f"Marks file: {path}")
+    print(f"{added} {'entry' if added == 1 else 'entries'} added, {updated} updated, {unchanged} unchanged.")
+    if not added and not updated:
+        print("state/marks.json did not change.")
+        return
+    target.parent.mkdir(exist_ok=True)
+    if target.exists():
+        shutil.copyfile(target, target.with_name("marks.backup.json"))
+        print("The old marks are in state/marks.backup.json.")
+    target.write_text(json.dumps({"version": 1, "exported": TODAY.isoformat(), "marks": merged},
+                                 ensure_ascii=False, indent=1), encoding="utf-8")
+    print("Saved: state/marks.json")
+
+
+def import_marks_arg(argv):
+    """Return (True, path or None) if argv has --import-marks [PATH] or --import-marks=PATH, else (False, None)."""
+    for i, a in enumerate(argv):
+        if a.startswith("--import-marks="):
+            return True, Path(a.split("=", 1)[1]).expanduser()
+        if a == "--import-marks":
+            nxt = argv[i + 1] if i + 1 < len(argv) else ""
+            return True, (Path(nxt).expanduser() if nxt and not nxt.startswith("--") else None)
+    return False, None
+
+
 def main():
     configure_stdout()
+    wanted, path = import_marks_arg(sys.argv[1:])
+    if wanted:
+        import_marks(path)
     import validate
     errors, _ = validate.validate(ROOT)
     if errors:

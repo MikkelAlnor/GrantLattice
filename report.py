@@ -1,7 +1,11 @@
 """Compare data/ with the last snapshot and write a weekly report.
 
-Usage: python3 report.py            -> write reports/YYYY-MM-DD.md and update state/snapshot.json
+Usage: python3 report.py            -> write reports/YYYY-MM-DD.md and save the snapshot
        python3 report.py --baseline -> save only the snapshot (no report)
+
+Each run saves the snapshot as state/history/YYYY-MM-DD.json (today's date) and as state/snapshot.json.
+The report compares with the last scan before today (see baseline_file()), so a second run on
+the same day gives the same report and keeps the NEW and CHANGED badges.
 """
 import sys
 if sys.version_info < (3, 8):
@@ -9,6 +13,7 @@ if sys.version_info < (3, 8):
           "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
     sys.exit(1)
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -17,6 +22,7 @@ from build import configure_stdout, hide_reason, load, profile_filters, notice_d
 ROOT = Path(__file__).parent
 SNAP = ROOT / "state" / "snapshot.json"
 NOTICE_DAYS = notice_days()  # Read from the active settings file.
+KEEP_HISTORY = 26  # Number of snapshots to keep in state/history/ (about six months of weekly scans).
 
 
 def key(r):
@@ -145,6 +151,63 @@ def new_report_path(folder, day):
     return path
 
 
+def history_dir():
+    """Return the folder with one snapshot per scan day (state/history/)."""
+    return SNAP.parent / "history"
+
+
+def history_files():
+    """Return the snapshots in state/history/, oldest first. Only files named YYYY-MM-DD.json count."""
+    folder = history_dir()
+    if not folder.is_dir():
+        return []
+    return sorted(f for f in folder.glob("*.json") if re.fullmatch(r"\d{4}-\d{2}-\d{2}", f.stem))
+
+
+def baseline_file(today):
+    """Return the snapshot that the report compares with, or None for a first scan.
+
+    Rule:
+    1. Use the newest state/history/<date>.json with a date before today.
+    2. If there is no such file and state/history/ has no file for today, use state/snapshot.json.
+       This is an install from before the history folder existed.
+    3. If only today's history file exists (a second run on the day of the first scan), return None.
+       The report is then a first scan again.
+    When rule 2 applies, main() copies state/snapshot.json into state/history/ with a date before today
+    (see keep_legacy_snapshot()), so a second run on the same day finds it with rule 1.
+    """
+    day = today.isoformat()
+    older = [f for f in history_files() if f.stem < day]
+    if older:
+        return older[-1]
+    if not (history_dir() / f"{day}.json").exists():
+        return SNAP
+    return None
+
+
+def keep_legacy_snapshot(prev, today):
+    """Copy the snapshot of an install from before state/history/ into the history folder.
+
+    The file gets the date of state/snapshot.json, or yesterday if that date is not before today.
+    """
+    stamp = date.fromtimestamp(SNAP.stat().st_mtime)
+    day = stamp if stamp < today else date.fromordinal(today.toordinal() - 1)
+    folder = history_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{day.isoformat()}.json").write_text(json.dumps(prev, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def save_snapshot(snap, today):
+    """Write the snapshot to state/history/<today>.json and state/snapshot.json. Delete the oldest history files."""
+    body = json.dumps(snap, ensure_ascii=False, indent=1)
+    folder = history_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{today.isoformat()}.json").write_text(body, encoding="utf-8")
+    SNAP.write_text(body, encoding="utf-8")
+    for old in history_files()[:-KEEP_HISTORY]:
+        old.unlink()
+
+
 def main():
     configure_stdout()
     global PF
@@ -160,12 +223,15 @@ def main():
     active = set(PF["active_categories"])
     SNAP.parent.mkdir(exist_ok=True)
     if "--baseline" in sys.argv:
-        SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1), encoding="utf-8")
+        save_snapshot(snap_now, today)
         print(f"Snapshot saved ({len(rows)} listings).")
         return
-    prev = read_state(SNAP, {}, "this counts as a first scan")
+    base = baseline_file(today)
+    prev = read_state(base, {}, "this counts as a first scan") if base else {}
     if not isinstance(prev, dict):
         prev = {}
+    if base == SNAP and prev:
+        keep_legacy_snapshot(prev, today)
     # First scan: everything is new, so summarise instead of listing every listing as NEW.
     first = not prev
 
@@ -232,7 +298,7 @@ def main():
         "new_foundations": sorted(rs[0].get("foundation", "") for rs in new_found.values()),
         "changed": {key(r): snapshot_row(prev[key(r)])[0] for r in changed},
         "removed": removed_keys}, ensure_ascii=False, indent=1), encoding="utf-8")
-    SNAP.write_text(json.dumps(snap_now, ensure_ascii=False, indent=1), encoding="utf-8")
+    save_snapshot(snap_now, today)
     print("\n".join(out))
     print(f"\nReport saved: {report}")
 
