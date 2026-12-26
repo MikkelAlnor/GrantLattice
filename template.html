@@ -185,7 +185,9 @@ body.dark .lpanel{--strip:#262626}
 .tab .ls{display:none}
 .tab .dot{width:7px;height:7px;border-radius:50%;background:var(--ink);margin-left:-3px}
 .tab .dot[hidden]{display:none}
-.rh-act{display:flex;gap:2px;flex:none}
+.rh-act{display:flex;align-items:center;gap:2px;flex:none}
+.exl{font-size:12.5px;color:var(--mut);margin-right:4px;white-space:nowrap}
+.lpanel .exl{color:#b5b5b5}
 .btnq{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:none;color:var(--ink2);border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .btnq:hover{background:var(--card);border-color:var(--line);color:var(--ink)}
 .btnq svg,.fbtn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -380,7 +382,7 @@ body.dark .lane{fill:#262626}body.dark .lane.alt{fill:#1e1e1e}body.dark .todayl{
   html{scroll-padding-top:12px}
   .lbar{position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   .lhd{min-height:34px;align-items:center}
-  .rh-act{position:absolute;top:0;right:-6px}.rh-act .bl{display:none}
+  .rh-act{position:absolute;top:0;right:-6px}.rh-act .bl,.rh-act .exl{display:none}
   .tabrow{margin:0 -16px;padding:0 10px}
   .tab{padding:11px 9px 12px;font-size:13.5px;gap:6px}.tab .lf.x{display:none}.tab .ls{display:inline}.tab .tn{min-width:20px;padding:0 6px;font-size:11.5px}
   .sbar{padding:12px 0 10px}.fbtn{padding:0 12px}.fbtn .fl{display:none}
@@ -449,7 +451,7 @@ body.dark .lane{fill:#262626}body.dark .lane.alt{fill:#1e1e1e}body.dark .todayl{
   <div class="lbar" id="listH">
     <div class="tabrow">
       <div class="tabs" id="tabs" role="tablist" aria-label="Which listings to show"></div>
-      <div class="rh-act"><button type="button" class="btnq" id="csv" title="Download the listings shown as a CSV file" aria-label="Export CSV"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3M3 13h10"/></svg><span class="bl">Export CSV</span></button><button type="button" class="btnq" id="ics" title="Download the deadlines of the listings shown as calendar events" aria-label="Add to calendar"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7h12M5 1.5v3M11 1.5v3"/></svg><span class="bl">Add to calendar</span></button></div>
+      <div class="rh-act" role="group" aria-labelledby="exl"><span class="exl" id="exl">Export selected to</span><button type="button" class="btnq" id="csv" title="Download the listings shown as a CSV file (for Excel)" aria-label="Export selected to a CSV file"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3M3 13h10"/></svg><span class="bl">CSV file</span></button><button type="button" class="btnq" id="ics" title="Download the deadlines of the listings shown as calendar events (.ics)" aria-label="Export selected to your calendar"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7h12M5 1.5v3M11 1.5v3"/></svg><span class="bl">Calendar</span></button></div>
     </div>
     <div class="sbar">
       <div class="search"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" aria-label="Search the listings" placeholder="Search foundation, country, field …"></div>
