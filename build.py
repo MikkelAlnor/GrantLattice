@@ -263,6 +263,21 @@ def read_state(path, default, what):
         return default
 
 
+LINK_STATES = ("ok", "broken", "check")
+
+
+def link_states():
+    """Return {url: status} from state/links.json ({} if the file is missing or invalid). check_links.py writes it."""
+    data = read_state(ROOT / "state" / "links.json", None, "the dashboard shows no link status")
+    links = data.get("links") if isinstance(data, dict) else None
+    if not isinstance(links, dict):
+        if data is not None:
+            print("WARNING: state/links.json is not a valid link check file. It is ignored. "
+                  "Run python3 check_links.py to make a new one.")
+        return {}
+    return {u: e["status"] for u, e in links.items() if isinstance(e, dict) and e.get("status") in LINK_STATES}
+
+
 def text(value):
     return value if isinstance(value, str) else ""
 
@@ -505,6 +520,10 @@ def main():
         r["added"] = added[k]
     added_f.parent.mkdir(exist_ok=True)
     added_f.write_text(json.dumps(dict(sorted(added.items())), ensure_ascii=False, indent=1), encoding="utf-8")
+    links = link_states()
+    for r in rows:
+        if links.get(text(r.get("link"))):
+            r["link_status"] = links[r["link"]]
     s = settings()
     notice = notice_days()
     pf = profile_filters(s)

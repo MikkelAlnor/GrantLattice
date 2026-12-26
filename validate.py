@@ -42,8 +42,9 @@ REQUIRED_FIELDS = (
     "link",
     "source_verified",
 )
-# Optional deadline schedule fields. Records without them stay valid.
-OPTIONAL_FIELDS = ("deadline_type", "recurrence", "lead_time_days")
+# Optional deadline schedule fields and the date of the last check on the official website.
+# Records without them stay valid.
+OPTIONAL_FIELDS = ("deadline_type", "recurrence", "lead_time_days", "last_checked")
 DEADLINE_TYPES = ("fixed", "recurring", "rolling", "per-event")
 TEXT_FIELDS = (
     "foundation",
@@ -187,6 +188,12 @@ def validate_file(path: Path, seen: dict[tuple[str, str], tuple[str, int]]) -> l
             errors.append(f"{location}.deadline: must be an ISO date (YYYY-MM-DD) or null")
 
         errors.extend(_schedule_errors(row, location))
+
+        checked = row.get("last_checked")
+        if checked is not None and not _valid_date(checked):
+            errors.append(f"{location}.last_checked: must be an ISO date (YYYY-MM-DD)")
+        elif checked is not None and checked > date.today().isoformat():
+            errors.append(f"{location}.last_checked: {checked} is in the future")
 
         amount = row.get("amount_max_dkk")
         if amount is not None and (
