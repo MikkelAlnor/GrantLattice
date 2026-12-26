@@ -77,6 +77,9 @@ section{margin-top:30px}
 .hero{position:sticky;top:0;z-index:20;height:var(--barH);padding:0;background:none;color:#fff;--p:0;--cut:0px;--ry:0px}
 body.dark .hero{border-bottom:0}
 .hspace{height:calc(var(--H) - var(--barH))}
+/* The content is at least one screen high, so the morph can always reach the bar state (empty or short filtered lists). */
+.hspace+main{min-height:calc(var(--H) - var(--barH))}
+@media print{.hspace+main{min-height:0}}
 .hbg{position:absolute;left:0;right:0;top:0;height:var(--H);background:radial-gradient(1100px 620px at 86% -12%,rgba(255,255,255,.11),transparent 62%),radial-gradient(900px 500px at 8% 110%,rgba(255,255,255,.05),transparent 60%),linear-gradient(135deg,#0a0a0a,#171717 50%,#262626);clip-path:inset(0 0 var(--cut) 0)}
 .hedge{position:absolute;left:0;right:0;top:0;height:16px;pointer-events:none;background:linear-gradient(rgba(0,0,0,.16),transparent);transform:translateY(calc(var(--H) - var(--cut)));opacity:clamp(0,(var(--p) - .8)*5,1)}
 body.dark .hedge{background:linear-gradient(rgba(0,0,0,.5),transparent);border-top:1px solid rgba(255,255,255,.08)}
