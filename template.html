@@ -210,6 +210,12 @@ body.dark .item:hover{border-color:#525252}
 .det p{margin:0}.det a{color:var(--accent)}
 .empty{text-align:center;padding:48px;color:var(--mut);background:#fff;border:1px dashed var(--line);border-radius:var(--r);margin-top:20px}
 .first h2{color:var(--ink);margin:0 0 10px}.first p{max-width:560px;margin:8px auto;line-height:1.55}.first code{display:inline-block;margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--soft,#eef1f4);color:var(--ink);font-size:13px}
+/* old data: banner above the header */
+.stale{background:var(--soft);color:var(--ink);border-bottom:1px solid var(--line);font-size:13px}
+.stale .wrap{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.stale p{margin:0}.stale code{padding:3px 8px;border-radius:6px;background:var(--card);border:1px solid var(--line);font-size:12.5px}
+.stale .cp{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.stale .x{margin-left:auto}
+@media print{.stale{display:none}}
 body.nodata #kpis,body.nodata #upSec,body.nodata #tlSec,body.nodata #netSec,body.nodata #listTop,body.nodata .legend,body.nodata #listH,body.nodata #list{display:none}
 .tip{position:fixed;pointer-events:none;background:#0f172a;color:#fff;padding:8px 11px;border-radius:8px;font-size:12px;display:none;max-width:300px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .tip .t{color:#a3a3a3}
@@ -332,6 +338,9 @@ body.nodata .layout{display:none}
 @media(max-width:1020px){.netrow{grid-template-columns:1fr}}
 </style></head><body>
 <a class="skip-link" href="#listTop">Skip to the listings</a>
+<div class="stale" id="stale" role="region" aria-label="Old data" hidden><div class="wrap"><p><b>⚠ The listings can be out of date.</b> The last scan was on <b id="staleD"></b>, <span id="staleN"></span> days ago. To scan again, write this in your OpenCode session:</p>
+  <span class="cp"><code id="staleP">Run the weekly scan as described in WEEKLY_SCAN.md.</code><button type="button" class="btn2" id="staleCopy">Copy</button></span><p>After a scan, reload this page.</p>
+  <button type="button" class="linkbtn x" id="staleX" title="Hide this message until you close this browser tab">Hide</button></div></div>
 
 <header class="hero"><div class="wrap"><div class="top">
   <div><div class="eyebrow" id="eyebrow"></div>
@@ -372,7 +381,7 @@ body.nodata .layout{display:none}
     <div class="mkf" id="mkF"><span class="mkl" id="mkL" aria-hidden="true">My status</span><div class="seg" id="mk" role="group" aria-label="Filter by my status"></div><button type="button" class="mkclr" id="mkClr" hidden>✕ Show all</button>
       <div class="mkio"><button type="button" class="linkbtn" id="mkSave" title="Download your marks and notes as grantlattice-marks.json">Save my marks</button><button type="button" class="linkbtn" id="mkLoad" title="Merge marks and notes from a saved file">Load my marks</button><input type="file" id="mkFile" accept=".json,application/json" hidden aria-label="Choose a marks file"></div>
       <div class="mkrem" id="mkRem" role="status" hidden><span id="mkRemT"></span> <button type="button" class="linkbtn" id="mkRemLater" title="Hide this until 3 more listings change">Later</button></div>
-      <div class="mkhint">Save the file as <code>state/marks.json</code> in the GrantLattice folder. The next build and the weekly report then use your marks, and other browsers get them too. <span id="mkMsg" role="status"></span></div></div>
+      <div class="mkhint">After <i>Save my marks</i>, write <code>Import my marks.</code> in the OpenCode session. Or put the file in the GrantLattice folder as <code>state/marks.json</code>. The next build and the weekly report then use your marks. <span id="mkMsg" role="status"></span></div></div>
     <div class="fl" aria-hidden="true">Categories</div>
     <div class="cats" id="cats" role="group" aria-label="Categories"></div>
   </div></aside>
@@ -591,7 +600,7 @@ function mkbar(){const n={all:0,interested:0,applied:0,skip:0,none:0,noskip:0};
   DATA.forEach(r=>{if(!isShown(r)||!match(r,false,true))return;const m=mark(r);n.all++;n[m||"none"]++;if(m!=="skip")n.noskip++});
   document.querySelectorAll("#mk button").forEach(b=>{const v=b.dataset.mk,on=v===S.mk;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.querySelector(".n").textContent=`(${n[v]})`});
   const f=S.mk!=="all";$("#mkF").classList.toggle("filtering",f);$("#mkClr").hidden=!f}
-function render(){const shown=DATA.filter(isShown);CUR=shown.filter(r=>match(r)).sort(SORT[S.sort]);syncUI();cats();timeline(CUR);overview(CUR);network(CUR);list(CUR);
+function render(){const shown=DATA.filter(isShown);CUR=shown.filter(r=>match(r)).sort(SORT[S.sort]);syncUI();cats();timeline(CUR);overview(CUR);network(CUR);list(CUR);hashOut();
   $("#cnt").innerHTML=`Showing ${CUR.length} of ${shown.length}`+(HIDDEN.length?` · <span class="mut">${HIDDEN.length} listings hidden by your profile (${esc(hiddenWhy())}) <button class="linkbtn" id="showHidden">${SHOW_HIDDEN?"Hide":"Show"}</button></span>`:"");
   const b=$("#showHidden");if(b)b.onclick=()=>{SHOW_HIDDEN=!SHOW_HIDDEN;CATS=catsNow();S.cats=new Set(CATS);render()}}
 function reset(){S=S0();render()}
@@ -637,7 +646,7 @@ $("#list").addEventListener("input",e=>{const t=e.target.closest("[data-note]");
 const mkMsg=t=>{$("#mkMsg").textContent=t};
 $("#mkSave").onclick=()=>{const marks={};for(const k of Object.keys(MARKS)){const e=MARKS[k];marks[k]={mark:e.mark||null,note:e.note,updated:e.updated||isoDay()}}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,exported:isoDay(),marks},null,1)],{type:"application/json"}));
-  a.download="grantlattice-marks.json";a.click();lsSet(MK_SAVED_KEY,null);mkSnap(MARKS);lsSet(MK_LATER_KEY,null);mkRemind();mkMsg(`Saved ${Object.keys(marks).length} entries. Put the file in the GrantLattice folder as state/marks.json.`)};
+  a.download="grantlattice-marks.json";a.click();lsSet(MK_SAVED_KEY,null);mkSnap(MARKS);lsSet(MK_LATER_KEY,null);mkRemind();mkMsg(`Saved ${Object.keys(marks).length} entries. Now write "Import my marks." in the OpenCode session. Or put the file in the GrantLattice folder as state/marks.json.`)};
 $("#mkLoad").onclick=()=>$("#mkFile").click();
 $("#mkRemLater").onclick=()=>{lsSet(MK_LATER_KEY,mkUnsaved());mkRemind()};
 mkRemind();
@@ -670,14 +679,16 @@ $("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
   // Fold lines at 74 bytes (RFC 5545) without splitting a UTF-8 character.
   const enc=new TextEncoder(),fold=l=>{let out="",cur="",n=0;for(const ch of l){const b=enc.encode(ch).length;if(n+b>74){out+=cur+"\r\n ";cur="";n=1}cur+=ch;n+=b}return out+cur};
   const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  // Alarm: "Notice (days)" from the settings (7 if missing). SEQUENCE = minutes since 2024, so a newer export has a higher number and updates the event.
+  const al=Number(META.notice)>0?Math.round(Number(META.notice)):7,seq=Math.max(0,Math.floor((Date.now()-Date.UTC(2024,0,1))/6e4));
   const ev=rows.map(r=>{const end=new Date(r._d);end.setDate(end.getDate()+1);
     const desc=[r.program,r.amount_text?"Amount: "+r.amount_text:"",r.deadline_note?"Deadline note: "+r.deadline_note:"",
       r.eligibility?"Eligibility: "+r.eligibility:"",r.link||"","Always check the deadline on the official website."].filter(Boolean).join("\n");
     const uid="gl-"+uidHash(r._k)+"@grantlattice";
-    return ["BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd(r._d),"DTEND;VALUE=DATE:"+ymd(end),
+    return ["BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+stamp,"LAST-MODIFIED:"+stamp,"SEQUENCE:"+seq,"DTSTART;VALUE=DATE:"+ymd(r._d),"DTEND;VALUE=DATE:"+ymd(end),
       "SUMMARY:"+tx("Grant deadline: "+r.foundation+" – "+r.program),"DESCRIPTION:"+tx(desc),r.link?"URL:"+r.link:"",
-      "CATEGORIES:"+tx(r.category),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+tx("Grant deadline in 7 days: "+r.foundation),
-      "TRIGGER:-P7D","END:VALARM","END:VEVENT"].filter(Boolean)});
+      "CATEGORIES:"+tx(r.category),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+tx(`Grant deadline in ${al} ${al===1?"day":"days"}: `+r.foundation),
+      "TRIGGER:-P"+al+"D","END:VALARM","END:VEVENT"].filter(Boolean)});
   const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//GrantLattice//Grant deadlines//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",
     "X-WR-CALNAME:GrantLattice deadlines",...ev.flat(),"END:VCALENDAR"];
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.map(fold).join("\r\n")+"\r\n"],{type:"text/calendar"}));
@@ -999,5 +1010,29 @@ $("#ov").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;const [
   render()};
 
 if(!DATA.length){document.body.classList.add("nodata");$("#first").hidden=false}
-header();render();
+// Old data: show a banner when today (the viewer's date) is more than 8 days after the last scan. "Hide" keeps it hidden in this tab (sessionStorage).
+(()=>{const ls=D(META.last_scan),n=ls?Math.round((TODAY-ls)/864e5):0,K="grantlattice-stale-hidden",b=$("#staleCopy");let off=false;
+  try{off=sessionStorage.getItem(K)===String(META.last_scan)}catch(e){}
+  if(!DATA.length||!ls||isNaN(n)||n<=8||off)return;
+  $("#staleD").textContent=fmtD(ls);$("#staleN").textContent=n;$("#stale").hidden=false;
+  $("#staleX").onclick=()=>{$("#stale").hidden=true;try{sessionStorage.setItem(K,String(META.last_scan))}catch(e){}};
+  const ok=t=>{b.textContent=t;setTimeout(()=>b.textContent="Copy",2000)};
+  // The clipboard API can be missing for a local file. Then select the text and use the older copy command.
+  const sel=()=>{const r=document.createRange(),s=getSelection();r.selectNodeContents($("#staleP"));s.removeAllRanges();s.addRange(r);
+    let done=false;try{done=document.execCommand("copy")}catch(e){}ok(done?"Copied":"Press Ctrl+C or ⌘C")};
+  b.onclick=()=>{const t=$("#staleP").textContent;navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(()=>ok("Copied"),sel):sel()}})();
+// Filters in the URL hash (for example #q=embo&hz=90&new=1), so a reload or a bookmark keeps them.
+// Default values are not written. Invalid values are ignored. A hash without "=" (for example #listTop) is a link target, not filters.
+function hashOut(){const p=new URLSearchParams(),c=CATS.filter(x=>S.cats.has(x));
+  if(S.q)p.set("q",S.q);if(S.hz!=="all")p.set("hz",S.hz);if(c.length<CATS.length)p.set("cat",c.join(","));if(S.mk!=="all")p.set("mk",S.mk);
+  if(S.onlynew)p.set("new","1");if(S.verified)p.set("verified","1");if(S.sort!=="deadline")p.set("sort",S.sort);
+  const h=p.toString(),cur=location.hash.slice(1);if(h===cur||!h&&!cur.includes("="))return;
+  try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){location.replace("#"+h)}}
+function hashIn(){const h=location.hash.slice(1);if(!h.includes("="))return false;let p;try{p=new URLSearchParams(h)}catch(e){return false}
+  const s=S0(),g=k=>p.get(k)||"",c=g("cat").split(",").filter(x=>CATS.includes(x));
+  s.q=g("q").trim().slice(0,200);if(/^(all|none|[1-9]\d{0,3})$/.test(g("hz")))s.hz=g("hz");if(c.length)s.cats=new Set(c);
+  if(MKF.some(m=>m[0]===g("mk")))s.mk=g("mk");s.onlynew=g("new")==="1";s.verified=g("verified")==="1";if(Object.keys(SORT).includes(g("sort")))s.sort=g("sort");
+  S=s;return true}
+addEventListener("hashchange",()=>{if(hashIn())render()});
+hashIn();header();render();
 </script></body></html>
