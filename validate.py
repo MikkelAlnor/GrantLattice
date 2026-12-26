@@ -1,8 +1,9 @@
-"""Validate the grant records in data/*.json.
+"""Validate the grant records in data/*.json and check the settings file.
 
 The schema in this file mirrors the schema documented in WEEKLY_SCAN.md.
-Validation is deliberately independent of build.py so it can run before a
-dashboard build.
+Data validation is deliberately independent of build.py so it can run before a
+dashboard build. The settings check uses the settings parsers in build.py, so
+the check and the scripts read the settings in the same way.
 """
 
 from __future__ import annotations
@@ -303,6 +304,184 @@ def validate(
     return errors, warnings
 
 
+# ---------------------------------------------------------------- settings check
+# Settings that the scripts or the scan instructions read. profile_filters() in
+# build.py finds the PREFIX_KEYS by their start, so longer names work for them too.
+SETTING_KEYS = (
+    "Research fields", "University / faculty", "PhD status", "Planned stay", "Goal",
+    "Grant types", "Destinations", "Stay duration", "Internal university funds",
+    "Grants that require membership (for example, in a society)", "Minimum amount",
+    "Search scope", "Foundation list", "Scan day", "Scan time", "Time zone", "Notice (days)",
+)
+PREFIX_KEYS = ("Destinations", "Internal", "Grants that require membership", "Minimum amount")
+YES_NO_KEYS = ("Internal", "Grants that require membership")
+SETTING_SECTIONS = ("profile", "what to include", "foundation groups", "schedule", "notifications")
+SEARCH_SCOPES = ("narrow", "normal", "broad")
+FIX = "Tell OpenCode the fix, or edit the line."
+
+
+def _closest(word: str, choices: Iterable[str]) -> str | None:
+    """Return the choice that is most similar to *word* (case-insensitive), or None."""
+
+    import difflib
+
+    lower = {choice.lower(): choice for choice in choices}
+    match = difflib.get_close_matches(word.lower(), list(lower), n=1, cutoff=0.6)
+    return lower[match[0]] if match else None
+
+
+def _hint(word: str, choices: Iterable[str]) -> str:
+    best = _closest(word, choices)
+    return f" Did you mean '{best}'?" if best else ""
+
+
+def _known_key(key: str) -> str | None:
+    """Return the name that the scripts use for *key*, or None if they ignore it."""
+
+    if key in SETTING_KEYS:
+        return key
+    return next((p for p in PREFIX_KEYS if key.lower().startswith(p.lower())), None)
+
+
+def _value_problem(key: str, value: str, name: str = "") -> str | list[str] | None:
+    """Check one setting value with the parsers in build.py.
+
+    *key* is the name that the scripts use. *name* is the name in the file.
+    Return None, one message, or a list of messages (one per unknown grant type).
+    """
+
+    import re
+    import build
+
+    if key == "Search scope":
+        word = (re.match(r"\w*", value).group() or value).lower()
+        if word not in SEARCH_SCOPES:
+            return (f"Search scope is '{value}'. Use narrow, normal or broad."
+                    + _hint(word, SEARCH_SCOPES))
+    elif key == "Minimum amount":
+        if re.search(r"\bnone\b|\bno\b", value, re.I):
+            return None
+        amount = build.min_amount(value)
+        if amount and (re.search(r"\b(?:EUR|USD|GBP|CHF|JPY|SEK|NOK)\b|[€$£]", value, re.I)
+                       or re.search(r"\d\s*(?:k|m|mio|million|thousand)\b", value, re.I)):
+            return (f"The scripts read the minimum amount '{value}' as DKK {amount:,.0f}. "
+                    "Write the full amount in DKK, for example 'DKK 10,000'.")
+        number = re.search(r"\d[\d.,\s]*", value)
+        if amount is None and (not number or re.search(r"[1-9]", number.group())):
+            return (f"The scripts cannot read the minimum amount '{value}', so they use no minimum. "
+                    "Use 'none' or a value such as 'DKK 10,000'.")
+    elif key == "Notice (days)":
+        days = re.fullmatch(r"\s*(\d+)\s*(?:days?)?\s*", value, re.I)
+        if not days or not 1 <= int(days.group(1)) <= 365:
+            used = build.notice_days({"Notice (days)": value})
+            return (f"Notice (days) is '{value}'. Use a whole number from 1 to 365. "
+                    f"The scripts now use {used}.")
+    elif key == "Grant types":
+        parts = [p.strip() for p in value.split(",") if p.strip()]
+        if [p.lower() for p in parts] == ["all"]:
+            return None
+        unknown = [p for p in parts if not any(c.lower() in p.lower() for c in build.CATS)]
+        if unknown:
+            rest = ("The scripts now show all grant types." if len(unknown) == len(parts)
+                    else "The scripts ignore it.")
+            return [f"'{p}' is not a grant type. {rest}"
+                    + (_hint(p, build.CATS) or " Use one of: " + ", ".join(build.CATS) + ".")
+                    for p in unknown]
+    elif key == "Destinations":
+        places = [p.strip() for p in re.split(r",|;|\band\b|/", value) if p.strip()]
+        specific = [p for p in places if build.region(p) not in ("Worldwide", "Unspecified")
+                    and not re.search(r"\b(worldwide|all|any|anywhere)\b", p, re.I)]
+        if specific and not build.profile_filters({"Destinations": value})["regions"]:
+            return (f"Destinations has 'worldwide' (or all, any, anywhere) together with {', '.join(specific)}. "
+                    "The scripts then show grants for all destinations. "
+                    "Use 'worldwide' alone, or list only the countries.")
+    elif key.lower().startswith(tuple(p.lower() for p in YES_NO_KEYS)):
+        word = (re.match(r"\w*", value).group() or value).lower()
+        if word not in ("yes", "no"):
+            used = "no" if value.lower().startswith("n") else "yes"
+            return f"'{name or key}' is '{value}'. Use yes or no. The scripts now read it as {used}."
+    elif key == "Scan day":
+        used = build.schedule({"Scan day": value})["day"]
+        if value.strip().capitalize() != used:
+            return f"Scan day is '{value}'. Use a day such as Monday. The scripts now use {used}."
+    elif key == "Scan time":
+        used = build.schedule({"Scan time": value})["time"]
+        if value.strip() != used:
+            return f"Scan time is '{value}'. Use HH:MM, for example 07:00. The scripts now use {used}."
+    elif key == "Time zone":
+        try:
+            import zoneinfo
+            known = zoneinfo.available_timezones()
+        except ImportError:  # Python 3.8 has no zoneinfo.
+            known = set()
+        if known and value.strip() not in known:
+            return (f"Time zone '{value}' is not known. Use a name such as Europe/Copenhagen."
+                    + _hint(value.strip(), known))
+    return None
+
+
+def check_settings(root: Path | None = None) -> list[str]:
+    """Return warnings for the active settings file (settings.local.md, else settings.md).
+
+    The check looks for unknown setting names and for values that the scripts
+    cannot use. All problems are warnings, not errors: build.py and report.py
+    then use a safe default, so they still work.
+    """
+
+    import re
+    import build
+
+    path = build.settings_file(root)
+    if not path.exists():
+        return []
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"{path.name}: the file cannot be read ({exc}). Tell OpenCode to repair it."]
+
+    warnings = []
+    section = ""
+    first_line: dict[str, int] = {}
+    for number, line in enumerate(lines, 1):
+        heading = re.match(r"#+\s*(.*)", line)
+        if heading:
+            section = heading.group(1).strip().lower()
+            continue
+        checked = section.startswith(SETTING_SECTIONS)
+        where = f"{path.name} line {number}:"
+        setting = build.SETTING_LINE.match(line)
+        if setting:
+            key, value = setting.group(1).strip(), setting.group(2).strip()
+            # The lines that explain narrow, normal and broad are not settings.
+            if key.lower() in SEARCH_SCOPES:
+                continue
+            known = _known_key(key)
+            if known is None:
+                if checked:
+                    warnings.append(f"{where} The setting '{key}' is not known, so the scripts ignore it."
+                                    + _hint(key, SETTING_KEYS) + " " + FIX)
+                continue
+            if key in first_line:
+                warnings.append(f"{where} '{key}' is also on line {first_line[key]}. "
+                                "The scripts use only the last line. Remove one of the lines.")
+            first_line[key] = number
+            problems = _value_problem(known, value, key) or []
+            for problem in [problems] if isinstance(problems, str) else problems:
+                warnings.append(f"{where} {problem} {FIX}")
+        elif checked and line.startswith("- **"):
+            group = re.match(r"- \*\*(\w+)\*\*(?:\s*\(.*\))?\s*:\s*(.*)$", line)
+            if section.startswith("foundation groups") and group:
+                if not build.GROUP_LINE.match(line):
+                    warnings.append(f"{where} The group '{group.group(1)}' is set to '{group.group(2).strip()}'. "
+                                    f"Use yes or no. The scripts now treat the group as on. {FIX}")
+            else:
+                name = re.match(r"- \*\*(.*?)\*\*", line)
+                hint = _hint(name.group(1).strip(" :"), SETTING_KEYS) if name else ""
+                warnings.append(f"{where} The scripts cannot read this line. "
+                                f"Write it as '- **Name:** value'.{hint} {FIX}")
+    return warnings
+
+
 def main(argv: Iterable[str] | None = None) -> int:
     from build import configure_stdout
     configure_stdout()
@@ -324,6 +503,8 @@ def main(argv: Iterable[str] | None = None) -> int:
         print(f"Saved a backup of {backup(ROOT)} listings in state/previous/data/.")
         return 0
     errors, warnings = validate(ROOT, args.previous_dir)
+    for warning in check_settings(ROOT):
+        print(f"SETTINGS WARNING: {warning}", file=sys.stderr)
     for warning in warnings:
         print(f"WARNING: {warning}", file=sys.stderr)
     for error in errors:

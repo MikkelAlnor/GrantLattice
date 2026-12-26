@@ -88,10 +88,17 @@ def norm_cat(category):
 
 
 # ---------------------------------------------------------------- shared logic
-def settings_file():
+def settings_file(root=None):
     """Return the private settings file, or the shareable defaults."""
-    local = ROOT / "settings.local.md"
-    return local if local.exists() else ROOT / "settings.md"
+    root = ROOT if root is None else root
+    local = root / "settings.local.md"
+    return local if local.exists() else root / "settings.md"
+
+
+# A setting line ('- **Key:** value') and a foundation group line ('- **group** (description): yes').
+# validate.py uses the same patterns to check the settings file.
+SETTING_LINE = re.compile(r"^- \*\*(.+?):\*\*\s*(.+)$", re.M)
+GROUP_LINE = re.compile(r"^- \*\*(\w+)\*\*(?:\s*\(.*?\))?\s*:\s*(yes|no)\b", re.M | re.I)
 
 
 def settings():
@@ -101,9 +108,8 @@ def settings():
     if not f.exists():
         return {}
     text = f.read_text(encoding="utf-8")
-    s = {m.group(1).strip(): m.group(2).strip() for m in re.finditer(r"^- \*\*(.+?):\*\*\s*(.+)$", text, re.M)}
-    s["_groups"] = {m.group(1): m.group(2).lower() != "no"
-                    for m in re.finditer(r"^- \*\*(\w+)\*\*(?:\s*\(.*?\))?\s*:\s*(yes|no)\b", text, re.M | re.I)}
+    s = {m.group(1).strip(): m.group(2).strip() for m in SETTING_LINE.finditer(text)}
+    s["_groups"] = {m.group(1): m.group(2).lower() != "no" for m in GROUP_LINE.finditer(text)}
     for key, head in (("_include", "always include"), ("_exclude", "exclude")):
         m = re.search(r"^##[^\n]*Foundations to " + head + r"[^\n]*\n(.*?)(?=^#|\Z)", text, re.M | re.I | re.S)
         items = [x.strip() for x in re.findall(r"^\s*[-*]\s+(.+?)\s*$", m.group(1), re.M)] if m else []
@@ -208,8 +214,9 @@ def visible(rows, meta_or_settings=None):
     return shown, hidden
 
 
-def notice_days():
-    m = re.search(r"\d+", settings().get("Notice (days)", ""))
+def notice_days(s=None):
+    s = settings() if s is None else s
+    m = re.search(r"\d+", s.get("Notice (days)", ""))
     return int(m.group()) if m else 30
 
 
