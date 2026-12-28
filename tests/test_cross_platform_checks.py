@@ -392,13 +392,22 @@ class CertificateTests(unittest.TestCase):
             return [{"state": "skipped" if d == "skip" else "manual" if d.startswith("cert") else "ok",
                      "detail": check_links.SKIPPED if d == "skip" else d} for d in details]
         failed = check_links.CERT_FAILED
-        self.assertTrue(check_links.certificate_problem(out(failed)))
-        self.assertTrue(check_links.certificate_problem(out(failed, failed + ": x", "200")))
-        self.assertTrue(check_links.certificate_problem(out(failed, "skip", "skip")))
-        self.assertFalse(check_links.certificate_problem(out(failed, "200")))
-        self.assertFalse(check_links.certificate_problem(out(failed, "200", "200")))
-        self.assertFalse(check_links.certificate_problem(out("skip")))
-        self.assertFalse(check_links.certificate_problem([]))
+        problem = lambda *details: check_links.certificate_problem(out(*details), fallback=False)
+        self.assertTrue(problem(failed))
+        self.assertTrue(problem(failed, failed + ": x", "200"))
+        self.assertTrue(problem(failed, "skip", "skip"))
+        self.assertFalse(problem(failed, "200"))
+        self.assertFalse(problem(failed, "200", "200"))
+        self.assertFalse(problem("skip"))
+        self.assertFalse(check_links.certificate_problem([], fallback=False))
+        self.assertEqual(check_links.cert_failures(out(failed, "skip", "200", failed + ": x")), (2, 3))
+        # With the macOS file, which lacks some newer root certificates, one failure is enough.
+        self.assertTrue(check_links.certificate_problem(out(failed, "200", "200"), fallback=True))
+        self.assertFalse(check_links.certificate_problem(out("200", "skip"), fallback=True))
+        with patch.object(check_links, "cert_context", return_value=ssl.create_default_context()):
+            self.assertTrue(check_links.certificate_problem(out(failed, "200", "200")))
+        with patch.object(check_links, "cert_context", return_value=None):
+            self.assertFalse(check_links.certificate_problem(out(failed, "200", "200")))
 
 
 class HTTPErrorTests(unittest.TestCase):
@@ -423,11 +432,13 @@ class HTTPErrorTests(unittest.TestCase):
 class LinkMainTests(TempRoot):
     LINKS = ("https://a.org/", "https://b.org/", "https://c.org/")
 
-    def run_main(self, results, argv=()):
+    def run_main(self, results, argv=(), context=None):
+        """Run check_links.main() with fake results. context: what cert_context() gives (None: Python's own)."""
         self.write_data([record(f"P{i}", link=url) for i, url in enumerate(results)])
         out, err = io.StringIO(), io.StringIO()
         with patch.object(check_links, "ROOT", self.root), \
                 patch.object(check_links, "check", lambda url, timeout=15: results[url]), \
+                patch.object(check_links, "cert_context", return_value=context), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = check_links.main(list(argv))
         return code, out.getvalue(), err.getvalue()
@@ -441,7 +452,8 @@ class LinkMainTests(TempRoot):
         self.assertEqual(code, 0)
         self.assertEqual(out.count(check_links.CERT_HELP), 1)
         self.assertIn("WARNING: Python cannot check HTTPS certificates. On macOS with Python from python.org, "
-                      "open Applications → Python 3.x → Install Certificates.command.", out)
+                      "open Applications → Python 3.x → Install Certificates.command. "
+                      "Until then, 3 of 3 links cannot be checked.", out)
         saved = self.saved()
         self.assertIs(saved["certificate_problem"], True)
         self.assertEqual({e["status"] for e in saved["links"].values()}, {"check"})
@@ -457,6 +469,13 @@ class LinkMainTests(TempRoot):
         self.assertNotIn(check_links.CERT_HELP, out)
         self.assertNotIn("certificate_problem", self.saved())
         self.assertEqual(set(self.saved()), {"date", "links"})
+
+    def test_one_failure_with_the_macos_file_gives_the_hint(self):
+        results = {self.LINKS[0]: ("manual", check_links.CERT_FAILED), self.LINKS[1]: ("ok", "200"),
+                   self.LINKS[2]: ("ok", "200")}
+        _, out, _ = self.run_main(results, context=ssl.create_default_context())
+        self.assertIn(check_links.CERT_HELP + " Until then, 1 of 3 links cannot be checked.", out)
+        self.assertIs(self.saved()["certificate_problem"], True)
 
     def test_json_output_stays_json(self):
         failed = ("manual", check_links.CERT_FAILED)

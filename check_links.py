@@ -21,7 +21,9 @@ settings are not used, because the address check needs a direct connection.
 If most links fail the certificate check, Python has no CA certificates (for
 example Python from python.org on macOS before "Install Certificates.command").
 The script then prints a warning once and saves it in state/links.json, so the
-weekly report shows it too.
+weekly report shows it too. Until the user runs the command, the check uses the
+macOS file /etc/ssl/cert.pem, which lacks some newer root certificates. Then one
+failed certificate check is enough for the warning.
 """
 import sys
 if sys.version_info < (3, 8):
@@ -261,11 +263,24 @@ def listings():
                 yield f.name, r
 
 
-def certificate_problem(out):
-    """True if most of the links that were opened failed the certificate check: Python has no CA certificates."""
+def cert_failures(out):
+    """Return (number of links that failed the certificate check, number of links that were opened)."""
     opened = [o for o in out if o["state"] != "skipped"]
-    failed = sum(1 for o in opened if o["detail"].startswith(CERT_FAILED))
-    return failed > 0 and failed * 2 > len(opened)
+    return sum(1 for o in opened if o["detail"].startswith(CERT_FAILED)), len(opened)
+
+
+def certificate_problem(out, fallback=None):
+    """True if Python cannot check HTTPS certificates: most of the opened links failed the certificate check.
+
+    When the check uses the macOS file (fallback; default: cert_context() is not None), one failure is
+    enough: the file lacks some newer root certificates, and Install Certificates.command fixes that too.
+    """
+    failed, opened = cert_failures(out)
+    if not failed:
+        return False
+    if failed * 2 > opened:
+        return True
+    return cert_context() is not None if fallback is None else fallback
 
 
 def save(out, today=None, cert_problem=False):
@@ -312,7 +327,9 @@ def main(argv=None):
     skipped = [o for o in out if o["state"] == "skipped"]
     cert_problem = certificate_problem(out)
     save(out, cert_problem=cert_problem)
-    warning = f"WARNING: {CERT_HELP} Until then, the link check cannot find broken links."
+    failed, opened = cert_failures(out)
+    warning = (f"WARNING: {CERT_HELP} Until then, {failed} of {opened} {'link' if opened == 1 else 'links'} "
+               "cannot be checked.")
     if args.json:
         print(term_safe(json.dumps(out, ensure_ascii=False, indent=1)))
         if cert_problem:

@@ -151,7 +151,7 @@ def broken_links_section(shown):
     broken = [r for r in shown if isinstance(r.get("link"), str) and links.get(r["link"]) == "broken"]
     out = []
     if certificate_problem():
-        out += ["## Link check", f"⚠ {CERT_HELP} Until then, the link check cannot find broken links.", ""]
+        out += ["## Link check", f"⚠ {CERT_HELP} Until then, the link check cannot check all links.", ""]
     if broken:
         out += [f"## Broken links ({len(broken)})",
                 *[f"- {md(r['foundation'])} – {md(r['program'])} · {md_link(r['link'])}" for r in broken], ""]
