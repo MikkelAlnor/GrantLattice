@@ -22,6 +22,11 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         # The oldest supported Python (the scripts' version guard) and the newest.
         python: ["3.9", "3.x"]
+        # GitHub often has no free macOS arm64 runners. An Intel Mac job with the newest Python
+        # keeps a macOS result when the arm64 jobs are cancelled for lack of capacity.
+        include:
+          - os: macos-15-intel
+            python: "3.x"
     runs-on: ${{ matrix.os }}
     steps:
       # Actions are pinned to full commit SHAs. Dependabot updates them.
