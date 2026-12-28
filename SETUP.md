@@ -122,6 +122,11 @@ If `python3` is not found, use `py` or `python` for all commands in this file. `
    - Options: "Yes, run the first scan now (recommended)" and "No, wait for the scheduled scan".
    - If yes: run the scan as described in WEEKLY_SCAN.md. When it is done, tell the user to open or reload `dashboard.html`.
    - If no: tell the user that they can start the scan at any time with: "Run the weekly scan as described in WEEKLY_SCAN.md."
+9. End with a short message that setup is done. Say:
+   - "Setup is done."
+   - When the weekly scan runs (Scan day, Scan time and Time zone), and that the weekly report arrives in this session. Tell the user to keep this session.
+   - That `dashboard.html` shows the listings, and its **Last scan** date shows when the last scan finished.
+   - That the user can change the search at any time by writing in this session.
 
 ## Instructions for the OpenCode agent: change the search
 
