@@ -305,26 +305,81 @@ def suspicious_group_size_changes(
 
 
 # Files that the user can create in the project folder on purpose. The file check ignores them.
+# .gitignore has the same names, so Git does not show them either.
 CHECK_FILES_IGNORE = ("grantlattice-marks*.json",)
+# New files and folders that OpenCode reads as instructions or settings. The file check stops the scan
+# for them, and the STOP message says what they are (agent_file_note()).
+AGENT_FILES = ("AGENTS.md", "CLAUDE.md", "opencode.json", "opencode.jsonc", ".opencode", ".claude", ".agents")
+# check_files() status when Git refuses to work in the folder. main() prints a WARNING and exits with this code.
+GIT_REFUSED_EXIT = 3
+
+
+def _git(args: list[str], root: Path):
+    """Run git in root. Return (proc, None), or (None, reason) if git cannot run."""
+    import subprocess
+    try:
+        return subprocess.run(["git", *args], cwd=str(root), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, timeout=60), None
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, f"Git is not available ({type(exc).__name__})"
+
+
+def _git_failure(proc, root: Path) -> tuple[str, list[str]]:
+    """Return the check_files() result for a git command that failed: read Git's error message."""
+    import re
+    err = proc.stderr.decode("utf-8", "replace")
+    if "dubious ownership" in err.lower():
+        # Use the folder in Git's own form, if possible from the command that Git suggests: on Windows
+        # C:/Users/..., and for a network share %(prefix)///server/share/... Git puts unusual paths in '...'.
+        suggested = re.search(r"safe\.directory[ \t]+(\S[^\r\n]*)", err)
+        where = re.search(r"repository at '([^'\r\n]+)'", err)
+        if suggested:
+            path = suggested.group(1).strip()
+            if len(path) > 1 and path[0] == path[-1] == "'":
+                path = path[1:-1].replace("'\\''", "'")
+        else:
+            path = where.group(1) if where else root.resolve().as_posix()
+        return "refused", [
+            "Git refuses to check this folder (\"dubious ownership\"): the folder belongs to another user account. "
+            "This is common on another drive, a USB disk or a network share.",
+            "The file check did not run. Ask the user before you continue the scan.",
+            "If the user trusts this folder, they can run this command once and then start the scan again:",
+            f'  git config --global --add safe.directory "{path}"',
+        ]
+    if "not a git repository" in err.lower():
+        return "skipped", ["this folder is not a Git clone"]
+    first = next((line.strip() for line in err.splitlines() if line.strip()), f"exit code {proc.returncode}")
+    return "skipped", [f"Git could not check the folder ({first[:200]})"]
 
 
 def check_files(root: Path = ROOT) -> tuple[str, list[str]]:
     """Check that the tracked project files did not change, for the start of each scan.
 
-    Return ("ok", []), ("changed", [git status lines]) or ("skipped", [reason]).
+    Return one of:
+    - ("ok", []);
+    - ("changed", [git status lines]): stop the scan;
+    - ("refused", [message lines]): Git refuses the folder ("dubious ownership"). Ask the user;
+    - ("skipped", [reason]): no Git, not a Git clone (a ZIP install), the folder is inside another
+      Git repository, or another Git error.
     The scan runs this script instead of a git command, so the same allowed command works
     in every OpenCode setup, also when a plugin rewrites shell commands.
     """
     import fnmatch
-    import subprocess
-    try:
-        proc = subprocess.run(["git", "status", "--porcelain", "--untracked-files=normal"], cwd=str(root),
-                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                              timeout=60)
-    except (OSError, subprocess.SubprocessError) as exc:
-        return "skipped", [f"Git is not available ({type(exc).__name__})"]
+    # --show-prefix prints the folder's path inside its Git repository: empty for the top folder of a clone.
+    # A ZIP unpacked inside another repository gets a prefix such as "GrantLattice/". Git compares the
+    # folders itself, so drive letters, letter case and links do not matter.
+    proc, reason = _git(["rev-parse", "--show-prefix"], root)
+    if proc is None:
+        return "skipped", [reason]
     if proc.returncode != 0:
-        return "skipped", ["this folder is not a Git clone"]
+        return _git_failure(proc, root)
+    if proc.stdout.decode("utf-8", "replace").strip():
+        return "skipped", ["the folder is inside another Git repository"]
+    proc, reason = _git(["status", "--porcelain", "--untracked-files=normal"], root)
+    if proc is None:
+        return "skipped", [reason]
+    if proc.returncode != 0:
+        return _git_failure(proc, root)
     changed = []
     for line in proc.stdout.decode("utf-8", "replace").splitlines():
         path = line[3:].strip().strip('"')
@@ -332,6 +387,18 @@ def check_files(root: Path = ROOT) -> tuple[str, list[str]]:
         if line.strip() and not any(fnmatch.fnmatch(name, pat) for pat in CHECK_FILES_IGNORE):
             changed.append(line)
     return ("changed", changed) if changed else ("ok", [])
+
+
+def agent_file_note(line: str) -> str | None:
+    """Return a note for a new file or folder (a '?? name' git status line) that OpenCode reads, else None."""
+    if not line.startswith("??"):
+        return None
+    name = line[3:].strip().strip('"')
+    if name.rstrip("/").rsplit("/", 1)[-1] not in AGENT_FILES:
+        return None
+    what = "folder" if name.endswith("/") else "file"
+    return (f"This new {what} has instructions or settings for OpenCode. If the user did not make it, "
+            f"they should delete it. To keep it, add the line {name} to the file .git/info/exclude.")
 
 
 def backup(root: Path = ROOT) -> int:
@@ -563,7 +630,8 @@ def check_settings(root: Path | None = None) -> list[str]:
 def main(argv: Iterable[str] | None = None) -> int:
     from build import configure_stdout, term_safe
     configure_stdout()
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: only the full option names work, so a typo such as --check is an error (exit code 2).
+    parser = argparse.ArgumentParser(prog="validate.py", description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--previous-dir",
         type=Path,
@@ -573,7 +641,9 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument(
         "--check-files",
         action="store_true",
-        help="check that the GrantLattice files did not change since the last update (run this first in a scan)",
+        help="check that the GrantLattice files did not change since the last update (run this first in a scan). "
+             f"Exit code 0: continue the scan; 1: STOP, files changed; {GIT_REFUSED_EXIT}: WARNING, "
+             "Git refuses the folder, ask the user",
     )
     parser.add_argument(
         "--backup",
@@ -585,16 +655,27 @@ def main(argv: Iterable[str] | None = None) -> int:
     if args.check_files:
         status, lines = check_files(ROOT)
         if status == "skipped":
-            print(f"Skipped the file check: {lines[0]}. Continue the scan.")
+            print(term_safe(f"Skipped the file check: {lines[0]}. Continue the scan."))
             return 0
         if status == "ok":
             print("Project files unchanged. Continue the scan.")
             return 0
+        if status == "refused":
+            print(term_safe("WARNING: " + "\n".join(lines)), file=sys.stderr)
+            return GIT_REFUSED_EXIT
         print("STOP: these project files changed since the last update:", file=sys.stderr)
+        other_new = False
         for line in lines:
             print(term_safe("  " + line), file=sys.stderr)
+            note = agent_file_note(line)
+            if note:
+                print(term_safe("    " + note), file=sys.stderr)
+            other_new = other_new or (line.startswith("??") and not note)
         print("Do not continue the scan. Tell the user to check the changes with 'git diff' "
               "and to start the scan again when the changes are expected.", file=sys.stderr)
+        if other_new:
+            print("Lines with ?? are new files. To keep a new file that the user made on purpose, "
+                  "add its name on its own line to the file .git/info/exclude.", file=sys.stderr)
         return 1
     if args.backup:
         print(f"Saved a backup of {backup(ROOT)} listings in state/previous/data/.")
