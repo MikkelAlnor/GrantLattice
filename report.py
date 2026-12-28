@@ -10,8 +10,8 @@ the same day gives the same report and keeps the NEW and CHANGED badges.
 The script first validates data/ (validate.py). If the data has errors, it saves nothing and exits with code 1.
 """
 import sys
-if sys.version_info < (3, 8):
-    print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
+if sys.version_info < (3, 9):
+    print("GrantLattice needs Python 3.9 or newer. You have %d.%d. "
           "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
     sys.exit(1)
 import argparse

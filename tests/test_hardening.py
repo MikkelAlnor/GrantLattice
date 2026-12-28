@@ -113,8 +113,8 @@ class HardeningTests(unittest.TestCase):
     def test_scripts_have_a_python_version_guard(self):
         for name in ("build.py", "report.py", "validate.py", "check_links.py"):
             text = (ROOT / name).read_text(encoding="utf-8")
-            guard = text.index("sys.version_info < (3, 8)")
-            self.assertIn("GrantLattice needs Python 3.8 or newer", text, name)
+            guard = text.index("sys.version_info < (3, 9)")
+            self.assertIn("GrantLattice needs Python 3.9 or newer", text, name)
             first_import = min(i for i in (text.find("\nimport csv"), text.find("\nimport argparse"),
                                            text.find("\nimport concurrent"), text.find("\nimport json"))
                                if i >= 0)

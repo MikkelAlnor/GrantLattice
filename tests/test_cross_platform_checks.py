@@ -102,7 +102,7 @@ class GitErrorTests(unittest.TestCase):
         self.assertEqual(status, "refused")
         text = "\n".join(lines)
         self.assertIn("dubious ownership", text)
-        self.assertIn("Ask the user", text)
+        self.assertIn("Do not continue the scan", text)
         self.assertIn('git config --global --add safe.directory "D:/Projects/GrantLattice"', text)
 
     def test_dubious_ownership_in_git_status_also_asks_the_user(self):

@@ -9,8 +9,8 @@ the check and the scripts read the settings in the same way.
 from __future__ import annotations
 
 import sys
-if sys.version_info < (3, 8):
-    print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
+if sys.version_info < (3, 9):
+    print("GrantLattice needs Python 3.9 or newer. You have %d.%d. "
           "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
     sys.exit(1)
 
@@ -346,7 +346,7 @@ def _git_failure(proc, root: Path) -> tuple[str, list[str]]:
         return "refused", [
             "Git refuses to check this folder (\"dubious ownership\"): the folder belongs to another user account. "
             "This is common on another drive, a USB disk or a network share.",
-            "The file check did not run. Ask the user before you continue the scan.",
+            "The file check did not run. Do not continue the scan. Show this warning to the user.",
             "If the user trusts this folder, they can run this command once and then start the scan again:",
             f'  git config --global --add safe.directory "{path}"',
         ]
@@ -559,7 +559,7 @@ def _value_problem(key: str, value: str, name: str = "") -> str | list[str] | No
             return f"Scan time is '{value}'. Use HH:MM, for example 07:00. The scripts now use {used}."
     elif key == "Time zone":
         # build.schedule() uses the default for a name that is not valid, so the dashboard never shows it.
-        known = build.known_time_zones()  # Empty without a time zone database (Python 3.8, Windows without tzdata).
+        known = build.known_time_zones()  # Empty without a time zone database (Windows without the tzdata package).
         if not build.valid_time_zone(value.strip()):
             return (f"Time zone '{value}' is not known. Use a name such as Europe/Copenhagen. "
                     f"The scripts now use {build.DEFAULT_TZ}." + (_hint(value.strip(), known) if known else ""))

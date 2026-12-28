@@ -4,6 +4,34 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 
 ## [Unreleased]
 
+Fixes from a test on Linux, Windows and macOS from the view of a new user.
+
+### Changed
+- **Python 3.9 or newer.** Python 3.8 is no longer supported (it reached its end of life in 2024). CI now runs the tests on Linux, Windows and macOS with Python 3.9 and the newest Python.
+- **The docs say that GrantLattice needs OpenCode 2 or newer.** OpenCode 1 does not accept `opencode.json`. The guide shows the error message and what to do.
+- **Install.** The clone command gets the latest release (`git clone --branch vX.Y.Z …`) and no longer uses `~`, which Windows does not understand. The guide tells Windows users how to avoid a second `GrantLattice` folder inside the first after **Extract All**, and setup stops if `SETUP.md` is not in the opened folder. The guide recommends the home folder, not a folder that OneDrive or iCloud syncs, and has one extract line per system, plus `sha256sum` for Linux.
+- **Setup creates `settings.local.md` with the read and write tools,** so no shell command is needed on Windows. The update steps also give the PowerShell commands. After a ZIP update, the user opens the new folder and writes "Repair the weekly scan." If `automation.update` is missing (OpenCode before 2.6), setup deletes and creates the automation again after it asks.
+- The research agents get the path of their file relative to the project folder (for example `data/eu.json`), not an absolute path.
+- `opencode.json` states that the scan can list automations and models without a question. Changes to automations still ask.
+- The release ZIP leaves out `.github/`, and the README picture is less than half the size.
+
+### Fixed
+- **"Import my marks."** finds the Downloads folder where Windows and Linux really keep it (also a moved or translated folder). If OpenCode is not allowed to read the folder (macOS privacy settings), the message says so and tells you what to do, instead of "No saved marks file found".
+- **`grants.csv` open in Excel** no longer stops the build. The dashboard is updated, and a warning tells you to close Excel and rebuild.
+- **The link check on macOS with Python from python.org** uses the macOS certificates when Python has none. If certificates still fail, the link check and the report tell you to run "Install Certificates.command", instead of marking every link "check by hand" without a reason.
+- **The file check** (`validate.py --check-files`):
+  - It no longer stops for harmless files such as `Thumbs.db`, `desktop.ini`, editor backups, leftover temporary files and exported CSV or calendar files.
+  - New files with instructions for OpenCode (such as `AGENTS.md`) still stop the scan, and the message explains what they are and how to keep them.
+  - A ZIP unpacked inside another Git repository is no longer reported as changed.
+  - When Git refuses the folder ("dubious ownership"), the check gives a warning with the command to fix it instead of skipping silently.
+- **Settings or data files that are not saved as UTF-8** (for example by a Windows editor) no longer crash the scripts: they give a warning. A data file with a BOM is accepted.
+- **Rolling deadlines before a planned stay** are counted in "Deadlines within 30 days" in the dashboard and the report.
+- `report.py` no longer saves a report or a snapshot when the data has errors.
+- `--help` shows help in all scripts and no longer runs the real script. Unknown or shortened options give an error.
+- An empty dashboard shows "No listings yet" and the first-scan prompt on the front page.
+- The red dot in the deadline tile shows only when deadlines are near. Texts say "1 listing", not "1 listings". `grants.csv` writes whole amounts without ".0". The project folder shows as a full path in messages.
+- The unit tests no longer fail after a real scan (listings with `last_checked`).
+
 ## [1.1.1] - 2026-12-26
 
 ### Security

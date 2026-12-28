@@ -8,8 +8,8 @@ Usage: python3 build.py                     -> build dashboard.html and grants.c
 The Downloads folder is GRANTLATTICE_DOWNLOADS if it is set, else the folder the system names, else ~/Downloads.
 """
 import sys
-if sys.version_info < (3, 8):
-    print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
+if sys.version_info < (3, 9):
+    print("GrantLattice needs Python 3.9 or newer. You have %d.%d. "
           "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
     sys.exit(1)
 import argparse, csv, fnmatch, io, json, ntpath, os, re, tempfile, time
@@ -473,7 +473,7 @@ def known_time_zones():
     try:
         import zoneinfo
         return frozenset(zoneinfo.available_timezones())
-    except Exception:  # Python 3.8 has no zoneinfo; a broken tz path can also raise.
+    except Exception:  # A broken time zone path can raise. Without tzdata (Windows) the set is empty.
         return frozenset()
 
 

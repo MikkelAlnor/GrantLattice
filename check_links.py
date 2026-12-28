@@ -26,8 +26,8 @@ macOS file /etc/ssl/cert.pem, which lacks some newer root certificates. Then one
 failed certificate check is enough for the warning.
 """
 import sys
-if sys.version_info < (3, 8):
-    print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
+if sys.version_info < (3, 9):
+    print("GrantLattice needs Python 3.9 or newer. You have %d.%d. "
           "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
     sys.exit(1)
 import argparse
