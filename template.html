@@ -195,21 +195,20 @@ body.nodata .kgrid,body.nodata .kslots,body.nodata .hcue{display:none}
   .hero .kpi{position:relative!important;transform:none!important;width:auto!important;height:auto!important;border-radius:12px!important;display:flex!important;align-items:center;gap:10px;padding:10px 14px!important;background:none!important;border-color:var(--line)!important}
   .hero .kpi>*{position:static!important;transform:none!important;width:auto!important;opacity:1!important}
   .hero .kpi .n{font-size:26px!important}.hero .kpi .l{font-size:13px!important}.hero .kpi .kd{width:9px!important;height:9px!important;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hero .kpi .kshort{display:none}}
+/* --cs: the category colour, a little darker, as a solid background for white text (contrast at least 4.5:1) */
+.uc,.item{--cs:color-mix(in srgb,var(--c) 82%,#000)}
 /* upcoming */
-.upcoming{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:2px}
-.uc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px 9px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;transition:transform .12s;min-width:0}
+.upcoming{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:2px}
+.uc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px 9px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;transition:transform .12s;min-width:0}
 .uc:hover{transform:translateY(-2px)}
-.uc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+/* the grant type, written out on a band in the category colour (the same colour as the type tags in the list) */
+.uc .ct{display:block;margin:0 -12px 9px;padding:7px 12px 8px;background:var(--cs);color:#fff;font-size:12.5px;line-height:1.3;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uc .when{display:flex;align-items:baseline;gap:6px}
 .uc .d{font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .uc .cd{margin-left:auto;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--mut)}
 .uc .cd.u1{background:var(--u1bg);color:var(--u1fg)}.uc .cd.u2{background:var(--u2bg);color:var(--u2fg)}
 .uc .f{font-weight:700;margin-top:3px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uc .a{display:flex;gap:8px;font-size:11.5px;color:var(--ink2);min-width:0}
-.uc .a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-.uc .a b{color:var(--ink);white-space:nowrap;flex:none}
-.uc.more{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;background:var(--soft);box-shadow:none;border-style:dashed;color:var(--ink2);font-size:12px;font-weight:700}
-.uc.more:before{display:none}.uc.more b{font-size:15px;color:var(--ink)}
+.uc .a{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
 @media(max-width:1020px){.upcoming{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.upcoming{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(190px,70%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.uc{scroll-snap-align:start}}
 /* timeline */
@@ -279,10 +278,11 @@ body.dark #net.gb .gx-list{color:#141414}
 body.nodata .layout{display:none}
 .layout{position:relative;margin-top:34px;scroll-margin-top:8px}
 .layout:focus{outline:none}
-/* controls panel: a white card. Its top strip (title and tabs) is grey like the number tiles in the header. */
-.lpanel{--strip:#2a2a2a;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;box-shadow:var(--shadow)}
-body.dark .lpanel{--strip:#262626}
-.lpanel .lhd,.lpanel .tabrow{background:var(--strip)}
+/* controls panel: a white card. Its top strip (title and tabs) has the same gradient as the header.
+   One layer (:before) paints the gradient behind the title row and the tab row; JS sets its height (--sh). */
+.lpanel{position:relative;isolation:isolate;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;box-shadow:var(--shadow)}
+.lpanel:before{content:"";position:absolute;left:0;right:0;top:0;height:var(--sh,96px);z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 260px at 86% -70%,rgba(255,255,255,.11),transparent 62%),radial-gradient(700px 220px at 8% 170%,rgba(255,255,255,.05),transparent 60%),linear-gradient(135deg,#0a0a0a,#171717 50%,#262626)}
 .lpanel .lhd{margin:0;padding:16px 22px 2px}.lpanel .lhd h2{color:#fafafa}
 .lpanel .lbar,body.dark .lpanel .lbar{position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .lpanel .tabrow{padding:0 22px;border-bottom:1px solid rgba(255,255,255,.11)}
@@ -294,7 +294,7 @@ body.dark .lpanel{--strip:#262626}
 .lpanel .btnq{color:#d4d4d4}.lpanel .btnq:hover{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
 .lpanel .sbar{padding:16px 22px 12px}.lpanel .cats{padding:0 22px}.lpanel .cntl{margin-top:14px;padding:0 22px 16px}
 @media(max-width:640px){.lpanel{border-radius:14px}.lpanel .lhd,.lpanel .tabrow{padding-left:14px;padding-right:14px}.lpanel .sbar{padding:14px 14px 10px}.lpanel .cats{padding:0 14px}.lpanel .cntl{padding:0 14px 14px}}
-@media print{.lpanel{box-shadow:none;border-color:#ccc}.lpanel .lhd,.lpanel .tabrow{background:none}.lpanel .lhd h2,.lpanel .tab[aria-selected="true"]{color:#000}}
+@media print{.lpanel{box-shadow:none;border-color:#ccc}.lpanel:before{display:none}.lpanel .lhd h2,.lpanel .tab[aria-selected="true"]{color:#000}}
 .lhd{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
 .lhd h2{margin:0;font-size:18px;letter-spacing:-.015em}
 /* sticky bar: tabs + search */
@@ -405,7 +405,7 @@ body.dark .item:has(.star[aria-pressed="true"]){box-shadow:0 0 0 2px var(--ink),
 .amt .s{font-size:11.5px;color:var(--mut);max-width:240px;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
 .meta{grid-area:meta;align-self:end;display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0;padding-bottom:4px}
 .cd{font-size:12px;font-weight:700;color:var(--mut);margin-right:2px}.cd.soon{color:var(--red)}
-.tag{font-size:11px;font-weight:600;padding:1px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 28%,#fff)}
+.tag{font-size:11px;font-weight:600;padding:1px 9px;border-radius:999px;background:var(--cs);color:#fff;border:1px solid var(--cs);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .dest{font-size:11px;font-weight:600;color:var(--ink2);background:var(--soft);border:1px solid var(--line);padding:1px 8px;border-radius:999px}
 .b-new,.b-chg,.b-unv{font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:6px}
 .b-new{background:var(--ink);color:var(--card)}.b-chg{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.b-unv{background:#f5f5f5;color:var(--mut);font-weight:600;letter-spacing:0}.b-rec{background:var(--soft);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line);font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
@@ -492,7 +492,6 @@ footer{margin:48px 0 32px;color:var(--mut);font-size:12px;text-align:center;line
 body.dark .search input,body.dark .seg,body.dark select,body.dark .tog,body.dark .cat,body.dark .lg div,body.dark .empty{background:var(--card);color:var(--ink);border-color:var(--line)}
 #tl .tl-cat{fill:var(--c)}body.dark #tl .tl-cat{fill:color-mix(in srgb,var(--c) 60%,#fff)}
 body.dark .lg b,body.dark .ov .a[style]{color:color-mix(in srgb,var(--c) 60%,#fff)}
-body.dark .tag{background:color-mix(in srgb,var(--c) 18%,var(--card));border-color:color-mix(in srgb,var(--c) 45%,var(--card));color:color-mix(in srgb,var(--c) 60%,#fff)}
 body.dark .date.u1{background:#b91c1c;border-color:#b91c1c}
 body.dark .date.u2{background:#450a0a;border-color:#7f1d1d}body.dark .date.u2 .dd{color:#fca5a5}
 body.dark .b-unv{background:#262626}
@@ -770,7 +769,7 @@ function header(){
    (!ran&&DATA.length&&(TODAY-BUILT)/864e5>8?`<span class="pill pill-wide" style="border-color:rgba(255,255,255,.5)">⚠ Data built ${fmtD(BUILT)}. Run a scan to refresh it.</span>`:"")+
    `<details class="profile" id="profile"></details><button class="pill themebtn" id="theme" type="button" aria-pressed="false"></button>`;
   applyTheme(THEME);
-  const V=NOTICE,shown=DATA.filter(isShown);const n30=shown.filter(r=>r._days!=null&&r._days<=V).length,n90=shown.filter(r=>r._days!=null&&r._days<=90).length;
+  const V=NOTICE,shown=DATA.filter(isShown);const n30=shown.filter(r=>r._days!=null&&r._days<=V).length;
   $("#legend-urgent").textContent=URGENT;$("#legend-notice").textContent=NOTICE;
   $("#footer-schedule").textContent=`${SCHEDULE.day} at ${SCHEDULE.time||"07:00"}`;
   $("#footer-version").textContent=META.version?`GrantLattice ${META.version}`:"GrantLattice";
@@ -779,12 +778,11 @@ function header(){
   const K=[[n30,`Deadline within ${V} days`,n30?"var(--red)":"",String(V)],
     [shown.filter(r=>r.status).length,"New / changed since last scan","","new"],[shown.length,"Total listings","","all"]];
   $("#kpis").innerHTML=K.map(([n,l,c,a])=>`<div class="kpi${c?"":" nc"}" data-a="${a}" style="--c:${c||"transparent"}" title="Click to filter" role="button" tabindex="0" aria-label="${n} ${esc(l)}. Show these listings"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
-  // Upcoming deadlines: the next 5 as compact cards, then a tile that shows the next 3 months in the list.
+  // Upcoming deadlines: the next 5 as compact cards.
   const dated=shown.filter(r=>r._d).sort((a,b)=>a._d-b._d),up=dated.slice(0,5);
   $("#up").innerHTML=up.map(r=>{const u=r._days<=URGENT?" u1":r._days<=NOTICE?" u2":"";
-   return `<div class="uc" data-i="${r._i}" style="--c:${COL[r.category]}" role="button" tabindex="0" title="${esc(r.category)}" aria-label="${esc(r.foundation)}: ${esc(r.program)}. Deadline ${fmtD(r._d)}, ${cdText(r._days)}"><div class="when"><span class="d">${fmtD(r._d,{day:"numeric",month:"short"})}</span><span class="cd${u}">${cdText(r._days)}</span></div>`+
-    `<div class="f" title="${esc(r.foundation)}">${esc(r.foundation)}</div><div class="a"><span title="${esc(r.program)}">${esc(r.program)}</span><b>${fmtK(r.amount_max_dkk)||""}</b></div></div>`}).join("")+
-   (dated.length>up.length?`<div class="uc more" data-more="1" role="button" tabindex="0" aria-label="Show the ${plural(n90,"deadline")} in the next 3 months in the list"><b>${n90}</b>in the next 3 months →</div>`:"");
+   return `<div class="uc" data-i="${r._i}" style="--c:${COL[r.category]}" role="button" tabindex="0" title="${esc(r.category)}: ${esc(r.program)}" aria-label="${esc(r.category)}. ${esc(r.foundation)}: ${esc(r.program)}. Deadline ${fmtD(r._d)}, ${cdText(r._days)}"><div class="ct" aria-hidden="true">${esc(r.category)}</div><div class="when"><span class="d">${fmtD(r._d,{day:"numeric",month:"short"})}</span><span class="cd${u}">${cdText(r._days)}</span></div>`+
+    `<div class="f" title="${esc(r.foundation)}">${esc(r.foundation)}</div>${fmtK(r.amount_max_dkk)?`<div class="a">${fmtK(r.amount_max_dkk)}</div>`:""}</div>`}).join("");
   $("#eyebrow").textContent=PJ.eyebrow;$("#ttl").textContent=PJ.title;
   const PF=(META.profile||[]).filter(([l,v])=>v&&!v.startsWith("(none")),sc=PF.find(([l])=>/scope/i.test(l));
   $("#profile").innerHTML=`<summary class="pill" aria-label="Search profile${sc?`: ${esc(sc[1])}`:""}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4"/></svg>Profile${sc?` <b>${esc(sc[1])}</b>`:""} <i class="chv" aria-hidden="true">▾</i></summary>`+
@@ -960,7 +958,7 @@ $("#kpis").onclick=e=>{const k=e.target.closest(".kpi");if(!k)return;S=S0();cons
 // The search profile panel closes on a click outside it or on Esc.
 document.addEventListener("click",e=>{const p=$("#profile");if(p&&p.open&&!p.contains(e.target))p.open=false});
 document.addEventListener("keydown",e=>{const p=$("#profile");if(e.key==="Escape"&&p&&p.open){p.open=false;p.querySelector("summary").focus()}});
-$("#up").onclick=e=>{const c=e.target.closest(".uc");if(!c)return;if(c.dataset.more){S=S0();S.hz="90";render();$("#listTop").scrollIntoView({behavior:"smooth"});return}jump(+c.dataset.i)};
+$("#up").onclick=e=>{const c=e.target.closest(".uc");if(!c)return;jump(+c.dataset.i)};
 // Set a mark and re-render without losing the user's place: open rows stay open, the row stays at the
 // same screen position and focus goes back to the same control (or to the next row if the filter hides this one).
 function remark(i,v,focusSel){
@@ -1035,6 +1033,9 @@ $("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.map(fold).join("\r\n")+"\r\n"],{type:"text/calendar"}));
   a.download="grant-deadlines.ics";a.click()};
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{timeline(CUR);network(CUR)},150)});
+// The gradient behind the title row and the tab row of the list panel: as high as those two rows together.
+{const p=$(".lpanel"),h=$(".lpanel .lhd"),t=$(".lpanel .tabrow");
+ if(p&&h&&t&&window.ResizeObserver){const ro=new ResizeObserver(()=>{const v=t.getBoundingClientRect().bottom-p.getBoundingClientRect().top;if(v>0)p.style.setProperty("--sh",v+"px")});ro.observe(h);ro.observe(t)}}
 
 // ---------- bubble chart: groups (category or destination) → foundations → listings ----------
 // Click a group: it morphs into a panel with the full foundation names. "All groups", Esc or the background close it.
