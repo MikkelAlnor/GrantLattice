@@ -8,7 +8,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 |---|---|
 | `START_HERE.html` | Step-by-step guide. Open it in your browser. |
 | `dashboard.html` | The dashboard. `build.py` generates it. |
-| `grants.csv` | The same listings for Excel. `build.py` generates it. |
+| `grants.csv` | The same listings for Excel. `build.py` generates it. The file uses `;` as the separator. Excel with Danish or other European settings opens it directly. With English settings, use **Data → From Text/CSV** in Excel and choose **Semicolon**. |
 | `reports/` | One weekly report for each scan, for example `2026-12-23.md`. Git ignores this folder. |
 
 ## Your data
@@ -30,7 +30,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 | `last_scan.json` | The listings that are new or changed in the last scan. The dashboard uses it for the `NEW` and `CHANGED DEADLINE` badges. |
 | `links.json` | The results of the last link check. `check_links.py` writes it. The dashboard shows the **Broken link** badge from it, and the report lists the broken links. |
 | `previous/` | A backup of `data/` from before the last scan (`validate.py --backup` creates it). |
-| `marks.json` | Your shortlist marks and notes. Click **Save my marks** in the dashboard, then tell OpenCode "Import my marks." (`python3 build.py --import-marks`). The script finds the saved file in your Downloads folder and adds the marks to this file. `build.py` adds the marks to the dashboard. |
+| `marks.json` | Your shortlist marks and notes. Click **Save my marks** in the dashboard, then tell OpenCode "Import my marks." (`python3 build.py --import-marks`). The script finds the saved file in your Downloads folder or in the project folder, and adds the marks to this file. `python3 build.py --import-marks PATH` uses the file at `PATH`. `build.py` adds the marks to the dashboard. |
 | `marks.backup.json` | A copy of `marks.json` from before the last import. |
 
 ## Instructions for OpenCode
@@ -59,6 +59,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 | File or folder | Purpose |
 |---|---|
 | `docs/` | Images for the README: `logo.svg`, `preview.png` and `quickstart.svg`. |
+| `.gitattributes` | Keeps `.github/` out of the release ZIP (`git archive`). |
 | `LICENSE` | The MIT License. |
 | `SECURITY.md` | How to report a security problem, and how to verify a download. |
 | `VERSION` | The version number. `CHANGELOG.md` lists the changes in each version. |
@@ -68,9 +69,9 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 For maintainers. Do these steps for each release. Replace `vX.Y.Z` with the new version.
 
 1. Run `python3 -m unittest discover -s tests`. All tests must pass. The CI run on GitHub must be green.
-2. Write the new version in `VERSION`. Add the changes to `CHANGELOG.md`. Commit the two files.
+2. Write the new version in `VERSION`. Add the changes to `CHANGELOG.md`. Write the new tag in the `git clone` commands (`--branch vX.Y.Z`) in `README.md`, `START_HERE.html` and `docs/quickstart.svg`. `tests/test_docs_install.py` checks the tag. Commit the changed files.
 3. Make an annotated tag: `git tag -a vX.Y.Z -m "vX.Y.Z"`.
 4. Build the ZIP from the tag: `git archive --format=zip --prefix=GrantLattice/ -o GrantLattice.zip vX.Y.Z`.
 5. Unpack the ZIP in a new, empty folder. Run the tests there.
-6. Calculate the checksum: `shasum -a 256 GrantLattice.zip`.
+6. Calculate the checksum: `shasum -a 256 GrantLattice.zip` (on Linux: `sha256sum GrantLattice.zip`).
 7. Push the tag. Publish the release with `GrantLattice.zip`. Write the SHA-256 checksum in the release note.

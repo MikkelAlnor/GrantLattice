@@ -78,9 +78,9 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 5px;border-ra
 </section>
 
 <section><h2>2. What you need</h2>
-<ul><li>The OpenCode desktop app. Get it from <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">opencode.ai</a>.</li>
+<ul><li>The OpenCode desktop app, OpenCode 2 or newer. OpenCode 1 cannot load <code>opencode.json</code>. Get it from <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">opencode.ai</a>.</li>
 <li>An OpenCode setup with access to AI models that can search the web. For example, connect an Anthropic account or subscription in OpenCode. Another provider with web search also works. The weekly scan uses a small model (such as Claude Haiku) and a mid-size model (such as Claude Sonnet). See section 9 for the cost.</li>
-<li>Python 3.8 or newer. Check with <code>python3 --version</code>. Current macOS versions do not always include Python. Install it from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">python.org</a> if needed. You do not need Python packages.</li>
+<li>Python 3.9 or newer. Check with <code>python3 --version</code>. Current macOS versions do not always include Python. Install it from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">python.org</a> if needed. If you installed Python just now, restart OpenCode. You do not need Python packages.</li>
 <li>The project files (see section 3).</li></ul>
 <div class="note"><b>Windows:</b> Write <code>py</code> or <code>python</code> instead of <code>python3</code>, for example <code>py --version</code>. GrantLattice allows all three commands.</div>
 <div class="warn"><b>CAUTION:</b> Use OpenCode, not Claude Code. The weekly scan works only in OpenCode.</div>
@@ -91,24 +91,30 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 5px;border-ra
 <ol>
 <li>Download <code>GrantLattice.zip</code> from the <a href="https://github.com/MikkelAlnor/GrantLattice/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a>.</li>
 <li>Check the download. The release notes give the SHA-256 checksum of <code>GrantLattice.zip</code>. Open a terminal in the download folder and run the command for your system. The result must be the same as the checksum in the release notes. If it is different, delete the file and do not use it.
+On macOS:
 <div class="cmd"><span id="c12">shasum -a 256 GrantLattice.zip</span><button onclick="cp('c12',this)">Copy</button></div>
+On Linux:
+<div class="cmd"><span id="c14">sha256sum GrantLattice.zip</span><button onclick="cp('c14',this)">Copy</button></div>
 On Windows, run this in the Command Prompt (or <code>Get-FileHash GrantLattice.zip</code> in PowerShell):
 <div class="cmd"><span id="c13">certutil -hashfile GrantLattice.zip SHA256</span><button onclick="cp('c13',this)">Copy</button></div></li>
-<li>Double-click the file. A folder with the name <code>GrantLattice</code> opens.</li>
-<li>Move the folder to your home folder or your Documents folder.</li>
+<li>Extract the file. You get a folder with the name <code>GrantLattice</code>.
+<ul><li><b>macOS:</b> Double-click the file.</li>
+<li><b>Windows:</b> Right-click the file and choose <b>Extract All</b>. A double-click only shows its content. In the Extract All window, remove the last <code>\GrantLattice</code> from the path. Otherwise, Windows puts a folder <code>GrantLattice</code> inside another folder <code>GrantLattice</code>. In that case, use the inner folder: the folder that contains <code>SETUP.md</code>.</li>
+<li><b>Linux:</b> Right-click the file and choose <b>Extract Here</b>. Or run <code>unzip GrantLattice.zip</code>.</li></ul></li>
+<li>Move the folder to your home folder, for example <code>~/GrantLattice</code>. On Windows, this is <code>C:\Users\&lt;name&gt;\GrantLattice</code>. Do not use a folder that OneDrive or iCloud syncs, for example Documents or Desktop when sync is on. Synced folders can lock files or keep them only online.</li>
 </ol>
 <p><b>Option B: git clone</b></p>
-<div class="cmd"><span id="c0">git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice</span><button onclick="cp('c0',this)">Copy</button></div>
-<div class="note"><b>Windows:</b>
-<ul><li>A double-click on the ZIP file only shows its content. Right-click the file and choose <b>Extract All</b>.</li>
-<li>A path such as <code>~/GrantLattice</code> means <code>C:\Users\&lt;name&gt;\GrantLattice</code>.</li></ul></div>
+<p>Open a new terminal and run this command:</p>
+<div class="cmd"><span id="c0">git clone --branch v1.1.1 https://github.com/MikkelAlnor/GrantLattice.git</span><button onclick="cp('c0',this)">Copy</button></div>
+<p>A new terminal starts in your home folder, so this creates the folder <code>GrantLattice</code> there. <code>--branch v1.1.1</code> gets the latest release, because <code>main</code> can contain changes that are not released.</p>
 </section>
 
 <section><h2>4. Set up in OpenCode (one time, approximately 5 minutes)</h2>
+<p>To see the steps first, watch the setup video (1 minute) in the <a href="https://github.com/MikkelAlnor/GrantLattice#quick-start" target="_blank" rel="noopener noreferrer">Quick start on GitHub</a>.</p>
 <ol>
 <li>Start the OpenCode app.</li>
 <li>Click <b>Open project</b>.</li>
-<li>Select the folder <code>GrantLattice</code>.</li>
+<li>Select the folder <code>GrantLattice</code>: the folder that contains <code>SETUP.md</code>.</li>
 <li>Start a new session.</li>
 <li>Copy this command into the session. Then push Enter:
 <div class="cmd"><span id="c1">Read SETUP.md. Configure the weekly scan.</span><button onclick="cp('c1',this)">Copy</button></div></li>
@@ -138,8 +144,8 @@ On Windows, run this in the Command Prompt (or <code>Get-FileHash GrantLattice.z
 <tr><td>Filter</td><td>Click a grant type under the search field to show only that type. Click more types to add them. Click <b>Filters</b> for the other filters: time range, sort order, verified listings only, skipped listings and listings hidden by your profile. Each filter that is on shows as a chip above the list. Click × on a chip to remove the filter.</td></tr>
 <tr><td>Track updates</td><td>Click the <b>New</b> tab. <code>NEW</code> means added in the latest scan. <code>CHANGED DEADLINE</code> means a deadline was added or changed.</td></tr>
 <tr><td>Keep a shortlist</td><td>Each listing has the buttons <b>Interested</b>, <b>Applied</b> and <b>Skip</b>. Click one to mark the listing. Click it again to remove the mark. Open a listing to write a note. The <b>My shortlist</b> tab shows the listings you marked Interested or Applied.</td></tr>
-<tr><td>Save your marks</td><td>The marks and notes are saved in your browser. Clearing the browser data deletes them. To keep them, open the <b>My shortlist</b> tab and click <b>Save my marks</b>. A dot on the tab means that some marks are not saved to a file yet. Then write in the session: <i>"Import my marks."</i> OpenCode finds the newest saved file in your Downloads folder or in the <code>GrantLattice</code> folder. It adds the marks to <code>state/marks.json</code> and rebuilds the dashboard. If a listing has marks in both files, the newer marks stay. OpenCode keeps a copy of the old file in <code>state/marks.backup.json</code>. The marks then also show in other browsers. You can also move the file yourself: put it in the <code>GrantLattice</code> folder with the name <code>state/marks.json</code>. <b>Load my marks</b> merges a saved file into your browser. When 3 or more listings have marks that are not saved to a file yet, the dashboard reminds you. The weekly scan also imports saved marks, so the weekly report lists your shortlist.</td></tr>
-<tr><td>Export</td><td>Filter the list. Then, next to <b>Export selected to</b>, click <b>CSV file</b> for Excel, or <b>Calendar</b> for a calendar file (<code>.ics</code>). The calendar file has one event for each listing with a known deadline. Each event has a reminder before the deadline. The <b>Notice (days)</b> setting gives the number of days (30 by default). To change it, write in the session, for example: <i>"Warn me 60 days before a deadline."</i> Open the file in your calendar app.</td></tr>
+<tr><td>Save your marks</td><td>The marks and notes are saved in your browser. Clearing the browser data deletes them. To keep them, open the <b>My shortlist</b> tab and click <b>Save my marks</b>. A dot on the tab means that some marks are not saved to a file yet. Then write in the session: <i>"Import my marks."</i> OpenCode finds the newest saved file in your Downloads folder or in the <code>GrantLattice</code> folder. If it finds no file, see section 7. It adds the marks to <code>state/marks.json</code> and rebuilds the dashboard. If a listing has marks in both files, the newer marks stay. OpenCode keeps a copy of the old file in <code>state/marks.backup.json</code>. The marks then also show in other browsers. You can also move the file yourself: put it in the <code>GrantLattice</code> folder with the name <code>state/marks.json</code>. <b>Load my marks</b> merges a saved file into your browser. When 3 or more listings have marks that are not saved to a file yet, the dashboard reminds you. The weekly scan also imports saved marks, so the weekly report lists your shortlist.</td></tr>
+<tr><td>Export</td><td>Filter the list. Then, next to <b>Export selected to</b>, click <b>CSV file</b> for Excel, or <b>Calendar</b> for a calendar file (<code>.ics</code>). The CSV file and <code>grants.csv</code> use <code>;</code> as the separator. Excel with Danish or other European settings opens them directly. With English settings, use <b>Data → From Text/CSV</b> in Excel and choose <b>Semicolon</b>. The calendar file has one event for each listing with a known deadline. Each event has a reminder before the deadline. The <b>Notice (days)</b> setting gives the number of days (30 by default). To change it, write in the session, for example: <i>"Warn me 60 days before a deadline."</i> Open the file in your calendar app.</td></tr>
 <tr><td>Hidden by profile</td><td>Listings that your search profile excludes stay in your data, but the dashboard hides them. Click the link next to the number of listings, or open <b>Filters</b>, to display them again.</td></tr>
 <tr><td>Deadline badges</td><td>A <b>recurring</b> badge means that the same dates repeat each year. A <b>rolling</b> badge means that you can apply at any time, for example some days before your trip. These listings have no single fixed deadline.</td></tr>
 <tr><td>Link and age badges</td><td>A <b>Broken link</b> badge means that the link did not open at the last link check. A <b>Not checked for N weeks</b> badge means that the scan did not check the listing on the official website for more than 8 weeks. Open a listing to see the date of the last check.</td></tr>
@@ -178,11 +184,15 @@ On Windows, run this in the Command Prompt (or <code>Get-FileHash GrantLattice.z
 
 <section><h2>7. Troubleshooting</h2>
 <table>
+<tr><td>OpenCode says that V2 permissions are not supported</td><td>The full message is: <i>V2 permissions are not supported by OpenCode V1. Use V1 "permission" rules or run opencode2.</i> Your OpenCode is version 1. Update OpenCode to version 2 or newer. Do not change <code>opencode.json</code>.</td></tr>
 <tr><td>The dashboard is empty</td><td>The first scan did not run. Copy this command into the OpenCode session: <i>"Run the weekly scan as described in WEEKLY_SCAN.md."</i></td></tr>
 <tr><td>The dashboard did not change after a scan</td><td>Reload the open browser tab. The browser does not update a page that is already open.</td></tr>
 <tr><td>The weekly scan did not run</td><td>The computer and OpenCode must be on at the scan time (Monday at 07:00 by default). If they were off, the missed scan runs the next time you start OpenCode.</td></tr>
 <tr><td>No report in the session</td><td>Use the session where you ran the setup. Or open the folder <code>reports</code>.</td></tr>
 <tr><td>I lost the session, or I moved to a new computer or folder</td><td>Open the <code>GrantLattice</code> folder in OpenCode. Start a new session and write: <i>"Repair the weekly scan."</i> OpenCode creates the weekly scan again in this session. It asks you before it pauses or deletes the old weekly scan.</td></tr>
+<tr><td>"Import my marks." finds no file</td><td>OpenCode shows a message that tells you what is wrong. If the message says that OpenCode is not allowed to read your Downloads folder, give OpenCode access. On macOS, open System Settings → Privacy &amp; Security → Files and Folders → OpenCode → Downloads, and turn it on. Or move the saved file into the <code>GrantLattice</code> folder and write <i>"Import my marks."</i> again. If the browser saved the file in another folder, tell OpenCode the path of the file. OpenCode then runs <code>python3 build.py --import-marks PATH</code>. To use a different Downloads folder every time, set the environment variable <code>GRANTLATTICE_DOWNLOADS</code> to the path of that folder.</td></tr>
+<tr><td><code>grants.csv</code> did not change</td><td>If <code>grants.csv</code> is open in Excel, the build updates the dashboard and skips <code>grants.csv</code>. Close Excel. Then write in the session: <i>"Rebuild the dashboard."</i></td></tr>
+<tr><td>Every link shows "check by hand"</td><td>On macOS with Python from python.org, Python cannot always check the HTTPS certificates of websites. GrantLattice tries the macOS certificates first. If every link still shows "check by hand", open Applications → Python 3.x and double-click <b>Install Certificates.command</b>. Then run the weekly scan again.</td></tr>
 </table>
 </section>
 
@@ -196,7 +206,7 @@ On Windows, run this in the Command Prompt (or <code>Get-FileHash GrantLattice.z
 <li><b>Get the new version.</b> With git: OpenCode gets the newest release tag (<code>git fetch --tags</code>). It shows you the changes (<code>git log</code> and <code>git diff --stat</code>) and asks you before it updates. Then it updates to that tag with <code>git merge --ff-only</code>. It does not use the newest commit on <code>main</code>, because that can contain changes that are not released. With the ZIP: download the new <code>GrantLattice.zip</code> from the <a href="https://github.com/MikkelAlnor/GrantLattice/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a>. Check its SHA-256 checksum as in section 3. Then unzip it into a <b>new</b> folder.</li>
 <li><b>Copy your files back</b> into the new version.</li>
 <li><b>Check.</b> Only after the update, run <code>python3 validate.py</code> and <code>python3 build.py</code>. Reload <code>dashboard.html</code>.</li>
-<li><b>Check the automation.</b> The weekly scan must point at the folder that you use now. If you moved to a new folder, OpenCode sets up the scan again there.</li>
+<li><b>Check the automation.</b> The weekly scan must point at the folder that you use now. With git, OpenCode checks it in the same session. With the ZIP, you use a new folder: open the new folder in OpenCode, start a new session there and write <i>"Repair the weekly scan."</i> OpenCode asks you before it pauses or deletes the old weekly scan.</li>
 </ol>
 <div class="warn"><b>Already using 1.0.0 or 1.0.1?</b> Version 1.0.2 does not keep listings in Git any more. The update deletes the old <code>data/*.json</code> files and <code>added.json</code> from your folder. Copy <code>data</code> and <code>added.json</code> to a safe place first, and copy them back after the update.</div>
 </section>

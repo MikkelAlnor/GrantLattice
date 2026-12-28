@@ -4,16 +4,16 @@ GrantLattice finds grants for PhD research stays abroad, conferences, courses an
 
 ## First use (about 5 minutes)
 
-1. Extract the ZIP archive, for example into `~/GrantLattice`.
+1. Extract the ZIP archive into your home folder, so that you get `~/GrantLattice`. Do not use a folder that OneDrive or iCloud syncs, such as Documents or Desktop when sync is on. Synced folders can lock files or keep them only online.
 2. Open OpenCode.
 3. Click **Open project**.
-4. Select the project folder.
+4. Select the project folder: the folder that contains `SETUP.md`.
 5. Start a new session.
 6. Write: "Read SETUP.md. Configure the weekly scan."
 7. At the end of setup, OpenCode asks if it should run the first scan now. GrantLattice starts with no listings. The first scan collects them (about 10–20 minutes).
 8. Open `dashboard.html` in your browser.
 
-Requirements: Python 3.8 or newer and an OpenCode model with web search. Current macOS versions do not always include Python. Check with `python3 --version` and install Python from [python.org](https://www.python.org/downloads/) if needed. No Python packages are required. On Windows, use `py` or `python` instead of `python3`, and right-click the ZIP archive and choose **Extract All** (a double-click only shows its content). A path such as `~/GrantLattice` means `C:\Users\<name>\GrantLattice`.
+Requirements: OpenCode 2 or newer, Python 3.9 or newer and an OpenCode model with web search. OpenCode 1 cannot load `opencode.json`. Current macOS versions do not always include Python. Check with `python3 --version` and install Python from [python.org](https://www.python.org/downloads/) if needed. If you installed Python just now, restart OpenCode. No Python packages are required. On Windows, use `py` or `python` instead of `python3`, and right-click the ZIP archive and choose **Extract All** (a double-click only shows its content). In the Extract All window, remove the last `\GrantLattice` from the path. Otherwise, Windows puts a folder `GrantLattice` inside another folder `GrantLattice`. In that case, open the inner folder in OpenCode: the folder that contains `SETUP.md`. A path such as `~/GrantLattice` means `C:\Users\<name>\GrantLattice`.
 
 ## What the automation does
 
@@ -49,8 +49,10 @@ settings in the active file and at the top of `dashboard.html`.
 
 ## Instructions for the OpenCode agent: configure the scan
 
+**Check the project folder first.** `SETUP.md` must be in the root of the project folder that is open in OpenCode. If `SETUP.md` is in a subfolder, for example `GrantLattice/SETUP.md`, stop. Tell the user to open the folder that contains `SETUP.md` in OpenCode and to start a new session there. The permissions in `opencode.json` apply only when that folder is the project folder. Do not continue in the wrong folder.
+
 The project ships `opencode.json`. It sets the permissions for this folder. OpenCode loads it when it opens the project and reloads it when the file changes.
-- The first rule makes every action ask for approval. OpenCode allows everything by default, so this rule is necessary.
+- The first rule makes every permission check ask for approval. OpenCode allows everything by default, so this rule is necessary. Some OpenCode tools, such as the automation and model tools, make no permission check.
 - Later rules allow only what the weekly scan needs: reads in the project folder, the GrantLattice scripts, edits to `data/*.json` and `settings.local.md`, and the `grant-research` agent.
 - The `grant-research` agent does the web research. It can read web pages, search the web and write `data/*.json`. It cannot run commands, read `settings.local.md`, `state/` or `reports/`, or change automations.
 - The main session cannot use web pages or web search. It cannot edit the scripts, `template.html`, the instructions, `opencode.json` or `.opencode/`. Redirects such as `>` are blocked in shell commands.
@@ -70,7 +72,7 @@ If `python3` is not found, use `py` or `python` for all commands in this file. `
      - If the user selects "Build a list from my goal", ask: "Describe your goal in 1–3 sentences. Example: I need funding for a 3-month stay in a structural biology lab in Germany in 2027."
    - Should the search scope be narrow, normal or broad?
    - Optional: On which day and at what time should the weekly scan run? The default is Monday at 07:00 in your time zone.
-4. If `settings.local.md` does not exist, copy `settings.md` to `settings.local.md`. Write the answers into `settings.local.md`, and update its *Last changed* date. This file contains private, user-specific preferences. Do not upload or commit it. Map the answers to the settings lines like this:
+4. If `settings.local.md` does not exist, create it with the read and write tools: read `settings.md` and write its content to `settings.local.md`. This needs no shell command, so it works on every operating system. On macOS and Linux, `cp settings.md settings.local.md` also works. Write the answers into `settings.local.md`, and update its *Last changed* date. This file contains private, user-specific preferences. Do not upload or commit it. Map the answers to the settings lines like this:
 
    | Answer | Settings line |
    | --- | --- |
@@ -91,7 +93,10 @@ If `python3` is not found, use `py` or `python` for all commands in this file. `
    - The `dk_major` and `dk_grants` groups hold Danish foundations. If the user's university is outside Denmark, tell the user that these groups may not apply. The user can switch them off.
    If the user selected "Build a list from my goal", build the list now. Follow "Instructions for the OpenCode agent: build a foundation list" below.
 5. Run `python3 build.py` again, so the search profile in the dashboard shows the new settings.
-6. Create the automation. List the automations first, e.g. with `automation.list`. If "Weekly scan – GrantLattice" already exists, do not create another one. Update it with `automation.update` if its schedule differs from the settings. Otherwise create it with `automation.create` in Code Mode.
+6. Create the automation. List the automations first, e.g. with `automation.list`.
+   - If "Weekly scan – GrantLattice" already exists, do not create another one. Update it with `automation.update` if its schedule differs from the settings. If `automation.update` is not available (OpenCode before 2.6), ask the user. Then delete the old automation with `automation.delete`, and create it again with the same name and prompt and the trigger from the settings.
+   - If it does not exist, create it with `automation.create` in Code Mode.
+
    Build the cron from the Schedule section of the active settings file:
    - Minute and hour come from **Scan time** (HH:MM).
    - Day of week comes from **Scan day** (Sunday=0, Monday=1, … Saturday=6).
@@ -132,7 +137,7 @@ The user can change the search at any time. Examples:
 - "Add the Carlsberg Foundation to my list."
 - "Stop the search for new foundations."
 
-1. If `settings.local.md` does not exist, copy `settings.md` to `settings.local.md`.
+1. If `settings.local.md` does not exist, create it as in setup step 4: read `settings.md` and write its content to `settings.local.md` with the write tool.
 2. Update the relevant lines in `settings.local.md` and its *Last changed* date. Keep user-specific settings in this ignored file. Do not change the generic `settings.md`, `WEEKLY_SCAN.md` or the agent instructions. Then run `python3 validate.py`. If it shows a settings warning, fix the line that it names.
 3. Show a short before-and-after summary.
 4. Explain that the changes apply from the next scan. Offer to run the scan now.
@@ -142,7 +147,7 @@ The user can change the search at any time. Examples:
    - "Add <foundation> to my list": add the name to the *Foundations* list of the group that fits best.
    - "Stop the search for new foundations": set the `discovered` group to `no`.
 6. For display-only changes, direct the user to the filters in `dashboard.html`. They can filter by country or category without changing the search.
-7. If the Schedule section changes (**Scan day**, **Scan time** or **Time zone**), find the automation ID with `automation.list`. Then update the automation with `automation.update`. Build the cron as in the setup steps above.
+7. If the Schedule section changes (**Scan day**, **Scan time** or **Time zone**), find the automation ID with `automation.list`. Then update the automation with `automation.update`. Build the cron as in the setup steps above. If `automation.update` is not available (OpenCode before 2.6), ask the user. Then delete the old automation with `automation.delete`, and create it again with the same name and prompt and the new trigger.
 
 The scripts read the notification threshold from **Notice (days)** in the active settings file.
 
@@ -178,7 +183,7 @@ Use these steps during setup when the user selects "Build a list from my goal", 
 Use these steps when the user says "Update GrantLattice." Never delete the user's files. Do not run `git clean`, `git reset --hard` or `rm -r` on user data.
 
 1. Find the project folder (the folder with `SETUP.md`). Check if it is a Git clone: `git rev-parse --is-inside-work-tree`.
-2. Back up the user's files. Create a new folder outside the project, such as `~/GrantLattice-backup-YYYY-MM-DD`. Copy these items into it, if they exist: `data/`, `state/`, `settings.local.md`, `reports/`, `added.json`. Also copy `grants.csv` and `dashboard.html`. Use `cp -R`. Do not use `mv`.
+2. Back up the user's files. Create a new folder outside the project, such as `~/GrantLattice-backup-YYYY-MM-DD`. Copy these items into it, if they exist: `data/`, `state/`, `settings.local.md`, `reports/`, `added.json`. Also copy `grants.csv` and `dashboard.html`. On macOS and Linux, use `cp -R`. On Windows, use `Copy-Item -Recurse` in PowerShell, and write `$HOME` instead of `~`, for example `$HOME\GrantLattice-backup-YYYY-MM-DD`. Do not use `mv` or `Move-Item`.
 3. Show the user what you backed up: the backup path, and the list of files and their sizes. Count the listings in `data/*.json`. Continue only when the backup has every file that the project folder had.
 4. Get the new version.
    - **Git clone:** update to the newest release tag, not to the newest commit on `main`. The tip of `main` can contain changes that are not released.
@@ -188,20 +193,22 @@ Use these steps when the user says "Update GrantLattice." Never delete the user'
      4. Show the user what changes. Run `git log --oneline HEAD..<tag>` and `git diff --stat HEAD <tag>`. Tell the user the installed version (the `VERSION` file) and the new tag. Ask: "Update to <tag>?" Use the question tool if available. Continue only if the user says yes.
      5. Run `git merge --ff-only <tag>`. If Git refuses, stop and tell the user. Do not use `git pull`, `git reset` or a forced checkout.
      Version 1.0.2 does not track `data/*.json` and `added.json`, so the update removes the old tracked copies. This is expected.
-   - **ZIP:** tell the user to download `GrantLattice.zip` from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest). Tell the user to check the file before they unzip it. The release notes give the SHA-256 checksum of `GrantLattice.zip`. On macOS or Linux, run `shasum -a 256 GrantLattice.zip`. On Windows, run `certutil -hashfile GrantLattice.zip SHA256`, or `Get-FileHash GrantLattice.zip` in PowerShell. The result must be the same as the checksum in the release notes. If it is different, do not use the file. Unzip it into a **new** folder. Do not unzip over the old folder. Ask for the path of the new folder, and do the next steps there.
+   - **ZIP:** tell the user to download `GrantLattice.zip` from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest). Tell the user to check the file before they unzip it. The release notes give the SHA-256 checksum of `GrantLattice.zip`. On macOS, run `shasum -a 256 GrantLattice.zip`. On Linux, run `sha256sum GrantLattice.zip`. On Windows, run `certutil -hashfile GrantLattice.zip SHA256`, or `Get-FileHash GrantLattice.zip` in PowerShell. The result must be the same as the checksum in the release notes. If it is different, do not use the file. Unzip it into a **new** folder. Do not unzip over the old folder. Ask for the path of the new folder, and do the next steps there. The new folder is the folder that contains `SETUP.md`. On Windows, Extract All can put it inside another folder `GrantLattice`.
 5. Copy the user files back from the backup into the project folder: `data/`, `state/`, `settings.local.md` and `reports/`. If the backup has `added.json` and `state/added.json` is missing, copy `added.json` into `state/`. Do not overwrite a newer file without asking. If `data/` in the project folder already has files, ask first.
 6. Only now run the scripts of the new version. Run `python3 validate.py`. Fix errors in the data before you continue. Then run `python3 build.py`. Tell the user to reload `dashboard.html`.
-7. Check the automation. Follow "Instructions for the OpenCode agent: repair the weekly scan" below. If the user moved to a new folder (ZIP update), the old automation points at the old folder.
+7. Check the automation.
+   - **Git clone:** follow "Instructions for the OpenCode agent: repair the weekly scan" below.
+   - **ZIP:** the old automation belongs to a session in the old folder. This session cannot move it. Tell the user to open the new folder in OpenCode, start a new session there and write: "Repair the weekly scan." Repair then offers to pause or delete the old automation.
 8. Tell the user which version is installed (the `VERSION` file and the dashboard footer), where the backup is, and that they can delete the backup when everything works. Mention `CHANGELOG.md`.
 
 ## Instructions for the OpenCode agent: repair the weekly scan
 
 Use these steps when the user says "Repair the weekly scan." This is for a lost session, a new computer or a moved project folder. Never delete an automation without asking the user.
 
-1. Find the project folder (the folder with `SETUP.md`). Read the Schedule section of the active settings file.
+1. Check the project folder. `SETUP.md` must be in the root of the project folder that is open in OpenCode. If `SETUP.md` is in a subfolder, for example `GrantLattice/SETUP.md`, stop. Tell the user to open the folder that contains `SETUP.md` in OpenCode and to start a new session there. The permissions in `opencode.json` apply only when that folder is the project folder. If `SETUP.md` is in the root, read the Schedule section of the active settings file.
 2. List the automations with `automation.list`. Find every automation with the name "Weekly scan – GrantLattice".
 3. Check each one. It must belong to the current session, and the current session must be in the current project folder.
-   - If one belongs to the current session: compare its cron and `tz` with the Schedule section. If they differ, update it with `automation.update`. Do not create another one. Go to step 6.
+   - If one belongs to the current session: compare its cron and `tz` with the Schedule section. If they differ, update it with `automation.update`. Do not create a second automation. If `automation.update` is not available (OpenCode before 2.6), ask the user. Then delete the old automation with `automation.delete`, and create it again with the same name and prompt and the trigger from the Schedule section. Go to step 6.
    - If none belongs to the current session: go to step 4. This includes an automation in another session, an automation in another folder, and no automation at all.
 4. Create the automation again in the current session with `automation.create` in Code Mode. Use the same name, trigger and prompt as in setup step 6. Build the cron from the Schedule section with the same rules.
 5. If an old automation exists, show its schedule and its session or folder. Ask the user what to do with it. Use the question tool if available. Options: "Pause the old weekly scan (recommended)", "Delete the old weekly scan" and "Keep it". Tell the user that two active automations run two scans. Pause or delete only after the user answers.
@@ -212,6 +219,10 @@ Use these steps when the user says "Repair the weekly scan." This is for a lost 
 
 Use these steps when the user says "Import my marks." The user first clicks **Save my marks** in the dashboard. The browser saves a file such as `grantlattice-marks.json` in the Downloads folder.
 
-1. Run `python3 build.py --import-marks` in the project folder. It finds the newest `grantlattice-marks*.json` file in the Downloads folder and in the project folder. It merges the file into `state/marks.json`, keeps a backup in `state/marks.backup.json` and builds the dashboard.
-2. Tell the user what the command printed: the file that it used and the number of marks. If it found no file, tell the user to click **Save my marks** in the dashboard first and then ask again.
+1. Run `python3 build.py --import-marks` in the project folder. It finds the newest `grantlattice-marks*.json` file in the Downloads folder and in the project folder. On Windows and Linux, it also finds a Downloads folder that the user moved or that has a local name. It merges the file into `state/marks.json`, keeps a backup in `state/marks.backup.json` and builds the dashboard.
+2. Tell the user what the command printed: the file that it used and the number of marks. If the command reports a problem, tell the user the message:
+   - **OpenCode is not allowed to read the Downloads folder:** give the user the steps from the message. On macOS, the user opens System Settings → Privacy & Security → Files and Folders → OpenCode → Downloads. The user can also move the file into the project folder. Then run step 1 again.
+   - **No saved marks file found:** tell the user to click **Save my marks** in the dashboard first. If the browser saved the file in another folder, ask the user for the path of the file. Then run `python3 build.py --import-marks "PATH"`. Replace `PATH` with that path, and keep the quotes.
 3. Tell the user to reload `dashboard.html`.
+
+The environment variable `GRANTLATTICE_DOWNLOADS` sets a different Downloads folder for every import. The user sets it only if the Downloads folder is in an unusual place.

@@ -44,10 +44,10 @@
   <rect x="48" y="166" width="164" height="28" rx="6" class="code"/>
   <text x="60" y="185" class="pill">Option A · Terminal</text>
   <rect x="228" y="160" width="684" height="40" rx="8" class="term"/>
-  <text x="244" y="185" class="cmd">git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice</text>
+  <text x="244" y="185" class="cmd">git clone --branch v1.1.1 https://github.com/MikkelAlnor/GrantLattice.git</text>
   <rect x="48" y="218" width="164" height="28" rx="6" class="code"/>
   <text x="60" y="237" class="pill">Option B · No Git</text>
-  <text x="228" y="237">Download <tspan class="mono b">GrantLattice.zip</tspan> from the latest release. Double-click it,</text>
+  <text x="228" y="237">Download <tspan class="mono b">GrantLattice.zip</tspan> from the latest release. Extract it,</text>
   <text x="228" y="259">then move the <tspan class="mono b">GrantLattice</tspan> folder to your home folder.</text>
 
   <path d="M480 274V302" class="wire" marker-end="url(#arr)"/>
