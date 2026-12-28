@@ -52,7 +52,7 @@ class ReportHistoryTests(unittest.TestCase):
                 patch.object(report, "SNAP", self.state / "snapshot.json"), \
                 patch.object(report, "NOTICE_DAYS", 30), patch.object(sys, "argv", ["report.py", *args]), \
                 contextlib.redirect_stdout(out):
-            report.main()
+            report.main(args)
         return out.getvalue()
 
     def last_scan(self):
@@ -91,7 +91,7 @@ class ReportHistoryTests(unittest.TestCase):
 
     def test_baseline_option_writes_history(self):
         out = self.run_report(DAY1, [record("A")], ["--baseline"])
-        self.assertIn("Snapshot saved (1 listings).", out)
+        self.assertIn("Snapshot saved (1 listing).", out)
         self.assertEqual(self.history_names(), [f"{DAY1}.json"])
         self.assertFalse((self.root / "reports").exists())
         text = self.run_report(DAY2, [record("A"), record("B")])
