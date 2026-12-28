@@ -50,7 +50,8 @@ section{margin-top:30px}
 .secT{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px 6px 2px 2px;margin-left:-2px;border-radius:8px;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 .secT:hover{background:var(--soft)}
 .secT .sch{flex:none;color:var(--mut);transition:transform .15s}
-#netSec.closed .secT .sch{transform:rotate(-90deg)}
+.secT[aria-expanded="false"] .sch{transform:rotate(-90deg)}
+#tlSec.closed #tlBody,#tlSec.closed .sh .mut{display:none}
 #netSec.closed #netBody,#netSec.closed #netMode,#netSec.closed #netReset{display:none}
 /* search profile: a pill in the header; it opens a panel below it */
 .profile{position:relative}
@@ -600,8 +601,8 @@ body.dark .item:hover{border-color:#525252}
 
   <section id="upSec"><div class="sh"><h2>Upcoming deadlines</h2><span class="mut">Click a card for details</span></div><div class="upcoming" id="up"></div></section>
 
-  <section id="tlSec" aria-labelledby="tlH"><div class="sh"><h2 id="tlH">Deadlines in the next 12 months</h2><span class="mut">Select a count to see grants by type and month · uses the filters below</span></div>
-    <div class="panel"><div id="tl"></div><div id="tlHead" aria-live="polite"></div><div id="tlRows"></div></div>
+  <section id="tlSec" class="closed" aria-labelledby="tlH"><div class="sh"><h2 id="tlH"><button type="button" class="secT" id="tlT" aria-expanded="false" aria-controls="tlBody"><svg class="sch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Deadlines in the next 12 months</button></h2><span class="mut">Select a count to see grants by type and month · uses the filters below</span></div>
+    <div class="panel" id="tlBody"><div id="tl"></div><div id="tlHead" aria-live="polite"></div><div id="tlRows"></div></div>
   </section>
 
   <section id="netSec"><div class="sh sh-l"><h2><button type="button" class="secT" id="netT" aria-expanded="true" aria-controls="netBody"><svg class="sch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Groups and overview</button></h2><div class="seg" id="netMode" role="group" aria-label="Group the bubbles"><button data-m="cat" class="on" aria-pressed="true">By category</button><button data-m="dest" aria-pressed="false">By destination</button></div><button type="button" class="btn2" id="netReset" title="Close the open group, show all groups by category and clear all filters">↺ Reset</button></div>
@@ -809,6 +810,10 @@ function header(){
   $("#hz").innerHTML=HZ.map(([v,l])=>`<button type="button" data-h="${v}" aria-pressed="false">${l}</button>`).join("");
 }
 
+$("#tlT").onclick=()=>{
+  const closed=$("#tlSec").classList.toggle("closed");
+  $("#tlT").setAttribute("aria-expanded",String(!closed));
+};
 let selectedDeadline=null;
 function timeline(rows){
   const el=$("#tl"),head=$("#tlHead"),list=$("#tlRows");
