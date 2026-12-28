@@ -19,10 +19,6 @@ def read(name):
     return (ROOT / name).read_text(encoding="utf-8")
 
 
-def version():
-    return read("VERSION").strip()
-
-
 def clone_commands(text):
     """Return each git clone command. Text such as "for a git clone" is not a command."""
     return [c.strip() for c in re.findall(r"git clone\s+(?=-|https?://)[^`<\n\"]*", text)]
@@ -40,13 +36,13 @@ class CloneCommandTests(unittest.TestCase):
         for name in CLONE_DOCS:
             self.assertTrue(clone_commands(read(name)), name)
 
-    def test_clone_commands_use_the_release_tag_and_no_target_folder(self):
-        expected = f"git clone --branch v{version()} {REPO_URL}"
+    def test_clone_commands_use_main_and_no_target_folder(self):
+        expected = f"git clone {REPO_URL}"
         for name in CLONE_DOCS + OTHER_DOCS:
             for command in clone_commands(read(name)):
                 # cmd and PowerShell 5.1 do not expand ~, so git makes a folder with the name "~".
                 self.assertNotIn("~", command, f"{name}: {command}")
-                # The tag must equal VERSION. FILES.md (release checklist) says to update it.
+                # The clone gets main (the default branch), without --branch.
                 self.assertEqual(command, expected, name)
 
     def test_clone_command_finder_skips_text(self):

@@ -69,7 +69,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 For maintainers. Do these steps for each release. Replace `vX.Y.Z` with the new version.
 
 1. Run `python3 -m unittest discover -s tests`. All tests must pass. The CI run on GitHub must be green.
-2. Write the new version in `VERSION`. Add the changes to `CHANGELOG.md`. Write the new tag in the `git clone` commands (`--branch vX.Y.Z`) in `README.md`, `START_HERE.html` and `docs/quickstart.svg`. `tests/test_docs_install.py` checks the tag. Commit the changed files.
+2. Write the new version in `VERSION`. Add the changes to `CHANGELOG.md`. Commit the changed files.
 3. Make an annotated tag: `git tag -a vX.Y.Z -m "vX.Y.Z"`.
 4. Build the ZIP from the tag: `git archive --format=zip --prefix=GrantLattice/ -o GrantLattice.zip vX.Y.Z`.
 5. Unpack the ZIP in a new, empty folder. Run the tests there. Also clone the tag into a new, empty folder and run `python3 validate.py --check-files` there. It must print "Project files unchanged". Your own clone can hide problems, because `.git/info/exclude` can ignore files that a new user does not ignore.
