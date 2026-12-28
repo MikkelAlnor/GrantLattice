@@ -21,7 +21,7 @@ from datetime import date
 from pathlib import Path
 
 from build import configure_stdout, hide_reason, load, profile_filters, notice_days, project_meta, read_state, saved_marks, visible
-from build import link_states
+from build import PYTHON_CMD, link_states
 from build import due_date, due_within, parse_stay, settings, stay_fit, stay_last_date
 from build import atomic_write, term_safe
 import validate
@@ -315,7 +315,7 @@ def data_errors():
     print("The data has problems, so no report was written and no snapshot was saved:")
     for error in errors:
         print("  -", term_safe(error))
-    print("Fix the data (python3 validate.py shows the problems), then run python3 report.py again.")
+    print(f"Fix the data ({PYTHON_CMD} validate.py shows the problems), then run {PYTHON_CMD} report.py again.")
     return True
 
 

@@ -27,7 +27,7 @@ Fixes from a test on Linux, Windows and macOS from the view of a new user.
 - **Settings or data files that are not saved as UTF-8** (for example by a Windows editor) no longer crash the scripts: they give a warning. A data file with a BOM is accepted.
 - **Rolling deadlines before a planned stay** are counted in "Deadlines within 30 days" in the dashboard and the report.
 - `report.py` no longer saves a report or a snapshot when the data has errors.
-- `--help` shows help in all scripts and no longer runs the real script. Unknown or shortened options give an error.
+- `--help` shows help in all scripts and no longer runs the real script. Unknown or shortened options give an error. On Windows, messages show the `py` command instead of `python3`.
 - An empty dashboard shows "No listings yet" and the first-scan prompt on the front page.
 - The red dot in the deadline tile shows only when deadlines are near. Texts say "1 listing", not "1 listings". `grants.csv` writes whole amounts without ".0". The project folder shows as a full path in messages.
 - The unit tests no longer fail after a real scan (listings with `last_checked`).

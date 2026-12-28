@@ -413,6 +413,21 @@ class CommandLineTests(unittest.TestCase):
                 self.assertIn("unrecognized arguments", proc.stderr)
                 self.assertFalse((self.root / "dashboard.html").exists())
 
+    def test_shortened_option_exits_with_2(self):
+        # Only the full option name works, like in validate.py, report.py and check_links.py.
+        for args in (["--import"], ["--imp"], ["--import=a.json"]):
+            with self.subTest(args=args):
+                proc = self.run_script(*args)
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertFalse((self.root / "dashboard.html").exists())
+
+    def test_messages_name_the_python_command_of_the_system(self):
+        # On Windows, python3 is often missing, so messages show the py launcher.
+        self.assertEqual(build.PYTHON_CMD, "py" if os.name == "nt" else "python3")
+        text = (ROOT / "build.py").read_text(encoding="utf-8")
+        self.assertIn("{PYTHON_CMD} build.py --import-marks PATH", text)
+        self.assertNotIn("run: python3 build.py", text)
+
     def test_messages_show_the_full_project_path(self):
         # ROOT is resolved, so a run from the project folder does not show the folder as ".".
         self.assertTrue(build.ROOT.is_absolute())

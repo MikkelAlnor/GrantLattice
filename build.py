@@ -20,6 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 TODAY = date.today()
+# The Python command to show in messages. On Windows, python3 is often missing; the py launcher is the safe choice.
+PYTHON_CMD = "py" if os.name == "nt" else "python3"
 RATES = {"EUR": 7.46, "USD": 6.9, "GBP": 8.6, "CHF": 7.9, "JPY": 0.046}
 
 # ---------------------------------------------------------------- project settings
@@ -847,7 +849,7 @@ def import_marks(path=None):
             if not blocked:
                 text += "Click 'Save my marks' in the dashboard, then try again. "
             print(term_safe(text + "If your browser saved the file in another folder, put it in the GrantLattice "
-                                   "folder, or run: python3 build.py --import-marks PATH"))
+                                   f"folder, or run: {PYTHON_CMD} build.py --import-marks PATH"))
             return
     elif not path.is_file():
         print(f"WARNING: {path} does not exist. No marks were imported.")
@@ -877,7 +879,8 @@ def import_marks(path=None):
 def parse_args(argv=None):
     """Parse the command line. --help prints the usage and exits with 0; an unknown argument exits with 2."""
     parser = argparse.ArgumentParser(
-        prog="build.py", description="Combine data/*.json into dashboard.html and grants.csv.")
+        prog="build.py", description="Combine data/*.json into dashboard.html and grants.csv.",
+        allow_abbrev=False)  # Only the full option name works, so --import is an error (exit code 2).
     parser.add_argument(
         "--import-marks", nargs="?", const="", metavar="PATH",
         help="first merge a saved marks file into state/marks.json: the file PATH, or without PATH the newest "
@@ -911,7 +914,7 @@ def main(argv=None):
         print("The data has problems, so the dashboard was not built:")
         for error in errors:
             print("  -", term_safe(error))
-        print("Fix the data, then run python3 build.py again.")
+        print(f"Fix the data, then run {PYTHON_CMD} build.py again.")
         sys.exit(1)
     rows = load()
     scan_f = ROOT / "state" / "last_scan.json"
