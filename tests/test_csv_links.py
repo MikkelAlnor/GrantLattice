@@ -46,7 +46,7 @@ class CsvSafeTests(unittest.TestCase):
         self.assertEqual(out[0]["description"], "'+1")
         self.assertEqual(out[0]["eligibility"], "'@cmd")
         self.assertEqual(out[0]["deadline"], "2027-01-15")
-        self.assertEqual(out[0]["amount_max_dkk"], "5000.0")
+        self.assertEqual(out[0]["amount_max_dkk"], "5000")  # a whole number has no ".0"
 
     def test_template_helper_and_columns(self):
         html = (ROOT / "template.html").read_text(encoding="utf-8")

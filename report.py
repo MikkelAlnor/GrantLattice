@@ -19,7 +19,7 @@ from pathlib import Path
 
 from build import configure_stdout, hide_reason, load, profile_filters, notice_days, project_meta, read_state, saved_marks, visible
 from build import link_states
-from build import parse_stay, settings, stay_fit, stay_last_date
+from build import due_date, due_within, parse_stay, settings, stay_fit, stay_last_date
 from build import atomic_write, term_safe
 from validate import _valid_https_url
 
@@ -317,7 +317,11 @@ def main():
                    and snapshot_row(prev[key(r)])[0] and date.fromisoformat(snapshot_row(prev[key(r)])[0]) >= today]
     hidden_changed = [r for r in hidden if is_changed(r)]
     why = lambda rows_: (hide_reason(r, PF) for r in rows_)
-    upcoming = [r for r in shown if r["deadline"] and (date.fromisoformat(r["deadline"]) - today).days <= NOTICE_DAYS]
+    # The dashboard counts the same dates (build.due_date()): a rolling listing gets its last day before the planned stay.
+    stay = parse_stay(settings().get("Planned stay"))
+    upcoming = due_within(shown, NOTICE_DAYS, stay, today)
+    due_line = lambda r: line(r if r["deadline"] else {
+        **r, "deadline": f"{due_date(r, stay, today)} (rolling, {r['lead_time_days']} days before the stay)"})
 
     def removed_line(k):
         _, details = snapshot_row(prev[k])
@@ -332,7 +336,7 @@ def main():
            + f" · {sum(1 for r in shown if r['deadline'])} with a known deadline", "",
            *shortlist_section(rows, prev, today),
            *stay_section(shown, parse_stay(settings().get("Planned stay")), today),
-           f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(line, upcoming), "",
+           f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(due_line, upcoming), "",
            *([f"## First scan: {len(rows)} listings found", f"{len(shown)} shown" + (f", {len(hidden)} hidden by your profile" if hidden else "")
               + ". Open `dashboard.html` to see them all.", ""] if first else
              [f"## New foundations since the last scan ({len(new_found)})", *map(foundation_line, new_found.values()),

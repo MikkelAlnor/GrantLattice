@@ -77,13 +77,17 @@ ALLOWED_CATEGORIES = {
 
 
 def _load_json(path: Path):
-    """Load standard JSON and reject non-standard constants such as NaN."""
+    """Load standard JSON and reject non-standard constants such as NaN.
+
+    build.read_user_text() reads the file: a UTF-8 BOM is allowed, other encodings give a warning.
+    """
+    from build import read_user_text
 
     def reject_constant(value):
         raise ValueError(f"invalid JSON constant {value!r}")
 
     return json.loads(
-        path.read_text(encoding="utf-8"),
+        read_user_text(path),
         parse_constant=reject_constant,
     )
 
@@ -510,7 +514,7 @@ def check_settings(root: Path | None = None) -> list[str]:
     if not path.exists():
         return []
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = build.read_user_text(path).splitlines()
     except (OSError, UnicodeDecodeError) as exc:
         return [f"{path.name}: the file cannot be read ({exc}). Tell OpenCode to repair it."]
 

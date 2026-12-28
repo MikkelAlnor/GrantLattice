@@ -3,19 +3,22 @@
 Usage: python3 build.py                     -> build dashboard.html and grants.csv
        python3 build.py --import-marks       -> first merge the newest saved marks file into state/marks.json
        python3 build.py --import-marks PATH  -> first merge the marks file PATH into state/marks.json
+       python3 build.py --help               -> show this usage and stop
+
+The Downloads folder is GRANTLATTICE_DOWNLOADS if it is set, else the folder the system names, else ~/Downloads.
 """
 import sys
 if sys.version_info < (3, 8):
     print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
           "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
     sys.exit(1)
-import csv, io, json, os, re, tempfile, time
+import argparse, csv, fnmatch, io, json, ntpath, os, re, tempfile, time
 import calendar
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent
 TODAY = date.today()
 RATES = {"EUR": 7.46, "USD": 6.9, "GBP": 8.6, "CHF": 7.9, "JPY": 0.046}
 
@@ -62,11 +65,30 @@ def clean_text(value):
     return value
 
 
+# On Windows, Excel, OneDrive or a virus scanner can lock a file for a moment. os.replace() then raises
+# PermissionError, so atomic_write() tries again REPLACE_TRIES times, REPLACE_DELAY seconds apart.
+REPLACE_TRIES = 5
+REPLACE_DELAY = 0.2
+
+
+def replace_file(tmp, path):
+    """os.replace(tmp, path), with a few retries on PermissionError. The last PermissionError is raised."""
+    for attempt in range(REPLACE_TRIES):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == REPLACE_TRIES - 1:
+                raise
+            time.sleep(REPLACE_DELAY)
+
+
 def atomic_write(path, content, encoding="utf-8"):
     """Write text or bytes to path atomically: a temp file in the same folder, flush, fsync, then os.replace().
 
     Text is encoded before the temp file is opened (lone surrogates become U+FFFD), so an encoding problem
     can never leave a half-written or empty file. On any error the temp file is removed and the old file stays.
+    If another program locks the file, the replace is tried again a few times (replace_file()).
     """
     path = Path(path)
     data = content if isinstance(content, bytes) else LONE_SURROGATE.sub("\ufffd", content).encode(encoding)
@@ -83,7 +105,7 @@ def atomic_write(path, content, encoding="utf-8"):
             fh.write(data)
             fh.flush()
             os.fsync(fh.fileno())
-        os.replace(tmp, path)
+        replace_file(tmp, path)
     except BaseException:
         try:
             os.unlink(tmp)
@@ -101,6 +123,34 @@ def term_safe(value, keep_newlines=True):
     """Return text that is safe to print to a terminal. Without keep_newlines, line breaks and tabs become spaces."""
     s = _TERM_CTRL.sub("", _TERM_ESC.sub("", str(value)))
     return s if keep_newlines else re.sub(r"[\t\n\r\u0085\u2028\u2029]+", " ", s)
+
+
+_NOT_UTF8 = set()  # Files that read_user_text() has already warned about (one warning per file and run).
+
+
+def shown_path(path):
+    """Return the path for a message: relative to the project folder if it is inside it (for example data/sdu.json)."""
+    try:
+        return Path(path).resolve().relative_to(ROOT.resolve()).as_posix()
+    except (OSError, ValueError, RuntimeError):
+        return str(path)
+
+
+def read_user_text(path):
+    """Return the text of a file that a user or an editor may have saved: settings, data/*.json, a marks file.
+
+    UTF-8 is read with or without a BOM (Notepad and Excel add one). Any other file is read as Windows-1252
+    ("ANSI" in Windows editors), with a warning on stderr, so a settings file saved as ANSI does not crash the scripts.
+    """
+    raw = Path(path).read_bytes()
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        seen = os.path.abspath(str(path))
+        if seen not in _NOT_UTF8:
+            _NOT_UTF8.add(seen)
+            print(term_safe(f"WARNING: {shown_path(path)} is not saved as UTF-8. Save it as UTF-8."), file=sys.stderr)
+        return raw.decode("cp1252", errors="replace")
 
 
 def js_json(obj):
@@ -168,7 +218,7 @@ def settings():
     f = settings_file()
     if not f.exists():
         return {}
-    text = f.read_text(encoding="utf-8")
+    text = read_user_text(f)
     s = {m.group(1).strip(): m.group(2).strip() for m in SETTING_LINE.finditer(text)}
     s["_groups"] = {m.group(1): m.group(2).lower() != "no" for m in GROUP_LINE.finditer(text)}
     for key, head in (("_include", "always include"), ("_exclude", "exclude")):
@@ -375,6 +425,31 @@ def stay_fit(r, stay, today=None):
     return "too_late" if r.get("deadline_type") == "rolling" and not r.get("deadline") else "unknown"
 
 
+def due_date(r, stay=None, today=None):
+    """Return the date to apply by (YYYY-MM-DD) that the dashboard and the report show and count, or None.
+
+    This is the listing's deadline (load() also sets it for recurring listings). A rolling listing without a
+    deadline that fits the planned stay (stay_fit() is "fits") uses the stay start minus lead_time_days.
+    main() writes that date into the dashboard data as "stay_deadline".
+    """
+    if r.get("deadline"):
+        return r["deadline"]
+    if stay and r.get("deadline_type") == "rolling" and stay_fit(r, stay, today) == "fits":
+        return stay_last_date(r, stay).isoformat()
+    return None
+
+
+def due_within(rows, days, stay=None, today=None):
+    """Return the rows whose due date (due_date()) is today or at most `days` days later, soonest first."""
+    today = today or TODAY
+    found = []
+    for r in rows:
+        due = due_date(r, stay, today)
+        if due and 0 <= (date.fromisoformat(due) - today).days <= days:
+            found.append((due, r))
+    return [r for _, r in sorted(found, key=lambda x: x[0])]
+
+
 def notice_days(s=None):
     s = settings() if s is None else s
     m = re.search(r"\d+", s.get("Notice (days)", ""))
@@ -469,7 +544,7 @@ def load():
     for f in sorted((ROOT / "data").glob("*.json")):
         try:
             # clean_text(): text that validate.py rejects (lone surrogates) must not crash the writes below.
-            data = clean_text(json.loads(f.read_text(encoding="utf-8")))
+            data = clean_text(json.loads(read_user_text(f)))
         except (ValueError, OSError) as e:
             print(term_safe(f"WARNING: data/{f.name} could not be read (it is not valid JSON: {e}). "
                             "Its listings are left out. Run python3 validate.py for details."))
@@ -547,6 +622,13 @@ def csv_safe(v):
     return v
 
 
+def csv_cell(v):
+    """Return a value for grants.csv: csv_safe(), and a whole number such as 14920.0 as 14920."""
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
+    return csv_safe(v)
+
+
 MARK_NAMES = ("interested", "applied", "skip")
 
 
@@ -590,7 +672,7 @@ def read_marks(f):
     size = f.stat().st_size
     if size > MARKS_MAX_BYTES:
         raise ValueError(f"the file is too large ({size:,} bytes; the limit is {MARKS_MAX_BYTES:,})")
-    data = json.loads(f.read_text(encoding="utf-8"))
+    data = json.loads(read_user_text(f))
     marks = data.get("marks") if isinstance(data, dict) else None
     if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(marks, dict):
         raise ValueError("expected {\"version\": 1, \"marks\": {...}}")
@@ -622,23 +704,89 @@ def saved_marks(warn=True):
     return marks
 
 
-def downloads_folder():
-    """Return the browser's download folder: GRANTLATTICE_DOWNLOADS if it is set, else ~/Downloads (also on Windows)."""
-    env = os.environ.get("GRANTLATTICE_DOWNLOADS")
-    return Path(env).expanduser() if env else Path.home() / "Downloads"
+# Windows keeps the Downloads folder in the registry; the user can move it, for example to OneDrive.
+SHELL_FOLDERS_KEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders"
+DOWNLOADS_GUID = "{374DE290-123F-4565-9164-39C4925E467B}"
 
 
-def find_marks_file(now=None):
+def windows_downloads():
+    """Return the Downloads folder from the Windows registry, or None if it cannot be read."""
+    try:
+        import winreg  # Only on Windows.
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, SHELL_FOLDERS_KEY) as key:
+            value = winreg.QueryValueEx(key, DOWNLOADS_GUID)[0]
+        # The value is often "%USERPROFILE%\Downloads". ntpath.expandvars() is os.path.expandvars() on Windows.
+        value = ntpath.expandvars(str(value)).strip()
+        return Path(value) if value else None
+    except Exception:
+        return None
+
+
+def xdg_downloads():
+    """Return XDG_DOWNLOAD_DIR from user-dirs.dirs (Linux), or None. The folder can have a local name.
+
+    The file is $XDG_CONFIG_HOME/user-dirs.dirs (default ~/.config/user-dirs.dirs) with lines such as
+    XDG_DOWNLOAD_DIR="$HOME/Hentede filer". A value of "$HOME/" alone means: no download folder.
+    """
+    config = os.environ.get("XDG_CONFIG_HOME", "")
+    config = Path(config) if os.path.isabs(config) else Path.home() / ".config"
+    try:
+        text = (config / "user-dirs.dirs").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    found = None
+    for line in text.splitlines():
+        m = re.match(r'\s*XDG_DOWNLOAD_DIR\s*=\s*"((?:[^"\\]|\\.)*)"\s*(?:#.*)?$', line)
+        if not m:
+            continue
+        value = re.sub(r"\\(.)", r"\1", m.group(1))  # The file uses shell quoting.
+        home = re.match(r"\$(?:HOME|\{HOME\})(?=/|$)/*", value)
+        if home:
+            rest = value[home.end():]
+            found = Path.home() / rest if rest.strip("/") else None
+        else:
+            found = Path(value) if value.startswith("/") else None
+    return found
+
+
+def downloads_folder(platform=None):
+    """Return the browser's download folder.
+
+    Order: GRANTLATTICE_DOWNLOADS if it is set; then the folder that the system names (Windows: the registry,
+    Linux and other systems except macOS: XDG_DOWNLOAD_DIR) if it exists; then ~/Downloads.
+    """
+    env = os.environ.get("GRANTLATTICE_DOWNLOADS", "").strip()
+    if env:
+        return Path(env).expanduser()
+    platform = sys.platform if platform is None else platform
+    system = windows_downloads() if platform == "win32" else None if platform == "darwin" else xdg_downloads()
+    if system is not None and system.is_dir():
+        return system
+    return Path.home() / "Downloads"
+
+
+def find_marks_file(now=None, unreadable=None):
     """Return the newest grantlattice-marks*.json in the download folder or the project folder (None if there is none).
 
     Files with a modification time in the future are ignored: such a file would always count as the newest.
+    A folder that exists but cannot be listed is added to the list `unreadable` as (folder, error). Path.glob()
+    would hide that error, for example when macOS does not allow OpenCode to read the Downloads folder.
     """
     limit = (time.time() if now is None else now) + 300  # 5 minutes for clock differences (network folders)
     found = []
     for folder in (downloads_folder(), ROOT):
-        if not folder.is_dir():
+        try:
+            names = os.listdir(folder)
+        except (FileNotFoundError, NotADirectoryError):
             continue
-        for f in folder.glob(MARKS_PATTERN):
+        except OSError as e:
+            if unreadable is not None:
+                unreadable.append((folder, e))
+            continue
+        for name in sorted(names):
+            if not fnmatch.fnmatch(name, MARKS_PATTERN):
+                continue
+            f = folder / name
             try:
                 if f.is_file() and f.stat().st_mtime <= limit:
                     found.append(f)
@@ -647,6 +795,19 @@ def find_marks_file(now=None):
             except OSError:
                 continue
     return max(found, key=lambda f: (f.stat().st_mtime, f.name)) if found else None
+
+
+def unreadable_message(folder, error, platform=None):
+    """Return the message for a folder that find_marks_file() could not list."""
+    if folder == ROOT:
+        return f"WARNING: The GrantLattice folder ({folder}) could not be read ({error})."
+    if isinstance(error, PermissionError):
+        mac = (" On a Mac, allow it: System Settings → Privacy & Security → Files and Folders → OpenCode → Downloads."
+               if (sys.platform if platform is None else platform) == "darwin" else "")
+        return (f"OpenCode is not allowed to read your Downloads folder ({folder}).{mac} "
+                "Or move the saved marks file into the GrantLattice folder and try again.")
+    return (f"WARNING: Your Downloads folder ({folder}) could not be read ({error}). "
+            "Move the saved marks file into the GrantLattice folder and try again.")
 
 
 def merge_marks(old, new):
@@ -675,10 +836,18 @@ def import_marks(path=None):
     A missing or invalid file gives a message and changes nothing.
     """
     if path is None:
-        path = find_marks_file()
+        unreadable = []
+        path = find_marks_file(unreadable=unreadable)
+        for folder, error in unreadable:
+            print(term_safe(unreadable_message(folder, error)))
         if path is None:
-            print(f"No saved marks file found in {downloads_folder()} or {ROOT}. "
-                  "Click 'Save my marks' in the dashboard, then try again.")
+            blocked = [folder for folder, _ in unreadable]
+            searched = [str(folder) for folder in (downloads_folder(), ROOT) if folder not in blocked]
+            text = f"No saved marks file found in {' or '.join(searched)}. " if searched else "No saved marks file found. "
+            if not blocked:
+                text += "Click 'Save my marks' in the dashboard, then try again. "
+            print(term_safe(text + "If your browser saved the file in another folder, put it in the GrantLattice "
+                                   "folder, or run: python3 build.py --import-marks PATH"))
             return
     elif not path.is_file():
         print(f"WARNING: {path} does not exist. No marks were imported.")
@@ -705,20 +874,32 @@ def import_marks(path=None):
     print("Saved: state/marks.json")
 
 
+def parse_args(argv=None):
+    """Parse the command line. --help prints the usage and exits with 0; an unknown argument exits with 2."""
+    parser = argparse.ArgumentParser(
+        prog="build.py", description="Combine data/*.json into dashboard.html and grants.csv.")
+    parser.add_argument(
+        "--import-marks", nargs="?", const="", metavar="PATH",
+        help="first merge a saved marks file into state/marks.json: the file PATH, or without PATH the newest "
+             "grantlattice-marks*.json in the Downloads folder or the GrantLattice folder")
+    return parser.parse_args(argv)
+
+
 def import_marks_arg(argv):
-    """Return (True, path or None) if argv has --import-marks [PATH] or --import-marks=PATH, else (False, None)."""
-    for i, a in enumerate(argv):
-        if a.startswith("--import-marks="):
-            return True, Path(a.split("=", 1)[1]).expanduser()
-        if a == "--import-marks":
-            nxt = argv[i + 1] if i + 1 < len(argv) else ""
-            return True, (Path(nxt).expanduser() if nxt and not nxt.startswith("--") else None)
-    return False, None
+    """Return (True, path or None) if argv has --import-marks [PATH] or --import-marks=PATH, else (False, None).
+
+    Other arguments are not allowed: argparse prints a message and exits with 2.
+    """
+    value = parse_args(argv).import_marks
+    if value is None:
+        return False, None
+    return True, (Path(value).expanduser() if value else None)
 
 
-def main():
+def main(argv=None):
+    """Build dashboard.html and grants.csv. argv: the command line without the program name (None: no arguments)."""
     configure_stdout()
-    wanted, path = import_marks_arg(sys.argv[1:])
+    wanted, path = import_marks_arg(list(argv or []))
     if wanted:
         import_marks(path)
     import validate
@@ -778,6 +959,9 @@ def main():
     if stay:  # Without a planned stay, the listings get no stay_fit field.
         for r in rows:
             r["stay_fit"] = stay_fit(r, stay)
+            due = due_date(r, stay)
+            if due and not r["deadline"]:  # A rolling listing: the last day to apply for the stay (due_date()).
+                r["stay_deadline"] = due
     meta = {"version": read_version(), "built": TODAY.isoformat(), "last_scan": scan["date"], **scan_meta(s, notice), "project": project_meta(s),
             "profile": [[label, s.get(k) or PROFILE_DEFAULTS.get(k, "")] for k, label in PROJECT["profile_fields"]]}
     if stay:
@@ -789,8 +973,7 @@ def main():
               "deadline_rule", "amount_text", "amount_max_dkk", "duration", "eligibility", "research_field", "description", "link",
               "source_verified", "source_file"]
     buf = io.StringIO(newline="")
-    w = csv.DictWriter(buf, fields, extrasaction="ignore", delimiter=";"); w.writeheader(); w.writerows({k: csv_safe(v) for k, v in r.items()} for r in rows)
-    atomic_write(ROOT / "grants.csv", buf.getvalue(), encoding="utf-8-sig")
+    w = csv.DictWriter(buf, fields, extrasaction="ignore", delimiter=";"); w.writeheader(); w.writerows({k: csv_cell(v) for k, v in r.items()} for r in rows)
     template = (ROOT / "template.html").read_text(encoding="utf-8")
     replacements = {"/*DATA*/[]": js_json(rows), "{{TODAY}}": TODAY.isoformat(), "/*META*/{}": js_json(meta)}
     for marker in replacements:
@@ -798,9 +981,18 @@ def main():
             raise ValueError(f"Template is missing required marker: {marker}")
     html = re.sub("|".join(re.escape(marker) for marker in replacements),
                   lambda match: replacements[match.group(0)], template)
+    # The dashboard first: on Windows, Excel locks grants.csv while it is open, and the dashboard must not wait for that.
     atomic_write(ROOT / "dashboard.html", html)
-    print(len(rows), "listings;", sum(1 for r in rows if r["deadline"]), "with a known deadline")
+    try:
+        atomic_write(ROOT / "grants.csv", buf.getvalue(), encoding="utf-8-sig")
+    except PermissionError:
+        print("WARNING: grants.csv is open in another program (Excel?), so it was not updated. "
+              "Close it and write 'Rebuild the dashboard.' The dashboard is up to date.")
+    print(f"{len(rows)} {'listing' if len(rows) == 1 else 'listings'};", sum(1 for r in rows if r["deadline"]),
+          "with a known deadline")
 
 
 if __name__ == "__main__":
-    main()
+    # validate.py and report.py import "build". Use this module for that, not a second copy with its own state.
+    sys.modules.setdefault("build", sys.modules[__name__])
+    main(sys.argv[1:])

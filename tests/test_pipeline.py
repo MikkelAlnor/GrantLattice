@@ -61,7 +61,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(rows[0]["added"], "2026-12-22")
         self.assertEqual(rows[0]["status"], "changed deadline")
         self.assertEqual(rows[0]["region"], "Japan")
-        self.assertEqual(rows[0]["amount_max_dkk"], "5000.0")
+        self.assertEqual(rows[0]["amount_max_dkk"], "5000")
         html = (self.root / "dashboard.html").read_text(encoding="utf-8")
         self.assertIn('<html lang="en">', html)
         self.assertFalse((self.root / "added.json").exists())
