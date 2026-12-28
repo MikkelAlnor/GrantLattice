@@ -212,6 +212,13 @@ class OpencodeConfigTests(unittest.TestCase):
             self.assertEqual(effect(rules, action, resource), "allow", (action, resource))
         for tool in ("opencode_models", "automation_list", "execute"):
             self.assertFalse(hidden(rules, tool), tool)
+        # The scan lists automations and models without a question (steps 1 and 3).
+        # OpenCode 2.5 makes no permission check for these tools; the rules state the intent.
+        for tool in ("automation_list", "opencode_models"):
+            self.assertEqual(effect(rules, tool, "*"), "allow", tool)
+        # Only listing is allowed. Changes to automations still ask.
+        for tool in ("automation_create", "automation_update", "automation_delete", "automation_pause"):
+            self.assertEqual(effect(rules, tool, "*"), "ask", tool)
 
     def test_dangerous_commands_ask_or_deny(self):
         rules = self.rules("build")

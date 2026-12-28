@@ -19,7 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        # The oldest supported Python (the scripts' version guard) and the newest.
+        python: ["3.9", "3.x"]
     runs-on: ${{ matrix.os }}
     steps:
       # Actions are pinned to full commit SHAs. Dependabot updates them.
@@ -27,14 +29,23 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Python
+      - name: Set up Python (newest)
+        if: matrix.python == '3.x'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.x"
+      # setup-python has no old Python versions for the newest runner images. uv installs them.
+      - name: Set up uv (oldest Python)
+        if: matrix.python != '3.x'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       # tests/test_build_smoke.py checks the dashboard JavaScript with node --check.
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "lts/*"
-      - name: Run unit tests
+      - name: Run unit tests (newest Python)
+        if: matrix.python == '3.x'
         run: python -m unittest discover -s tests -v
+      - name: Run unit tests (Python ${{ matrix.python }})
+        if: matrix.python != '3.x'
+        run: uv run --no-project --python ${{ matrix.python }} python -m unittest discover -s tests -v

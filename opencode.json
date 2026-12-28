@@ -52,6 +52,16 @@
       "effect": "allow"
     },
     {
+      "action": "automation_list",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "opencode_models",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
       "action": "subagent",
       "resource": "grant-research",
       "effect": "allow"
