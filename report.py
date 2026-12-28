@@ -6,12 +6,15 @@ Usage: python3 report.py            -> write reports/YYYY-MM-DD.md and save the 
 Each run saves the snapshot as state/history/YYYY-MM-DD.json (today's date) and as state/snapshot.json.
 The report compares with the last scan before today (see baseline_file()), so a second run on
 the same day gives the same report and keeps the NEW and CHANGED badges.
+
+The script first validates data/ (validate.py). If the data has errors, it saves nothing and exits with code 1.
 """
 import sys
 if sys.version_info < (3, 8):
     print("GrantLattice needs Python 3.8 or newer. You have %d.%d. "
           "Install Python from https://www.python.org/downloads/" % sys.version_info[:2])
     sys.exit(1)
+import argparse
 import json
 import re
 from datetime import date
@@ -21,9 +24,11 @@ from build import configure_stdout, hide_reason, load, profile_filters, notice_d
 from build import link_states
 from build import parse_stay, settings, stay_fit, stay_last_date
 from build import atomic_write, term_safe
+import validate
 from validate import _valid_https_url
+from check_links import CERT_HELP
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent
 SNAP = ROOT / "state" / "snapshot.json"
 NOTICE_DAYS = notice_days()  # Read from the active settings file.
 KEEP_HISTORY = 26  # Number of snapshots to keep in state/history/ (about six months of weekly scans).
@@ -31,6 +36,11 @@ KEEP_HISTORY = 26  # Number of snapshots to keep in state/history/ (about six mo
 
 def key(r):
     return f"{r.get('foundation','').strip().lower()}|{r.get('program','').strip().lower()}"
+
+
+def plural(n, one, many=None):
+    """Return the count and the word for it: plural(1, "listing") is "1 listing", plural(2, "listing") is "2 listings"."""
+    return f"{n} {one if n == 1 else (many or one + 's')}"
 
 
 MD_SPECIAL = re.compile(r"([\\`\[\]<>])")
@@ -119,14 +129,35 @@ def shortlist_section(rows, prev, today):
     return out + [""]
 
 
+def certificate_problem():
+    """True if the last link check found that Python cannot check HTTPS certificates.
+
+    check_links.py then saves "certificate_problem": true in state/links.json. Older files do not have the key.
+    A missing or damaged file gives False here; link_states() prints the warning for a damaged file.
+    """
+    try:
+        data = json.loads((ROOT / "state" / "links.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(data, dict) and data.get("certificate_problem") is True
+
+
 def broken_links_section(shown):
-    """Return report lines for the shown listings that state/links.json marks as broken (empty if none)."""
+    """Return report lines for the shown listings that state/links.json marks as broken (empty if none).
+
+    If the last link check could not check certificates, the section starts with a warning.
+    """
     links = link_states()
     broken = [r for r in shown if isinstance(r.get("link"), str) and links.get(r["link"]) == "broken"]
-    if not broken:
-        return []
-    return [f"## Broken links ({len(broken)})",
-            *[f"- {md(r['foundation'])} – {md(r['program'])} · {md_link(r['link'])}" for r in broken], ""]
+    out = []
+    if certificate_problem():
+        out += ["## Link check", f"⚠ {CERT_HELP} Until then, the link check cannot find broken links.", ""]
+    if broken:
+        out += [f"## Broken links ({len(broken)})",
+                *[f"- {md(r['foundation'])} – {md(r['program'])} · {md_link(r['link'])}" for r in broken], ""]
+    return out
+
+
 def stay_section(shown, stay, today):
     """Return report lines for the shown listings that fit the planned stay (build.stay_fit()), sorted by date.
 
@@ -168,7 +199,7 @@ def also(n, what, reasons):
     `what` holds the singular and plural wording, e.g. "new listing/new listings".
     """
     one, many = what.split("/")
-    return [f"Also {n} {one if n == 1 else many} hidden by your profile ({breakdown(reasons)}).", ""] if n else []
+    return [f"Also {plural(n, one, many)} hidden by your profile ({breakdown(reasons)}).", ""] if n else []
 
 
 def foundation_of(k):
@@ -264,8 +295,39 @@ def save_snapshot(snap, today):
         old.unlink()
 
 
-def main():
+def parse_args(argv=()):
+    """Read the command-line options. --help prints the help and exits; an unknown option exits with code 2."""
+    parser = argparse.ArgumentParser(prog="report.py", description=__doc__, allow_abbrev=False,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--baseline", action="store_true", help="save only the snapshot (no report)")
+    return parser.parse_args(list(argv))
+
+
+def data_errors():
+    """Print the errors that validate.py finds in data/ and return True if there are any.
+
+    The report and the snapshot are made only from valid data, as in build.py.
+    """
+    errors, _ = validate.validate(ROOT)
+    if not errors:
+        return False
+    # The errors can quote text from the data files, so terminal control characters are removed.
+    print("The data has problems, so no report was written and no snapshot was saved:")
+    for error in errors:
+        print("  -", term_safe(error))
+    print("Fix the data (python3 validate.py shows the problems), then run python3 report.py again.")
+    return True
+
+
+def main(argv=()):
+    """Write the report. argv holds the command-line options; the script passes sys.argv[1:].
+
+    Return the exit code: 0, or 1 if the data has errors.
+    """
     configure_stdout()
+    args = parse_args(argv)
+    if data_errors():
+        return 1
     global PF
     PF = profile_filters()
     rows, today = load(), date.today()
@@ -278,10 +340,10 @@ def main():
     shown, hidden = visible(rows, PF)
     active = set(PF["active_categories"])
     SNAP.parent.mkdir(exist_ok=True)
-    if "--baseline" in sys.argv:
+    if args.baseline:
         save_snapshot(snap_now, today)
-        print(f"Snapshot saved ({len(rows)} listings).")
-        return
+        print(f"Snapshot saved ({plural(len(rows), 'listing')}).")
+        return 0
     base = baseline_file(today)
     prev = read_state(base, {}, "this counts as a first scan") if base else {}
     if not isinstance(prev, dict):
@@ -327,13 +389,13 @@ def main():
                 f"[{md(details.get('category', ''))}] · {md_link(details.get('link', ''))}")
 
     out = [f"# {report_title()} · {today.isoformat()}", "",
-           *([f"{len(hidden)} listings hidden by your profile ({hidden_breakdown(hidden)}).", ""] if hidden else []),
-           f"{len(shown)} listings shown" + (f" · {len(hidden)} hidden by your profile" if hidden else "")
+           *([f"{plural(len(hidden), 'listing')} hidden by your profile ({hidden_breakdown(hidden)}).", ""] if hidden else []),
+           f"{plural(len(shown), 'listing')} shown" + (f" · {len(hidden)} hidden by your profile" if hidden else "")
            + f" · {sum(1 for r in shown if r['deadline'])} with a known deadline", "",
            *shortlist_section(rows, prev, today),
            *stay_section(shown, parse_stay(settings().get("Planned stay")), today),
            f"## Deadlines within {NOTICE_DAYS} days ({len(upcoming)})", *map(line, upcoming), "",
-           *([f"## First scan: {len(rows)} listings found", f"{len(shown)} shown" + (f", {len(hidden)} hidden by your profile" if hidden else "")
+           *([f"## First scan: {plural(len(rows), 'listing')} found", f"{len(shown)} shown" + (f", {len(hidden)} hidden by your profile" if hidden else "")
               + ". Open `dashboard.html` to see them all.", ""] if first else
              [f"## New foundations since the last scan ({len(new_found)})", *map(foundation_line, new_found.values()),
               *(["To stop a foundation, tell OpenCode: \"Exclude <foundation>\"."] if new_found else []), "",
@@ -360,7 +422,8 @@ def main():
     save_snapshot(snap_now, today)
     print(term_safe("\n".join(out)))  # The report has text from web pages: no terminal control sequences.
     print(f"\nReport saved: {report}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main(sys.argv[1:]))
