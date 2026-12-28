@@ -657,12 +657,15 @@ def main(argv: Iterable[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.check_files:
+        import build  # for time_line(); validate.py imports build only where it needs it
         status, lines = check_files(ROOT)
         if status == "skipped":
             print(term_safe(f"Skipped the file check: {lines[0]}. Continue the scan."))
+            print(build.time_line())
             return 0
         if status == "ok":
             print("Project files unchanged. Continue the scan.")
+            print(build.time_line())
             return 0
         if status == "refused":
             print(term_safe("WARNING: " + "\n".join(lines)), file=sys.stderr)

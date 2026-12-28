@@ -162,10 +162,22 @@ class CheckFilesMainTests(unittest.TestCase):
 
     def test_skipped_and_ok_continue(self):
         code, out, _ = self.run_main(("skipped", ["the folder is inside another Git repository"]))
-        self.assertEqual((code, out.strip()), (0, "Skipped the file check: the folder is inside another Git "
-                                                  "repository. Continue the scan."))
+        lines = out.strip().splitlines()
+        self.assertEqual((code, lines[0]), (0, "Skipped the file check: the folder is inside another Git "
+                                               "repository. Continue the scan."))
+        # The scan takes its start time from this line, so it never needs the date command.
+        self.assertRegex(lines[1], r"^Time now: \d{4}-\d{2}-\d{2} \d{2}:\d{2}\.$")
         code, out, _ = self.run_main(("ok", []))
-        self.assertEqual((code, out.strip()), (0, "Project files unchanged. Continue the scan."))
+        lines = out.strip().splitlines()
+        self.assertEqual((code, lines[0]), (0, "Project files unchanged. Continue the scan."))
+        self.assertRegex(lines[1], r"^Time now: \d{4}-\d{2}-\d{2} \d{2}:\d{2}\.$")
+
+    def test_scan_never_needs_the_date_command(self):
+        # A scan that runs 'date' (or joins commands with ;) waits for approval, and nobody is there to give it.
+        text = (ROOT / "WEEKLY_SCAN.md").read_text(encoding="utf-8")
+        self.assertIn("Do not use the `date` command", text)
+        self.assertIn("do not join commands with `;` or `&&`", text)
+        self.assertIn('"Time now" line that `python3 build.py` printed', text)
 
     def test_skip_reason_from_git_is_terminal_safe(self):
         _, out, _ = self.run_main(("skipped", ["Git could not check the folder (fatal: \x1b]0;x\x07bad)"]))

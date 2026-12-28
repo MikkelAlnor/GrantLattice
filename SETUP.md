@@ -72,7 +72,7 @@ If `python3` is not found, use `py` or `python` for all commands in this file. `
      - If the user selects "Build a list from my goal", ask: "Describe your goal in 1–3 sentences. Example: I need funding for a 3-month stay in a structural biology lab in Germany in 2027."
    - Should the search scope be narrow, normal or broad?
    - Optional: On which day and at what time should the weekly scan run? The default is Monday at 07:00 in your time zone.
-4. If `settings.local.md` does not exist, create it with the read and write tools: read `settings.md` and write its content to `settings.local.md`. This needs no shell command, so it works on every operating system. On macOS and Linux, `cp settings.md settings.local.md` also works. Write the answers into `settings.local.md`, and update its *Last changed* date. This file contains private, user-specific preferences. Do not upload or commit it. Map the answers to the settings lines like this:
+4. If `settings.local.md` does not exist, create it with the read and write tools: read `settings.md` and write its content to `settings.local.md`. This needs no shell command, so it works on every operating system. On macOS and Linux, `cp settings.md settings.local.md` also works. In `settings.local.md`, replace the first paragraph (it describes `settings.md`) with: "This file holds your private search profile. GrantLattice uses it instead of `settings.md`. Git ignores it." Write the answers into `settings.local.md`, and update its *Last changed* date. This file contains private, user-specific preferences. Do not upload or commit it. Map the answers to the settings lines like this:
 
    | Answer | Settings line |
    | --- | --- |
@@ -94,7 +94,8 @@ If `python3` is not found, use `py` or `python` for all commands in this file. `
    If the user selected "Build a list from my goal", build the list now. Follow "Instructions for the OpenCode agent: build a foundation list" below.
 5. Run `python3 build.py` again, so the search profile in the dashboard shows the new settings.
 6. Create the automation. List the automations first, e.g. with `automation.list`.
-   - If "Weekly scan – GrantLattice" already exists, do not create another one. Update it with `automation.update` if its schedule differs from the settings. If `automation.update` is not available (OpenCode before 2.6), ask the user. Then delete the old automation with `automation.delete`, and create it again with the same name and prompt and the trigger from the settings.
+   - If "Weekly scan – GrantLattice" already exists but belongs to another session or another folder, follow steps 3–5 of "Instructions for the OpenCode agent: repair the weekly scan" below instead.
+   - If "Weekly scan – GrantLattice" already exists in the current session, do not create another one. Update it with `automation.update` if its schedule differs from the settings. If `automation.update` is not available (OpenCode before 2.6), ask the user. Then delete the old automation with `automation.delete`, and create it again with the same name and prompt and the trigger from the settings.
    - If it does not exist, create it with `automation.create` in Code Mode.
 
    Build the cron from the Schedule section of the active settings file:
@@ -187,12 +188,13 @@ Use these steps when the user says "Update GrantLattice." Never delete the user'
 3. Show the user what you backed up: the backup path, and the list of files and their sizes. Count the listings in `data/*.json`. Continue only when the backup has every file that the project folder had.
 4. Get the new version.
    - **Git clone:** update to the newest release tag, not to the newest commit on `main`. The tip of `main` can contain changes that are not released.
-     1. Run `git status --short`. If it lists tracked files in `data/` or `added.json`, they are older tracked copies from 1.0.0 or 1.0.1. The backup holds them, so run `git restore data added.json` for those paths only. If other files have changes that the user did not mention, stop and ask.
+     1. Run `git status --short`. If it lists tracked files in `data/` or `added.json`, they are older tracked copies from a test version (23–26 December 2026). The backup holds them, so run `git restore data added.json` for those paths only. If other files have changes that the user did not mention, stop and ask.
      2. Run `git fetch --tags origin`.
      3. Run `git tag --list "v*" --sort=-v:refname`. The first line is the newest release tag, for example `v1.2.0`.
      4. Show the user what changes. Run `git log --oneline HEAD..<tag>` and `git diff --stat HEAD <tag>`. Tell the user the installed version (the `VERSION` file) and the new tag. Ask: "Update to <tag>?" Use the question tool if available. Continue only if the user says yes.
      5. Run `git merge --ff-only <tag>`. If Git refuses, stop and tell the user. Do not use `git pull`, `git reset` or a forced checkout.
-     Version 1.0.2 does not track `data/*.json` and `added.json`, so the update removes the old tracked copies. This is expected.
+     GrantLattice does not track `data/*.json` and `added.json`, so an update from a test version removes the old tracked copies. This is expected.
+     If the user installed a test version (1.0.0 to 1.1.1, released 23–26 December 2026), the newest tag on their computer can be an old test tag such as `v1.1.1`. Those test versions were withdrawn. If `git tag --list` shows a tag that `git ls-remote --tags origin` does not show, do not update to it. Use the ZIP steps below instead.
    - **ZIP:** tell the user to download `GrantLattice.zip` from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest). Tell the user to check the file before they unzip it. The release notes give the SHA-256 checksum of `GrantLattice.zip`. On macOS, run `shasum -a 256 GrantLattice.zip`. On Linux, run `sha256sum GrantLattice.zip`. On Windows, run `certutil -hashfile GrantLattice.zip SHA256`, or `Get-FileHash GrantLattice.zip` in PowerShell. The result must be the same as the checksum in the release notes. If it is different, do not use the file. Unzip it into a **new** folder. Do not unzip over the old folder. Ask for the path of the new folder, and do the next steps there. The new folder is the folder that contains `SETUP.md`. On Windows, Extract All can put it inside another folder `GrantLattice`.
 5. Copy the user files back from the backup into the project folder: `data/`, `state/`, `settings.local.md` and `reports/`. If the backup has `added.json` and `state/added.json` is missing, copy `added.json` into `state/`. Do not overwrite a newer file without asking. If `data/` in the project folder already has files, ask first.
 6. Only now run the scripts of the new version. Run `python3 validate.py`. Fix errors in the data before you continue. Then run `python3 build.py`. Tell the user to reload `dashboard.html`.

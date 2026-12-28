@@ -993,6 +993,12 @@ def main(argv=None):
               "Close it and write 'Rebuild the dashboard.' The dashboard is up to date.")
     print(f"{len(rows)} {'listing' if len(rows) == 1 else 'listings'};", sum(1 for r in rows if r["deadline"]),
           "with a known deadline")
+    print(time_line())
+
+
+def time_line():
+    """The local time for the scan reply. The scan takes its start and end time from the scripts, not from 'date'."""
+    return f"Time now: {datetime.now():%Y-%m-%d %H:%M}."
 
 
 if __name__ == "__main__":
