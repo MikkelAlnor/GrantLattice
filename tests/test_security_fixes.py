@@ -73,8 +73,7 @@ class TempProject(unittest.TestCase):
 
     def build(self, *args, skip_validate=False):
         out = io.StringIO()
-        patches = [patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", TODAY),
-                   patch.object(sys, "argv", ["build.py", *args])]
+        patches = [patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", TODAY)]
         if skip_validate:
             patches.append(patch.object(validate, "validate", return_value=([], [])))
         with contextlib.ExitStack() as stack:
@@ -82,7 +81,7 @@ class TempProject(unittest.TestCase):
                 stack.enter_context(p)
             stack.enter_context(contextlib.redirect_stdout(out))
             stack.enter_context(contextlib.redirect_stderr(out))
-            build.main()
+            build.main(list(args))
         return out.getvalue()
 
 

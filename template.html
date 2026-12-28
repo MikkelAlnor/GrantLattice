@@ -133,7 +133,17 @@ body.dark .hedge{background:linear-gradient(rgba(0,0,0,.5),transparent);border-t
 .kslot .n{font-size:14px;font-weight:750;letter-spacing:-.03em;line-height:1}
 .hcue:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .hbar .pills{margin-left:auto;pointer-events:auto;flex-wrap:nowrap}
-body.nodata .kgrid,body.nodata .kslots{display:none}
+body.nodata .kgrid,body.nodata .kslots,body.nodata .hcue{display:none}
+/* No listings yet: JS moves the first-scan panel (#first) to the front page, in place of the number tiles. */
+.hero .hfront .first{pointer-events:auto;margin:56px 0 0;width:min(660px,100%);padding:24px 30px 22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);border-radius:16px;color:#c4c4c4;font-size:14.5px;opacity:clamp(0,1 - var(--p)*3,1)}
+.hero .hfront .first h2{color:#fff;font-size:22px;letter-spacing:-.015em}
+.hero .hfront .first b{color:#fff}
+.hero .hfront .first code{background:rgba(255,255,255,.1);color:#fff;font-size:13.5px;user-select:all;-webkit-user-select:all}
+@media(max-height:800px) and (min-width:641px){.hero .hfront .first{margin-top:36px}}
+@media(max-width:640px){.hero .hfront .first{margin-top:28px;padding:16px 16px 14px;font-size:13px}.hero .hfront .first h2{font-size:19px}}
+@media(max-width:640px) and (max-height:700px){body.nodata .hero .brand .logo{width:60px;height:60px}}
+@media(max-height:640px){.hero .hfront .first{margin-top:18px;padding:14px 20px 12px;font-size:13px}.hero .hfront .first p{margin:4px auto}}
+@media print{.hero .hfront .first{background:none;border-color:#ccc;color:#000}.hero .hfront .first :is(h2,b,code){color:#000;background:none}}
 .hero.is-rm .hstage,.hero.is-rm .hbar .pills{transform:translateY(var(--ry))}.hero.is-rm .hstage{clip-path:none}
 .hero.is-hm .hstage,.hero.is-hm .hstage *{transform:none!important;translate:none!important}
 /* Narrower screens: short chip labels; then Last/Next scan leave the bar (Profile and theme stay); then all pills stay on the front page. */
@@ -683,7 +693,7 @@ function mkUnsaved(){const snap=mkObj(lsGet(MK_SAVED_KEY,{})),file=mkObj(META.sa
 function mkRemind(){const box=document.getElementById("mkRem");if(!box)return;const n=mkUnsaved(),later=+lsGet(MK_LATER_KEY,0)||0;
   const show=n>=MK_REMIND&&n>=later+MK_REMIND;box.hidden=!show;document.getElementById("mkF").classList.toggle("unsaved",show);
   const dot=document.getElementById("tabDot");if(dot)dot.hidden=!show;
-  if(show)$("#mkRemT").innerHTML=`<b>${n} listings</b> have marks that are not saved to a file yet. Click <b>Save my marks</b> to keep a copy.`}
+  if(show)$("#mkRemT").innerHTML=`<b>${plural(n,"listing")}</b> have marks that are not saved to a file yet. Click <b>Save my marks</b> to keep a copy.`}
 // Merge entries from a file: the newer "updated" wins and local entries missing from the file are kept. Returns the number of entries taken.
 function mergeMarks(src){let n=0;if(!src||typeof src!=="object"||Array.isArray(src))return 0;
   for(const k of Object.keys(src)){if(!mkKey(k))continue;const e=cleanEnt(src[k]);if(!e)continue;const l=MARKS[k];
@@ -707,7 +717,10 @@ function applyTheme(t){document.body.classList.toggle("dark",t==="dark");const b
 let THEME=(()=>{try{return localStorage.getItem(TH_KEY)}catch(e){return null}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 applyTheme(THEME);
 document.title=PJ.title;
-DATA.forEach((r,i)=>{r._i=i;r.foundation=r.foundation||"";r.program=r.program||"";r._d=D(r.deadline);
+// r._d is the date to apply by. A rolling listing without a deadline has build.py's stay_deadline: the last day to apply
+// for the planned stay (build.due_date()). The report counts the same dates.
+DATA.forEach((r,i)=>{r._i=i;r.foundation=r.foundation||"";r.program=r.program||"";r._stay=!r.deadline&&!!r.stay_deadline;r._d=D(r.deadline||r.stay_deadline);
+  if(r._d&&r._d<TODAY&&r._stay){r._d=null;r._stay=false;r.stay_fit="too_late"}
   if(r._d&&r._d<TODAY){r.deadline_note=`(Deadline ${r.deadline} has passed. Check the next call.) `+(r.deadline_note||"");r._d=null}
   r._days=r._d?Math.round((r._d-TODAY)/864e5):null;r._k=(r.foundation.trim()+"|"+r.program.trim()).toLowerCase()});
 let SHOW_HIDDEN=false;const HIDDEN=DATA.filter(r=>r.hidden),isShown=r=>SHOW_HIDDEN||!r.hidden;
@@ -722,6 +735,7 @@ const fmtD=(d,o)=>{d=d instanceof Date?d:D(d);return d?d.toLocaleDateString("en-
 const mon=d=>d.toLocaleDateString("en-GB",{month:"short"}).replace(".","");
 const fmtK=v=>v==null?null:v>=1e6?(v/1e6).toLocaleString("en-GB",{maximumFractionDigits:v<1e7?1:0})+" million DKK":Math.round(v).toLocaleString("en-GB")+" DKK";
 const cdText=n=>n===0?"today":n===1?"tomorrow":`in ${n} days`;
+const plural=(n,one,many)=>`${n} ${n===1?one:many||one+"s"}`;
 const NOTICE=Number.isFinite(Number(META.notice))&&Number(META.notice)>0?Number(META.notice):30,URGENT=Number.isFinite(Number(META.urgent))?Number(META.urgent):Math.min(14,NOTICE),SCHEDULE=META.schedule||{day:"Monday",time:"07:00",tz:"Europe/Copenhagen"},RATES=META.rates||{EUR:7.46,USD:6.9,GBP:8.6,CHF:7.9,JPY:0.046};
 const cdCol=n=>n<=NOTICE?"var(--red)":"var(--mut)";
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -761,7 +775,8 @@ function header(){
   $("#footer-schedule").textContent=`${SCHEDULE.day} at ${SCHEDULE.time||"07:00"}`;
   $("#footer-version").textContent=META.version?`GrantLattice ${META.version}`:"GrantLattice";
   $("#footer-rates").textContent=Object.entries(RATES).map(([k,v])=>`${k}×${v}`).join(" · ");
-  const K=[[n30,`Deadline within ${V} days`,"var(--red)",String(V)],
+  // The red dot (it glows) shows only when a deadline is near: a tile without a colour gets no dot.
+  const K=[[n30,`Deadline within ${V} days`,n30?"var(--red)":"",String(V)],
     [shown.filter(r=>r.status).length,"New / changed since last scan","","new"],[shown.length,"Total listings","","all"]];
   $("#kpis").innerHTML=K.map(([n,l,c,a])=>`<div class="kpi${c?"":" nc"}" data-a="${a}" style="--c:${c||"transparent"}" title="Click to filter" role="button" tabindex="0" aria-label="${n} ${esc(l)}. Show these listings"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
   // Upcoming deadlines: the next 5 as compact cards, then a tile that shows the next 3 months in the list.
@@ -769,7 +784,7 @@ function header(){
   $("#up").innerHTML=up.map(r=>{const u=r._days<=URGENT?" u1":r._days<=NOTICE?" u2":"";
    return `<div class="uc" data-i="${r._i}" style="--c:${COL[r.category]}" role="button" tabindex="0" title="${esc(r.category)}" aria-label="${esc(r.foundation)}: ${esc(r.program)}. Deadline ${fmtD(r._d)}, ${cdText(r._days)}"><div class="when"><span class="d">${fmtD(r._d,{day:"numeric",month:"short"})}</span><span class="cd${u}">${cdText(r._days)}</span></div>`+
     `<div class="f" title="${esc(r.foundation)}">${esc(r.foundation)}</div><div class="a"><span title="${esc(r.program)}">${esc(r.program)}</span><b>${fmtK(r.amount_max_dkk)||""}</b></div></div>`}).join("")+
-   (dated.length>up.length?`<div class="uc more" data-more="1" role="button" tabindex="0" aria-label="Show the ${n90} deadlines in the next 3 months in the list"><b>${n90}</b>in the next 3 months →</div>`:"");
+   (dated.length>up.length?`<div class="uc more" data-more="1" role="button" tabindex="0" aria-label="Show the ${plural(n90,"deadline")} in the next 3 months in the list"><b>${n90}</b>in the next 3 months →</div>`:"");
   $("#eyebrow").textContent=PJ.eyebrow;$("#ttl").textContent=PJ.title;
   const PF=(META.profile||[]).filter(([l,v])=>v&&!v.startsWith("(none")),sc=PF.find(([l])=>/scope/i.test(l));
   $("#profile").innerHTML=`<summary class="pill" aria-label="Search profile${sc?`: ${esc(sc[1])}`:""}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4"/></svg>Profile${sc?` <b>${esc(sc[1])}</b>`:""} <i class="chv" aria-hidden="true">▾</i></summary>`+
@@ -783,7 +798,7 @@ function timeline(rows){
   const end=new Date(TODAY);end.setFullYear(end.getFullYear()+1);
   const x=d=>L+(d-TODAY)/(end-TODAY)*(W-L-R);
   const nIn=rows.filter(r=>r._d&&r._d<=end).length;
-  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Timeline: ${nIn} deadlines in the next 12 months, grouped by category. The same listings are in the list below.">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Timeline: ${plural(nIn,"deadline")} in the next 12 months, grouped by category. The same listings are in the list below.">`;
   CATS.forEach((c,i)=>{const y=T+i*LH;s+=`<rect class="lane${i%2?" alt":""}" x="${L-6}" y="${y+3}" width="${W-L-R+12}" height="${LH-6}" rx="9"/><text class="tl-cat" x="0" y="${y+LH/2+4}" style="--c:${COL[c]};font-weight:700;font-size:12px">${c}</text>`});
   for(let m=1;m<=12;m++){const d=new Date(TODAY.getFullYear(),TODAY.getMonth()+m,1);if(d>end)break;const xx=x(d);
     s+=`<line class="gridl" x1="${xx}" x2="${xx}" y1="${T}" y2="${H-18}" stroke-dasharray="3 3"/><text x="${xx}" y="${H-4}" text-anchor="middle">${mon(d)}${d.getMonth()===0?" "+String(d.getFullYear()).slice(2):""}</text>`}
@@ -828,7 +843,8 @@ function rowHTML(r){
     `<button type="button" data-mark="applied" data-i="${r._i}" aria-pressed="${m==="applied"}" title="${m==="applied"?"Applied. Click to remove the mark":"Mark as applied"}"><span aria-hidden="true">✓</span>Applied</button>`+
     `<button type="button" data-mark="skip" data-i="${r._i}" aria-pressed="${m==="skip"}" title="${m==="skip"?"Skipped. Click to remove the mark":"Skip: not for me"}"><span aria-hidden="true">⊘</span>Skip</button></div>`;
   const amt=fmtK(r.amount_max_dkk);
-  const deadlineDetails=[d?cap(fmtD(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"})):"",r.deadline_computed?"Next date from the yearly schedule":r.deadline_rule,r.deadline_note,r.previous_deadline?"Previous deadline: "+r.previous_deadline:""].filter(Boolean).join(" · ");
+  const deadlineDetails=[d?cap(fmtD(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"})):"",r.deadline_computed?"Next date from the yearly schedule":r.deadline_rule,
+    r._stay&&META.stay?`The last day to apply for your planned stay, which starts ${fmtD(META.stay.start)}`:"",r.deadline_note,r.previous_deadline?"Previous deadline: "+r.previous_deadline:""].filter(Boolean).join(" · ");
   return `<article class="item${m==="skip"?" skipped":""}" id="it${r._i}" style="--c:${COL[r.category]}"><div class="row">${date}
    <div class="ttl"><button type="button" class="rt" aria-expanded="false" aria-controls="det${r._i}"><span class="f">${esc(r.foundation)}</span><span class="sr">: </span><span class="p" title="${P}">${P}</span></button></div>
    <div class="amt">${amt?`<div class="v"><small>up to</small>${amt}</div>`:'<div class="v na">Amount: see listing</div>'}${r.duration?`<div class="s" title="${esc(r.duration)}">${esc(r.duration)}</div>`:""}</div>
@@ -890,8 +906,9 @@ function achips(){const t=tabOf(S);ACH=[];
   $("#achips").innerHTML=ACH.map(([k,l])=>`<span class="achip">${esc(l)}<button type="button" data-clr="${k}" aria-label="Remove: ${esc(l)}" title="Remove">✕</button></span>`).join("")+
     (ACH.length>1?`<button type="button" class="linkbtn" data-clr="all">Clear these</button>`:"")}
 function hidSec(){$("#hidFs").hidden=!HIDDEN.length;if(!HIDDEN.length)return;
-  $("#hidT").textContent=`${HIDDEN.length} listings do not match your search profile (${hiddenWhy()}). ${SHOW_HIDDEN?"They are shown now.":"They are not shown."}`;
-  $("#showHidden").textContent=SHOW_HIDDEN?"Hide them again":`Show the ${HIDDEN.length} hidden listings`}
+  const one=HIDDEN.length===1;
+  $("#hidT").textContent=`${plural(HIDDEN.length,"listing")} ${one?"does":"do"} not match your search profile (${hiddenWhy()}). ${SHOW_HIDDEN?(one?"It is shown now.":"They are shown now."):(one?"It is not shown.":"They are not shown.")}`;
+  $("#showHidden").textContent=SHOW_HIDDEN?(one?"Hide it again":"Hide them again"):one?"Show the hidden listing":`Show the ${HIDDEN.length} hidden listings`}
 function render(){const shown=DATA.filter(isShown);CUR=shown.filter(r=>match(r)).sort(SORT[S.sort]);syncUI();tabs(shown);fcount();cats();timeline(CUR);overview(CUR);network(CUR);list(CUR);hashOut();
   $("#cnt").innerHTML=`Showing <b>${CUR.length}</b> of ${shown.length}`+(HIDDEN.length&&!SHOW_HIDDEN?` · <button type="button" class="linkbtn" data-hid title="${esc(hiddenWhy())}">${HIDDEN.length} hidden by your profile</button>`:"");
   achips();hidSec();$("#drwDone").textContent=`Show ${CUR.length} ${CUR.length===1?"listing":"listings"}`}
@@ -966,7 +983,7 @@ $("#list").addEventListener("input",e=>{const t=e.target.closest("[data-note]");
 const mkMsg=t=>{$("#mkMsg").textContent=t};
 $("#mkSave").onclick=()=>{const marks={};for(const k of Object.keys(MARKS)){const e=MARKS[k];marks[k]={mark:e.mark||null,note:e.note,updated:e.updated||isoDay()}}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,exported:isoDay(),marks},null,1)],{type:"application/json"}));
-  a.download="grantlattice-marks.json";a.click();lsSet(MK_SAVED_KEY,null);mkSnap(MARKS);lsSet(MK_LATER_KEY,null);mkRemind();mkMsg(`Saved ${Object.keys(marks).length} entries. Now write "Import my marks." in the OpenCode session. Or put the file in the GrantLattice folder as state/marks.json.`)};
+  a.download="grantlattice-marks.json";a.click();lsSet(MK_SAVED_KEY,null);mkSnap(MARKS);lsSet(MK_LATER_KEY,null);mkRemind();mkMsg(`Saved ${plural(Object.keys(marks).length,"entry","entries")}. Now write "Import my marks." in the OpenCode session. Or put the file in the GrantLattice folder as state/marks.json.`)};
 $("#mkLoad").onclick=()=>$("#mkFile").click();
 $("#mkRemLater").onclick=()=>{lsSet(MK_LATER_KEY,mkUnsaved());mkRemind()};
 mkRemind();
@@ -990,7 +1007,7 @@ $("#tl").addEventListener("mousemove",e=>{const c=e.target.closest("circle");if(
 $("#tl").addEventListener("mouseleave",()=>tip.style.display="none");
 $("#tl").addEventListener("click",e=>{const c=e.target.closest("circle");if(c){tip.style.display="none";jump(+c.dataset.i)}});
 $("#csv").onclick=()=>{const F=["deadline","foundation","program","category","destination","amount_text","amount_max_dkk","duration","eligibility","added","status","my_status","link","deadline_note","research_field","description","region"];
-  const cs=v=>typeof v==="string"&&/^(?:[\t\r]|\s*[=+\-@])/.test(v)?"'"+v:v,q=v=>`"${String(cs(v)??"").replace(/"/g,'""')}"`;const t="\ufeff"+[F.join(";"),...CUR.map(r=>F.map(f=>q(f==="my_status"?MKL[mark(r)]||"":f==="deadline"?(r._d?r.deadline:""):r[f])).join(";"))].join("\n");
+  const cs=v=>typeof v==="string"&&/^(?:[\t\r]|\s*[=+\-@])/.test(v)?"'"+v:v,q=v=>`"${String(cs(v)??"").replace(/"/g,'""')}"`;const t="\ufeff"+[F.join(";"),...CUR.map(r=>F.map(f=>q(f==="my_status"?MKL[mark(r)]||"":f==="deadline"?(r._d?r.deadline||r.stay_deadline:""):r[f])).join(";"))].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="selected-grants.csv";a.click()};
 // ---------- calendar export (.ics) ----------
 const uidHash=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return ((h1&0x1fffff)*4294967296+(h2>>>0)).toString(16)};
@@ -1006,7 +1023,7 @@ $("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
   // Alarm: "Notice (days)" from the settings (7 if missing). SEQUENCE = minutes since 2024, so a newer export has a higher number and updates the event.
   const al=Number(META.notice)>0?Math.round(Number(META.notice)):7,seq=Math.max(0,Math.floor((Date.now()-Date.UTC(2024,0,1))/6e4));
   const ev=rows.map(r=>{const end=new Date(r._d);end.setDate(end.getDate()+1);
-    const desc=[r.program,r.amount_text?"Amount: "+r.amount_text:"",r.deadline_note?"Deadline note: "+r.deadline_note:"",
+    const desc=[r.program,r.amount_text?"Amount: "+r.amount_text:"",r._stay?"Rolling applications: this is the last day to apply for your planned stay.":"",r.deadline_note?"Deadline note: "+r.deadline_note:"",
       r.eligibility?"Eligibility: "+r.eligibility:"",r.link||"","Always check the deadline on the official website."].filter(Boolean).join("\n");
     const uid="gl-"+uidHash(r._k)+"@grantlattice";
     return ["BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+stamp,"LAST-MODIFIED:"+stamp,"SEQUENCE:"+seq,"DTSTART;VALUE=DATE:"+ymd(r._d),"DTEND;VALUE=DATE:"+ymd(end),
@@ -1149,9 +1166,9 @@ network=function(rows){
     `<span class="lgi">${dotI("var(--mut)","none",2.5)}${dotI("var(--mut)","none",4.5)}Listing (size = max amount)</span>`+
     `<span class="lgi">${dotI("var(--card)","var(--mut)",3)}amount unknown</span>`+
     `<span class="lgi">${dotI("var(--mut)","none",3,`<circle r="5.2" fill="none" stroke="var(--red)" stroke-width="1.6"/>`)}deadline ≤ ${NOTICE} days</span>`+
-    `<span class="inf">${rows.length?`${rows.length} listings · ${nf} ${nf===1?"foundation":"foundations"}`:""}</span>`;
+    `<span class="inf">${rows.length?`${plural(rows.length,"listing")} · ${plural(nf,"foundation")}`:""}</span>`;
   const fh=foot.offsetHeight,H0=Math.max(300,(wide?$("#ov").offsetHeight-2:Math.round(Math.min(640,Math.max(420,W*1.1))))-fh);
-  svg.setAttribute("aria-label",`Bubble chart: ${rows.length} listings grouped by ${GM==="cat"?"category":"destination"} and foundation. The same listings are in the list below.`);
+  svg.setAttribute("aria-label",`Bubble chart: ${plural(rows.length,"listing")} grouped by ${GM==="cat"?"category":"destination"} and foundation. The same listings are in the list below.`);
   if(!rows.length){EXP=null;CTX=null;svg.setAttribute("viewBox",`0 0 ${W} ${H0}`);svg.setAttribute("height",H0);svg.setAttribute("width",W);svg.style.width=W+"px";
     svg.innerHTML=`<text class="gb-empty" x="${W/2}" y="${H0/2}" text-anchor="middle">No listings match the filters</text>`;return}
   // Text never shrinks below 11px. Wide: the widest names that fit the card height, else the drawing grows taller.
@@ -1171,7 +1188,7 @@ network=function(rows){
   groups.forEach((g,gi)=>{
     const cx=ox+g.x,cy=oy+g.y,R=g.r,col=g.color,ra=R-14,ay=cy-g.E/2;
     g.box={x:cx-R,y:cy-R-g.E/2,w:2*R,h:2*R+g.E,rx:R};
-    let s=`<g class="gb-grp" data-g="${gi}"><g class="gb-c" data-g="${gi}" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(g.key)}: ${g.n} listings. Open this ${GM==="cat"?"category":"destination"}." style="--c:${col}">`+
+    let s=`<g class="gb-grp" data-g="${gi}"><g class="gb-c" data-g="${gi}" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(g.key)}: ${plural(g.n,"listing")}. Open this ${GM==="cat"?"category":"destination"}." style="--c:${col}">`+
       `<rect x="${n1(g.box.x)}" y="${n1(g.box.y)}" width="${n1(g.box.w)}" height="${n1(g.box.h)}" rx="${n1(R)}" style="fill:color-mix(in srgb,${col} 8%,var(--card));stroke:color-mix(in srgb,${col} 50%,transparent)"/>`+
       `<path id="gbA${gi}" d="M${n1(cx-ra)} ${n1(ay)}A${n1(ra)} ${n1(ra)} 0 0 1 ${n1(cx+ra)} ${n1(ay)}" fill="none"/></g><g class="gb-in">`+
       `<text class="gb-ct" style="fill:color-mix(in srgb,${col} 62%,var(--ink))"><textPath href="#gbA${gi}" startOffset="50%" text-anchor="middle">${esc(g.key)}<tspan class="n"> · ${g.n}</tspan></textPath></text>`;
@@ -1192,7 +1209,7 @@ network=function(rows){
     if(d)return showTip(e,dTip(D[+d.dataset.d].r));
     if(f)return showTip(e,fTip(F[+f.dataset.f]));
     if(c){const g=groups[+c.dataset.g],nfo=g.F.length;
-      return showTip(e,`<b>${esc(g.key)}</b><br><span class="t">${g.n} listings · ${nfo} ${nfo===1?"foundation":"foundations"}<br>${nextD(g.F.flatMap(f=>f.rows))}<br>click to open</span>`)}
+      return showTip(e,`<b>${esc(g.key)}</b><br><span class="t">${plural(g.n,"listing")} · ${plural(nfo,"foundation")}<br>${nextD(g.F.flatMap(f=>f.rows))}<br>click to open</span>`)}
     hideTip()};
   svg.onpointerleave=hideTip;
   svg.onkeydown=svgKeys(svg);
@@ -1212,7 +1229,7 @@ network=function(rows){
 const keep=()=>{if(EXP&&!EXP.undo)EXP.undo={cats:new Set(S.cats),q:S.q}};
 function buildOverlay(g,gi){
   const {sc,F,D}=CTX,col=g.color,ov=document.createElement("div");ov.className="gx";ov.dataset.g=gi;
-  ov.setAttribute("role","region");ov.setAttribute("aria-label",`${g.key}: ${g.n} listings`);ov.style.setProperty("--c",col);
+  ov.setAttribute("role","region");ov.setAttribute("aria-label",`${g.key}: ${plural(g.n,"listing")}`);ov.style.setProperty("--c",col);
   const nfo=g.F.length,what=GM==="cat"?"category":"destination";
   let h=`<div class="gx-h"><button type="button" class="gx-back">← All groups</button>`+
     `<h3 style="color:color-mix(in srgb,${col} 62%,var(--ink))">${esc(g.key)}<small>${g.n} ${g.n===1?"listing":"listings"} · ${nfo} ${nfo===1?"foundation":"foundations"}</small></h3>`+
@@ -1334,7 +1351,8 @@ $("#ov").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;const [
   if(k==="hz")S.hz=x;else if(k==="cat")S.cats=new Set([x]);else if(k==="q")S.q=x;else if(k==="new")S.onlynew=true;else if(k==="mk")S.mk=x;
   render()};
 
-if(!DATA.length){document.body.classList.add("nodata");$("#first").hidden=false}
+// No listings yet: the first-scan panel goes to the front page, in place of the number tiles, so it is on the first screen.
+if(!DATA.length){document.body.classList.add("nodata");const f=$("#first");f.hidden=false;document.querySelector(".hero .kgrid").after(f)}
 // Old data: show a banner when today (the viewer's date) is more than 8 days after the last scan. "Hide" keeps it hidden in this tab (sessionStorage).
 (()=>{const ls=D(META.last_scan),n=ls?Math.round((TODAY-ls)/864e5):0,K="grantlattice-stale-hidden",b=$("#staleCopy");let off=false;
   try{off=sessionStorage.getItem(K)===String(META.last_scan)}catch(e){}

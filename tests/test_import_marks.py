@@ -48,8 +48,8 @@ class ImportMarksTests(unittest.TestCase):
         out = io.StringIO()
         with patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", date(2027, 1, 10)), \
                 patch.dict(os.environ, {"GRANTLATTICE_DOWNLOADS": str(self.downloads)}), \
-                patch.object(sys, "argv", ["build.py", *args]), contextlib.redirect_stdout(out):
-            build.main()
+                contextlib.redirect_stdout(out):
+            build.main(list(args))
         return out.getvalue()
 
     def saved(self):
@@ -123,6 +123,8 @@ class ImportMarksTests(unittest.TestCase):
     def test_no_file_found_is_not_an_error(self):
         out = self.run_build("--import-marks")
         self.assertIn(f"No saved marks file found in {self.downloads} or {self.root}.", out)
+        # The message names the other ways: the GrantLattice folder and an explicit path.
+        self.assertIn("put it in the GrantLattice folder, or run: python3 build.py --import-marks PATH", out)
         self.assertFalse(self.target.exists())
         self.assertIn("listings;", out)
 
@@ -158,7 +160,8 @@ class ImportMarksTests(unittest.TestCase):
     def test_downloads_folder_default_and_override(self):
         with patch.dict(os.environ, {}, clear=False):
             os.environ.pop("GRANTLATTICE_DOWNLOADS", None)
-            self.assertEqual(build.downloads_folder(), Path.home() / "Downloads")
+            # macOS has no system setting for the folder (tests/test_cross_platform_build.py checks Windows and Linux).
+            self.assertEqual(build.downloads_folder(platform="darwin"), Path.home() / "Downloads")
         with patch.dict(os.environ, {"GRANTLATTICE_DOWNLOADS": str(self.downloads)}):
             self.assertEqual(build.downloads_folder(), self.downloads)
 
@@ -167,7 +170,10 @@ class ImportMarksTests(unittest.TestCase):
         self.assertEqual(build.import_marks_arg(["--import-marks"]), (True, None))
         self.assertEqual(build.import_marks_arg(["--import-marks", "x.json"]), (True, Path("x.json")))
         self.assertEqual(build.import_marks_arg(["--import-marks=x.json"]), (True, Path("x.json")))
-        self.assertEqual(build.import_marks_arg(["--import-marks", "--other"]), (True, None))
+        # An unknown argument stops with exit code 2 (argparse), before anything is built.
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as ctx:
+            build.import_marks_arg(["--import-marks", "--other"])
+        self.assertEqual(ctx.exception.code, 2)
 
     def test_build_without_the_option_does_not_import(self):
         self.write(self.downloads / "grantlattice-marks.json", marks_file(a=entry("interested", "2027-01-05")))
