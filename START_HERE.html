@@ -105,8 +105,8 @@ On Windows, run this in the Command Prompt (or <code>Get-FileHash GrantLattice.z
 </ol>
 <p><b>Option B: git clone</b></p>
 <p>Open a new terminal and run this command:</p>
-<div class="cmd"><span id="c0">git clone --branch v1.1.1 https://github.com/MikkelAlnor/GrantLattice.git</span><button onclick="cp('c0',this)">Copy</button></div>
-<p>A new terminal starts in your home folder, so this creates the folder <code>GrantLattice</code> there. <code>--branch v1.1.1</code> gets the latest release, because <code>main</code> can contain changes that are not released.</p>
+<div class="cmd"><span id="c0">git clone --branch v1.0.0 https://github.com/MikkelAlnor/GrantLattice.git</span><button onclick="cp('c0',this)">Copy</button></div>
+<p>A new terminal starts in your home folder, so this creates the folder <code>GrantLattice</code> there. <code>--branch v1.0.0</code> gets the latest release, because <code>main</code> can contain changes that are not released.</p>
 </section>
 
 <section><h2>4. Set up in OpenCode (one time, approximately 5 minutes)</h2>
@@ -210,7 +210,7 @@ On Windows, run this in the Command Prompt (or <code>Get-FileHash GrantLattice.z
 <li><b>Check.</b> Only after the update, run <code>python3 validate.py</code> and <code>python3 build.py</code>. Reload <code>dashboard.html</code>.</li>
 <li><b>Check the automation.</b> The weekly scan must point at the folder that you use now. With git, OpenCode checks it in the same session. With the ZIP, you use a new folder: open the new folder in OpenCode, start a new session there and write <i>"Repair the weekly scan."</i> OpenCode asks you before it pauses or deletes the old weekly scan.</li>
 </ol>
-<div class="warn"><b>Already using 1.0.0 or 1.0.1?</b> Version 1.0.2 does not keep listings in Git any more. The update deletes the old <code>data/*.json</code> files and <code>added.json</code> from your folder. Copy <code>data</code> and <code>added.json</code> to a safe place first, and copy them back after the update.</div>
+<div class="warn"><b>Used a test version?</b> The versions 1.0.0 to 1.1.1 from 23–26 December 2026 were test versions, and they cannot update themselves to this release. Copy the folders <code>data</code>, <code>state</code> and <code>reports</code>, and the files <code>settings.local.md</code> and <code>added.json</code>, to a safe place. Download the new release into a <b>new</b> folder (section 3) and copy your files into it. Then open the new folder in OpenCode, start a new session and write <i>"Repair the weekly scan."</i></div>
 </section>
 
 <section><h2>9. What it costs</h2>
