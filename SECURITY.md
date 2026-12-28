@@ -41,10 +41,16 @@ Problems in OpenCode itself or in the AI models are out of scope. Report them to
 
 Each release note lists the SHA-256 checksum of `GrantLattice.zip`. Calculate the checksum of your download. Compare it with the release note. If the two values are different, do not use the file.
 
-On macOS or Linux:
+On macOS:
 
 ```
 shasum -a 256 GrantLattice.zip
+```
+
+On Linux:
+
+```
+sha256sum GrantLattice.zip
 ```
 
 On Windows:

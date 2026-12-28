@@ -4,7 +4,7 @@
 
 GrantLattice collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) runs a weekly scan: AI agents check the foundations' websites and update your listings. GrantLattice starts with no listings. The first scan collects them for your own search profile.
 
-<p align="center"><img src="docs/preview.png?v=4" alt="GrantLattice dashboard. Top: the front page with the logo, the title and three key numbers. Bottom: after scrolling, a compact bar at the top with the key numbers, then upcoming deadlines, a 12-month timeline and the list of listings" width="100%"></p>
+<p align="center"><img src="docs/preview.png?v=5" alt="GrantLattice dashboard. Top: the front page with the logo, the title and three key numbers. Bottom: after scrolling, a compact bar at the top with the key numbers, then upcoming deadlines, a 12-month timeline and the list of listings" width="100%"></p>
 
 ## Quick start
 
@@ -15,17 +15,17 @@ https://github.com/user-attachments/assets/2007c0bc-635b-4fd3-996c-82f429814fd6
 <details>
 <summary><b>Show the quick start as a picture</b></summary>
 <br>
-<p align="center"><img src="docs/quickstart.svg?v=2" alt="Quick start: 1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type 'Read SETUP.md. Configure the weekly scan.' Keep this session. 3. At the end of setup, OpenCode asks if it should run the first scan now (10–20 minutes). 4. Open dashboard.html in your browser. Then every Monday at 07:00 by default, AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session." width="100%"></p>
+<p align="center"><img src="docs/quickstart.svg?v=3" alt="Quick start: 1. Download the project with git clone or as a ZIP. 2. In OpenCode, open the GrantLattice folder, start a session and type 'Read SETUP.md. Configure the weekly scan.' Keep this session. 3. At the end of setup, OpenCode asks if it should run the first scan now (10–20 minutes). 4. Open dashboard.html in your browser. Then every Monday at 07:00 by default, AI agents check the foundation websites, update the data and dashboard, and send a report to your OpenCode session." width="100%"></p>
 </details>
 
-1. Download the project: `git clone https://github.com/MikkelAlnor/GrantLattice.git ~/GrantLattice`, or the ZIP from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest).
-2. Open the `GrantLattice` folder in the [OpenCode](https://opencode.ai) desktop app and start a new session.
+1. Download the project: `git clone --branch v1.1.1 https://github.com/MikkelAlnor/GrantLattice.git`, or the ZIP from the [latest release](https://github.com/MikkelAlnor/GrantLattice/releases/latest). A new terminal starts in your home folder, so `git clone` creates the folder `GrantLattice` there. `--branch v1.1.1` gets the latest release, because `main` can contain changes that are not released.
+2. Open the `GrantLattice` folder (the folder that contains `SETUP.md`) in the [OpenCode](https://opencode.ai) desktop app and start a new session.
 3. Type: `Read SETUP.md. Configure the weekly scan.`
 4. Answer the questions about your field, planned stay and grant types, or skip them. Choose the standard foundation list, or describe your goal and let OpenCode build a list for you. Keep this session.
 5. Say yes when OpenCode asks to run the first scan (10–20 minutes).
 6. Open `dashboard.html` in your browser.
 
-You need the OpenCode desktop app with a model that can search the web, and Python 3.8 or newer. On Windows, use `py` or `python` instead of `python3`. If you lose the session, or move to a new computer or folder, write "Repair the weekly scan." in a new session. **Read [`START_HERE.html`](START_HERE.html) for the full guide.**
+You need the OpenCode desktop app (OpenCode 2 or newer) with a model that can search the web, and Python 3.9 or newer. If you installed Python just now, restart OpenCode. On Windows, use `py` or `python` instead of `python3`. If you lose the session, or move to a new computer or folder, write "Repair the weekly scan." in a new session. **For the full guide, open [`START_HERE.html`](START_HERE.html) from the downloaded folder in your browser.**
 
 ## What you get
 
@@ -78,7 +78,7 @@ Users do not need these scripts. OpenCode runs them.
 | Script | Purpose |
 |---|---|
 | `python3 build.py` | Builds `dashboard.html` and `grants.csv` from `data/`. |
-| `python3 build.py --import-marks` | Merges the newest saved marks file from the Downloads folder or the project folder into `state/marks.json`. Then builds the dashboard. |
+| `python3 build.py --import-marks` | Merges the newest saved marks file from the Downloads folder or the project folder into `state/marks.json`. Then builds the dashboard. `--import-marks PATH` merges the file at `PATH`. The environment variable `GRANTLATTICE_DOWNLOADS` sets a different Downloads folder. |
 | `python3 report.py` | Compares `data/` with the last snapshot and writes the report to `reports/`. |
 | `python3 validate.py` | Checks the data files and the settings. `--backup` saves a copy before a scan. |
 | `python3 check_links.py` | Checks that every link still opens. |

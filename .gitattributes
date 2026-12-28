@@ -1,0 +1,3 @@
+# git archive leaves these paths out of the release ZIP (FILES.md, release checklist step 4).
+# Keep tests/ in the ZIP: release checklist step 5 runs the tests from the ZIP.
+.github/ export-ignore
