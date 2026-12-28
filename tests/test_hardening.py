@@ -88,7 +88,7 @@ class HardeningTests(unittest.TestCase):
         with self.assertRaises(SystemExit), contextlib.redirect_stdout(out):
             with patch.object(build, "ROOT", self.root), patch.object(build, "TODAY", self.today):
                 build.main()
-        self.assertIn("Fix the data, then run python3 build.py again.", out.getvalue())
+        self.assertIn(f"Fix the data, then run {build.PYTHON_CMD} build.py again.", out.getvalue())
 
     def test_build_survives_damaged_state_files(self):
         self.write("a.json", [self.record()])

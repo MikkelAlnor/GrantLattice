@@ -232,7 +232,7 @@ class UnreadableDownloadsTests(TempProject):
         self.assertIn(f"OpenCode is not allowed to read your Downloads folder ({self.downloads}).", out)
         self.assertIn("Or move the saved marks file into the GrantLattice folder and try again.", out)
         self.assertIn(f"No saved marks file found in {self.root}. ", out)
-        self.assertIn("put it in the GrantLattice folder, or run: python3 build.py --import-marks PATH", out)
+        self.assertIn(f"put it in the GrantLattice folder, or run: {build.PYTHON_CMD} build.py --import-marks PATH", out)
         self.assertNotIn("Click 'Save my marks'", out)  # the file was saved; it cannot be read
         self.assertFalse((self.root / "state" / "marks.json").exists())
 

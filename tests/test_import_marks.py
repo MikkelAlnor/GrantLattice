@@ -124,7 +124,7 @@ class ImportMarksTests(unittest.TestCase):
         out = self.run_build("--import-marks")
         self.assertIn(f"No saved marks file found in {self.downloads} or {self.root}.", out)
         # The message names the other ways: the GrantLattice folder and an explicit path.
-        self.assertIn("put it in the GrantLattice folder, or run: python3 build.py --import-marks PATH", out)
+        self.assertIn(f"put it in the GrantLattice folder, or run: {build.PYTHON_CMD} build.py --import-marks PATH", out)
         self.assertFalse(self.target.exists())
         self.assertIn("listings;", out)
 
