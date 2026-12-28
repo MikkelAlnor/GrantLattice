@@ -60,7 +60,7 @@ The AI agents read web pages that anyone can write. A page can contain hidden in
 - The main session cannot fetch web pages. It cannot edit the scripts, `template.html`, the instructions, `opencode.json` or `.opencode/`.
 - Each scan starts with a file check (`python3 validate.py --check-files`). If GrantLattice files changed, the scan stops.
 
-No protection is complete. If OpenCode asks for approval, approve only commands that the GrantLattice files describe. Updates use the newest release tag, and OpenCode shows you the changes first.
+No protection is complete. If OpenCode asks for approval, approve only commands that the GrantLattice files describe. Updates use the newest version of `main`, and OpenCode shows you the changes first.
 
 ## Cost
 

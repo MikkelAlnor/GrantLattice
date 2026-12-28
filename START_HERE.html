@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>GrantLattice – user guide</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%2710 10 80 80%27%3E%3Cpath d=%27M18 37V19h18M62 19h18v18M18 62v18h18M80 62v18H62%27 fill=%27none%27 stroke=%27%23202d48%27 stroke-width=%278%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2749%27 cy=%2749%27 r=%2715%27 fill=%27%234266ef%27/%3E%3Cpath d=%27m60 60 14 14%27 stroke=%27%234266ef%27 stroke-width=%278%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2749%27 cy=%2749%27 r=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light;--bg:#ededed;--card:#fff;--ink:#171717;--ink2:#404040;--mut:#5f5f5f;--line:#e5e5e5;--soft:#fafafa;--accent:#171717;
  --r:14px;--shadow:0 1px 2px rgba(23,23,23,.04),0 6px 18px rgba(23,23,23,.06)}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141414;--card:#1e1e1e;--ink:#e5e5e5;--ink2:#d4d4d4;--mut:#a3a3a3;--line:#3a3a3a;--soft:#262626;--accent:#e5e5e5;--shadow:0 1px 2px rgba(0,0,0,.3)}}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink2);-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer}
@@ -19,7 +18,6 @@ button{font:inherit;cursor:pointer}
 .brand h1{margin:0;font-size:46px;letter-spacing:-.035em;line-height:1;color:#fff}
 .eyebrow{margin-top:7px;text-transform:uppercase;letter-spacing:.16em;font-size:11.5px;font-weight:700;color:#a3a3a3}
 .hero p{margin:14px 0 0;color:#d4d4d4;max-width:620px}
-@media (prefers-color-scheme:dark){.hero{border-bottom:1px solid rgba(255,255,255,.08)}}
 main.wrap{margin:24px auto 40px}
 section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px 26px;margin-bottom:18px}
 h2{font-size:18px;letter-spacing:-.01em;line-height:1.3;margin:0 0 10px;color:var(--ink)}
@@ -136,7 +134,7 @@ On Windows, run this in the Command Prompt (or <code>Get-FileHash GrantLattice.z
 </section>
 
 <section><h2>5. Use the dashboard</h2>
-<p>Open <code>dashboard.html</code> in the folder. It opens in your web browser. Use the theme control for light or dark mode.</p>
+<p>Open <code>dashboard.html</code> in the folder. It opens in your web browser, in light mode. Use the theme button for dark mode.</p>
 <table>
 <tr><td>Front page</td><td>The dashboard opens with a front page. It shows the three key numbers and the dates of the last and the next scan. Scroll down: the front page shrinks into a compact bar at the top, and the numbers become small buttons in it. Click a number to show these listings in the list.</td></tr>
 <tr><td>Search</td><td>Enter a word, such as a country or a foundation, in the search field. Or select "By destination" above the bubble chart.</td></tr>
@@ -207,7 +205,7 @@ On Windows, run this in the Command Prompt (or <code>Get-FileHash GrantLattice.z
 <p>OpenCode copies your files to a backup folder, shows you what it saved, and does not delete anything. These are the steps:</p>
 <ol>
 <li><b>Back up</b> the folders <code>data</code>, <code>state</code> and <code>reports</code>, and the files <code>settings.local.md</code> and <code>added.json</code> (an older version has it in the main folder).</li>
-<li><b>Get the new version.</b> With git: OpenCode gets the newest release tag (<code>git fetch --tags</code>). It shows you the changes (<code>git log</code> and <code>git diff --stat</code>) and asks you before it updates. Then it updates to that tag with <code>git merge --ff-only</code>. It does not use the newest commit on <code>main</code>, because that can contain changes that are not released. With the ZIP: download the new <code>GrantLattice.zip</code> from the <a href="https://github.com/MikkelAlnor/GrantLattice/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a>. Check its SHA-256 checksum as in section 3. Then unzip it into a <b>new</b> folder.</li>
+<li><b>Get the new version.</b> With git: OpenCode gets the newest version of <code>main</code> (<code>git fetch origin</code>). It shows you the changes (<code>git log</code> and <code>git diff --stat</code>) and asks you before it updates. Then it updates with <code>git merge --ff-only origin/main</code>. With the ZIP: download the new <code>GrantLattice.zip</code> from the <a href="https://github.com/MikkelAlnor/GrantLattice/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a>. Check its SHA-256 checksum as in section 3. Then unzip it into a <b>new</b> folder.</li>
 <li><b>Copy your files back</b> into the new version.</li>
 <li><b>Check.</b> Only after the update, run <code>python3 validate.py</code> and <code>python3 build.py</code>. Reload <code>dashboard.html</code>.</li>
 <li><b>Check the automation.</b> The weekly scan must point at the folder that you use now. With git, OpenCode checks it in the same session. With the ZIP, you use a new folder: open the new folder in OpenCode, start a new session there and write <i>"Repair the weekly scan."</i> OpenCode asks you before it pauses or deletes the old weekly scan.</li>
