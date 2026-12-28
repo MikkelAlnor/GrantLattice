@@ -4,7 +4,7 @@
 
 GrantLattice collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) runs a weekly scan: AI agents check the foundations' websites and update your listings. GrantLattice starts with no listings. The first scan collects them for your own search profile.
 
-<p align="center"><img src="docs/preview.png?v=5" alt="GrantLattice dashboard. Top: the front page with the logo, the title and three key numbers. Bottom: after scrolling, a compact bar at the top with the key numbers, then upcoming deadlines, a 12-month timeline and the list of listings" width="100%"></p>
+<p align="center"><img src="docs/preview.png?v=6" alt="GrantLattice dashboard showing summary counts, upcoming grants and a deadline grid by grant type and month. The selected December cell shows two research stay grants." width="100%"></p>
 
 ## Quick start
 
@@ -33,7 +33,8 @@ You need the OpenCode desktop app (OpenCode 2 or newer) with a model that can se
 |---|---|
 | **Front page** | The dashboard opens with a front page: the three key numbers (deadlines in the next 30 days, new and changed listings, total) and the scan dates. When you scroll down, the front page shrinks into a compact bar at the top, and the numbers become small buttons in it. Click a number to filter the list. |
 | **Upcoming deadlines** | The next five deadlines as cards. Click a card for the details. |
-| **12-month timeline and bubble chart** | One dot per listing on the timeline. Open *Groups and overview* to see the bubble chart, which groups the foundations by category or destination. Click a group to see all foundation names. An *At a glance* card sums up the listings shown. |
+| **12-month deadline grid** | Compare deadlines by grant type and month. Select a count to see dates, funders and maximum awards, then select a grant to open its details. The grid and totals follow your filters. |
+| **Groups and overview** | Explore foundations by category or destination in the bubble chart. Click a group to see all foundation names. An *At a glance* card sums up the listings shown. |
 | **Searchable list** | Tabs for the common views: All, Deadline soon, New and My shortlist. Search, click a grant type, or open *Filters* for time range, sort and more. Each listing links to the official website. Export the selection to CSV or to a calendar file (`.ics`). |
 | **Your shortlist** | Mark listings as Interested, Applied or Skip with one click, and add notes. The *My shortlist* tab shows your marked listings. To keep them, click *Save my marks* and write "Import my marks." in your OpenCode session. OpenCode adds them to `state/marks.json`. The dashboard reminds you when marks are not saved yet. |
 | **What changed** | `NEW` and `CHANGED DEADLINE` badges show what the latest scan changed. |

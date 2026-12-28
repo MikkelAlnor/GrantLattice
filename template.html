@@ -214,10 +214,28 @@ body.nodata .kgrid,body.nodata .kslots,body.nodata .hcue{display:none}
 /* timeline */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
 #tl{overflow-x:auto}
-#tl svg{display:block;width:100%}
-#tl text{font-size:11px;fill:var(--mut)}
-#tl circle{cursor:pointer;transition:r .1s}
-#tl circle:hover{stroke-width:3}
+#tl table{width:100%;border-spacing:5px;font-size:13px;font-variant-numeric:tabular-nums}
+#tl th,#tl td{padding:0;text-align:center;min-width:36px}
+#tl th:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;width:175px;min-width:145px;box-shadow:-6px 0 var(--card)}
+#tl thead th{color:var(--mut);font-size:12px;padding-bottom:5px}
+#tl tfoot th,#tl tfoot td{padding:7px 0;font-weight:700}
+#tl i{display:inline-block;width:9px;height:9px;background:var(--c);border-radius:3px;margin-right:6px}
+#tl tbody td:not(:last-child){border-radius:8px;color:var(--mut);background:var(--soft);height:38px}
+#tl button{width:100%;border:0;border-radius:8px;padding:9px 0;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--c) var(--t),var(--card))}
+#tl button:hover,#tl button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+#tlHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--soft);border-radius:8px;margin-top:12px;padding:10px 12px}
+#tlRows{max-height:290px;overflow:auto}
+#tlRows button{display:grid;grid-template-columns:76px 1fr auto 14px;align-items:center;gap:12px;width:100%;padding:12px;text-align:left;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#tlRows button:hover{background:var(--soft)}
+#tlRows button:focus-visible{outline-offset:-3px}
+#tlRows small{display:block;color:var(--mut);font-size:12px}
+#tlRows button:after{content:"→"}
+@media(max-width:600px){
+ #tl th:first-child{min-width:110px;width:110px;font-size:12px}
+ #tlRows button{grid-template-columns:58px 1fr 14px;gap:6px;padding:10px 2px}
+ #tlRows button>span:last-child{grid-column:2}
+ #tlRows button:after{grid-column:3;grid-row:1}
+}
 /* bubble chart (next to the overview) */
 /* ---- Concept A: grouped bubbles (circle packing) ---- */
 #net.gb{display:flex;flex-direction:column}
@@ -490,15 +508,12 @@ footer{margin:48px 0 32px;color:var(--mut);font-size:12px;text-align:center;line
 /* dark mode */
 .themebtn{cursor:pointer;font:inherit}.themebtn:hover{background:rgba(255,255,255,.16)}
 body.dark .search input,body.dark .seg,body.dark select,body.dark .tog,body.dark .cat,body.dark .lg div,body.dark .empty{background:var(--card);color:var(--ink);border-color:var(--line)}
-#tl .tl-cat{fill:var(--c)}body.dark #tl .tl-cat{fill:color-mix(in srgb,var(--c) 60%,#fff)}
 body.dark .lg b,body.dark .ov .a[style]{color:color-mix(in srgb,var(--c) 60%,#fff)}
 body.dark .date.u1{background:#b91c1c;border-color:#b91c1c}
 body.dark .date.u2{background:#450a0a;border-color:#7f1d1d}body.dark .date.u2 .dd{color:#fca5a5}
 body.dark .b-unv{background:#262626}
 body.dark .seg button.on{color:#141414}
 body.dark .item:hover{border-color:#525252}
-.lane{fill:#f5f5f5}.lane.alt{fill:#fafafa}.gridl{stroke:var(--line)}.todayl{stroke:var(--brand)}.todayt{fill:var(--brand);font-weight:700}
-body.dark .lane{fill:#262626}body.dark .lane.alt{fill:#1e1e1e}body.dark .todayl{stroke:#e5e5e5}body.dark .todayt{fill:#e5e5e5}
 .skip-link{position:absolute;left:12px;top:-40px;z-index:30;background:#fff;color:#171717;padding:8px 12px;border-radius:8px;font-weight:700}.skip-link:focus{top:12px}
 .row:focus-visible,.uc:focus-visible,.cat:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.kpi:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -585,7 +600,9 @@ body.dark .lane{fill:#262626}body.dark .lane.alt{fill:#1e1e1e}body.dark .todayl{
 
   <section id="upSec"><div class="sh"><h2>Upcoming deadlines</h2><span class="mut">Click a card for details</span></div><div class="upcoming" id="up"></div></section>
 
-  <section id="tlSec" aria-labelledby="tlH"><div class="sh"><h2 id="tlH">Deadlines in the next 12 months</h2><span class="mut">One dot = one listing · size = maximum amount · uses the filters below</span></div><div class="panel" id="tl"></div></section>
+  <section id="tlSec" aria-labelledby="tlH"><div class="sh"><h2 id="tlH">Deadlines in the next 12 months</h2><span class="mut">Select a count to see grants by type and month · uses the filters below</span></div>
+    <div class="panel"><div id="tl"></div><div id="tlHead" aria-live="polite"></div><div id="tlRows"></div></div>
+  </section>
 
   <section id="netSec"><div class="sh sh-l"><h2><button type="button" class="secT" id="netT" aria-expanded="true" aria-controls="netBody"><svg class="sch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Groups and overview</button></h2><div class="seg" id="netMode" role="group" aria-label="Group the bubbles"><button data-m="cat" class="on" aria-pressed="true">By category</button><button data-m="dest" aria-pressed="false">By destination</button></div><button type="button" class="btn2" id="netReset" title="Close the open group, show all groups by category and clear all filters">↺ Reset</button></div>
   <div class="netrow" id="netBody"><div class="panel gb" id="net"><svg id="netSvg" role="img" aria-label="Bubble chart of the listings grouped by category and foundation. The same listings are in the list below."></svg></div>
@@ -792,22 +809,58 @@ function header(){
   $("#hz").innerHTML=HZ.map(([v,l])=>`<button type="button" data-h="${v}" aria-pressed="false">${l}</button>`).join("");
 }
 
+let selectedDeadline=null;
 function timeline(rows){
-  const el=$("#tl"),W=Math.max(640,el.clientWidth-36),L=170,R=14,T=26,LH=40,H=T+CATS.length*LH+22;
+  const el=$("#tl"),head=$("#tlHead"),list=$("#tlRows");
   const end=new Date(TODAY);end.setFullYear(end.getFullYear()+1);
-  const x=d=>L+(d-TODAY)/(end-TODAY)*(W-L-R);
-  const nIn=rows.filter(r=>r._d&&r._d<=end).length;
-  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Timeline: ${plural(nIn,"deadline")} in the next 12 months, grouped by category. The same listings are in the list below.">`;
-  CATS.forEach((c,i)=>{const y=T+i*LH;s+=`<rect class="lane${i%2?" alt":""}" x="${L-6}" y="${y+3}" width="${W-L-R+12}" height="${LH-6}" rx="9"/><text class="tl-cat" x="0" y="${y+LH/2+4}" style="--c:${COL[c]};font-weight:700;font-size:12px">${c}</text>`});
-  for(let m=1;m<=12;m++){const d=new Date(TODAY.getFullYear(),TODAY.getMonth()+m,1);if(d>end)break;const xx=x(d);
-    s+=`<line class="gridl" x1="${xx}" x2="${xx}" y1="${T}" y2="${H-18}" stroke-dasharray="3 3"/><text x="${xx}" y="${H-4}" text-anchor="middle">${mon(d)}${d.getMonth()===0?" "+String(d.getFullYear()).slice(2):""}</text>`}
-  s+=`<line class="todayl" x1="${L}" x2="${L}" y1="${T-8}" y2="${H-18}" stroke-width="2"/><text class="todayt" x="${L}" y="${T-12}" text-anchor="middle">Today</text>`;
-  const seen={};
-  rows.filter(r=>r._d&&r._d<=end).sort((a,b)=>(b.amount_max_dkk||0)-(a.amount_max_dkk||0)).forEach(r=>{
-    const i=CATS.indexOf(r.category),k=(seen[i+r.deadline]=(seen[i+r.deadline]||0)+1),off=[0,-9,9,-14,14,-4,4][(k-1)%7];
-    const v=r.amount_max_dkk,rad=v?Math.max(4,Math.min(15,3+2.7*Math.log10(v/1e4+1))):5,c=COL[r.category];
-    s+=`<circle data-i="${r._i}" cx="${x(r._d)}" cy="${T+i*LH+LH/2+off}" r="${rad}" fill="${v?c:"var(--card)"}" fill-opacity="${v?.35:1}" stroke="${c}" stroke-width="1.6"/>`});
-  el.innerHTML=s+"</svg>";
+  // The first and last columns cover partial months at opposite ends of the year.
+  const months=[];
+  for(let d=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);d<=end;d=new Date(d.getFullYear(),d.getMonth()+1)){
+    months.push({date:d,total:0});
+  }
+  const groups=new Map(CATS.map(c=>[c,months.map(()=>[])]));
+  const dated=rows.filter(r=>r._d&&r._d>=TODAY&&r._d<=end).sort(SORT.deadline);
+  for(const r of dated){
+    const m=12*(r._d.getFullYear()-TODAY.getFullYear())+r._d.getMonth()-TODAY.getMonth();
+    groups.get(r.category)[m].push(r);
+    months[m].total++;
+  }
+  const cells=[];
+  const body=CATS.map(c=>{
+    const buckets=groups.get(c);
+    const counts=buckets.map((grants,m)=>{
+      const n=grants.length;
+      if(!n)return '<td aria-label="0">·</td>';
+      const label=`${c} · ${fmtD(months[m].date,{month:"long",year:"numeric"})}`;
+      const index=cells.push({label,grants})-1;
+      return `<td><button type="button" data-cell="${index}" aria-pressed="false" aria-label="${esc(label)}: ${plural(n,"listing")}" style="--t:${Math.min(46,8+n*5)}%">${n}</button></td>`;
+    }).join("");
+    return `<tr style="--c:${COL[c]}"><th scope="row"><i></i>${esc(c)}</th>${counts}<td><b>${buckets.reduce((n,g)=>n+g.length,0)}</b></td></tr>`;
+  }).join("");
+  el.innerHTML=`<table aria-labelledby="tlH"><thead><tr><th>Grant type</th>${months.map(({date},i)=>
+    `<th scope="col">${mon(date)}${!i||i===months.length-1||!date.getMonth()?`<br>’${String(date.getFullYear()).slice(2)}`:""}</th>`).join("")}<th>Total</th></tr></thead>
+    <tbody>${body}</tbody><tfoot><tr><th scope="row">All types</th>${months.map(m=>`<td>${m.total}</td>`).join("")}<td>${dated.length}</td></tr></tfoot></table>`;
+  function select(index){
+    const {label,grants}=cells[index];
+    selectedDeadline=label;
+    el.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
+    el.querySelector(`[data-cell="${index}"]`).setAttribute("aria-pressed","true");
+    head.innerHTML=`<b>${esc(label)}</b><span class="mut">${plural(grants.length,"listing")}</span>`;
+    list.innerHTML=grants.map(r=>`<button type="button" data-i="${r._i}">
+      <span><b>${fmtD(r._d,{day:"numeric",month:"short"})}</b><small>${cdText(r._days)}</small></span>
+      <span><b>${esc(r.program)}</b><small>${esc(r.foundation)}</small></span>
+      <span>${r.amount_max_dkk?`<small>Up to</small><b>${fmtK(r.amount_max_dkk)}</b>`:"See terms"}</span></button>`).join("");
+    list.scrollTop=0;
+  }
+  el.onclick=e=>{const b=e.target.closest("[data-cell]");if(b)select(+b.dataset.cell)};
+  list.onclick=e=>{const b=e.target.closest("[data-i]");if(b)jump(+b.dataset.i)};
+  if(!cells.length){
+    head.textContent="No deadlines in the next 12 months match the current filters.";
+    list.innerHTML="";
+    return;
+  }
+  const previous=cells.findIndex(cell=>cell.label===selectedDeadline);
+  select(previous>=0?previous:cells.findIndex(cell=>cell.grants[0]===dated[0]));
 }
 
 // Grant type chips. No chip pressed = all types. Click a chip to show only that type; click more chips to add them.
@@ -996,15 +1049,10 @@ $("#mkFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)retu
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const el=e.target;
   if(el.getAttribute&&el.getAttribute("role")==="button"&&el.tagName!=="BUTTON"){e.preventDefault();el.click()}});
 document.addEventListener("click",e=>{if(e.target.closest("#theme")){THEME=document.body.classList.contains("dark")?"light":"dark";
-  try{localStorage.setItem(TH_KEY,THEME)}catch(_){}applyTheme(THEME);timeline(CUR);network(CUR)}});
+  try{localStorage.setItem(TH_KEY,THEME)}catch(_){}applyTheme(THEME);network(CUR)}});
 // Print: always use the light colours, also in dark mode.
 addEventListener("beforeprint",()=>document.body.classList.remove("dark"));addEventListener("afterprint",()=>applyTheme(THEME));
 const tip=$("#tip");
-$("#tl").addEventListener("mousemove",e=>{const c=e.target.closest("circle");if(!c){tip.style.display="none";return}const r=DATA[+c.dataset.i];
-  tip.innerHTML=`<b>${esc(r.foundation)}</b><br>${esc(r.program)}<br><span class="t">${fmtD(r._d)} · ${cdText(r._days)}${r.amount_max_dkk?" · "+fmtK(r.amount_max_dkk):""}</span>`;
-  tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-320)+"px";tip.style.top=e.clientY+14+"px"});
-$("#tl").addEventListener("mouseleave",()=>tip.style.display="none");
-$("#tl").addEventListener("click",e=>{const c=e.target.closest("circle");if(c){tip.style.display="none";jump(+c.dataset.i)}});
 $("#csv").onclick=()=>{const F=["deadline","foundation","program","category","destination","amount_text","amount_max_dkk","duration","eligibility","added","status","my_status","link","deadline_note","research_field","description","region"];
   const cs=v=>typeof v==="string"&&/^(?:[\t\r]|\s*[=+\-@])/.test(v)?"'"+v:v,q=v=>`"${String(cs(v)??"").replace(/"/g,'""')}"`;const t="\ufeff"+[F.join(";"),...CUR.map(r=>F.map(f=>q(f==="my_status"?MKL[mark(r)]||"":f==="deadline"?(r._d?r.deadline||r.stay_deadline:""):r[f])).join(";"))].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="selected-grants.csv";a.click()};
@@ -1033,7 +1081,7 @@ $("#ics").onclick=()=>{const rows=CUR.filter(r=>r._d);
     "X-WR-CALNAME:GrantLattice deadlines",...ev.flat(),"END:VCALENDAR"];
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.map(fold).join("\r\n")+"\r\n"],{type:"text/calendar"}));
   a.download="grant-deadlines.ics";a.click()};
-let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{timeline(CUR);network(CUR)},150)});
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>network(CUR),150)});
 // The gradient behind the title row and the tab row of the list panel: as high as those two rows together.
 {const p=$(".lpanel"),h=$(".lpanel .lhd"),t=$(".lpanel .tabrow");
  if(p&&h&&t&&window.ResizeObserver){const ro=new ResizeObserver(()=>{const v=t.getBoundingClientRect().bottom-p.getBoundingClientRect().top;if(v>0)p.style.setProperty("--sh",v+"px")});ro.observe(h);ro.observe(t)}}
