@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build
 import report
+import validate
 
 
 class PipelineTests(unittest.TestCase):
@@ -187,27 +188,57 @@ class PipelineTests(unittest.TestCase):
         self.assertIsNone(rows[0]["deadline"])
         self.assertIn("(listed as 2026-12-31)", rows[0]["deadline_note"])
 
-    def test_repository_data_and_history_use_the_same_keys(self):
-        required = set(self.record())
-        optional = {"deadline_type", "recurrence", "lead_time_days"}
-        keys = []
-        paths = sorted((ROOT / "data").glob("*.json"))
-        if not paths:
-            self.skipTest("no local listings (data/ is empty until the first scan)")
-        for path in paths:
+    def check_data_keys(self, data_dir):
+        """Check each record in data_dir/*.json against the schema in validate.py. Return the records."""
+        required, optional = set(validate.REQUIRED_FIELDS), set(validate.OPTIONAL_FIELDS)
+        rows = []
+        for path in sorted(data_dir.glob("*.json")):
             for row in json.loads(path.read_text(encoding="utf-8")):
-                self.assertTrue(required <= set(row) <= required | optional, path.name)
+                self.assertTrue(required <= set(row) <= required | optional,
+                                f"{path.name}: missing {sorted(required - set(row))}, "
+                                f"unknown {sorted(set(row) - required - optional)}")
                 self.assertIn(row["category"], build.CATS)
                 self.assertIsInstance(row["source_verified"], bool)
-                keys.append(report.key(row))
+                rows.append(row)
+        keys = [report.key(row) for row in rows]
         self.assertEqual(len(keys), len(set(keys)))
+        return rows
+
+    def check_history_keys(self, rows, history_file):
+        history = json.loads(history_file.read_text(encoding="utf-8"))
+        self.assertTrue({report.key(row) for row in rows}.issubset(history))
+        for value in history.values():
+            date.fromisoformat(value)
+
+    def test_schema_fields_match_validate(self):
+        self.assertEqual(set(self.record()), set(validate.REQUIRED_FIELDS))
+        self.assertIn("last_checked", validate.OPTIONAL_FIELDS)
+
+    def test_repository_data_and_history_use_the_same_keys(self):
+        if not any((ROOT / "data").glob("*.json")):
+            self.skipTest("no local listings (data/ is empty until the first scan)")
+        rows = self.check_data_keys(ROOT / "data")
         history_file = ROOT / "state" / "added.json"
         if not history_file.exists():
             self.skipTest("no local listing history yet")
-        history = json.loads(history_file.read_text(encoding="utf-8"))
-        self.assertTrue(set(keys).issubset(history))
-        for value in history.values():
-            date.fromisoformat(value)
+        self.check_history_keys(rows, history_file)
+
+    def test_fixture_data_uses_the_same_keys(self):
+        """Runs on every copy, also in CI: the test fixtures use every optional field, also last_checked."""
+        rows = self.check_data_keys(ROOT / "tests" / "fixtures" / "data")
+        self.assertEqual(set().union(*rows) - set(validate.REQUIRED_FIELDS), set(validate.OPTIONAL_FIELDS))
+
+    def test_data_after_a_scan_uses_the_same_keys(self):
+        """A record as a scan writes it (with last_checked) and its history entry pass the same checks."""
+        checked = (date.today() - timedelta(days=3)).isoformat()
+        row = {**self.record(), "deadline_type": "fixed", "last_checked": checked}
+        self.write_data([row])
+        self.assertEqual(validate.validate(self.root)[0], [])
+        rows = self.check_data_keys(self.root / "data")
+        self.assertEqual(rows, [row])
+        history_file = self.root / "state" / "added.json"
+        history_file.write_text(json.dumps({report.key(row): checked}), encoding="utf-8")
+        self.check_history_keys(rows, history_file)
 
     def test_english_destinations(self):
         for destination, expected in {

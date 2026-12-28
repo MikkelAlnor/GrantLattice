@@ -16,3 +16,13 @@ added.json
 grantlattice-marks*.json
 .env
 .env.*
+
+# Dashboard exports saved in the project folder (Export selected to CSV file / Calendar)
+selected-grants*.csv
+grant-deadlines*.ics
+
+# Temp files that a stopped build leaves (.grants.csv.<random>.tmp), editor backups and Windows folder files
+.*.tmp
+*~
+Thumbs.db
+desktop.ini

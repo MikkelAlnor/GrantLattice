@@ -47,7 +47,7 @@ class ReportFixTests(unittest.TestCase):
         with patch.object(build, "ROOT", self.root), patch.object(report, "ROOT", self.root), \
                 patch.object(report, "SNAP", self.snap), patch.object(sys, "argv", ["report.py", *args]):
             with contextlib.redirect_stdout(out):
-                report.main()
+                report.main(args)
         return out.getvalue()
 
     def recurring(self, stale):

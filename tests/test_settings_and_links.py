@@ -111,13 +111,11 @@ class SettingsTests(unittest.TestCase):
              patch.object(report, "load", return_value=rows), \
              patch.object(report, "notice_days", return_value=30), \
              patch.object(build, "ROOT", self.root), \
-             patch("sys.argv", ["report.py", "--baseline"]), \
              contextlib.redirect_stdout(io.StringIO()):
-            report.main()
-            with patch("sys.argv", ["report.py"]):
-                report.main()
+            report.main(["--baseline"])
+            report.main([])
         text = (self.root / "reports" / f"{report.date.today().isoformat()}.md").read_text(encoding="utf-8")
-        self.assertIn("1 listings hidden by your profile", text)
+        self.assertIn("1 listing hidden by your profile", text)
         self.assertNotIn("A – PhD", text)
         snap = json.loads((self.root / "state" / "snapshot.json").read_text(encoding="utf-8"))
         self.assertEqual(len(snap), 2)
