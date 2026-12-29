@@ -40,10 +40,29 @@ class StandardListTests(unittest.TestCase):
         for name in ("Knud Højgaard", "EMBO exchange", "Biochemical Society", "biochemistry"):
             self.assertNotIn(name, text)
         self.assertIn("## Instructions for the discovery agent", text)
-        self.assertRegex(text, r"\| `discovered` \| Sonnet \|")
+        self.assertRegex(text, r"\| `discovered` \| Mid-size \|")
         self.assertIn("`state/previous/data/*.json`", text)
         for scope, n in (("narrow", 3), ("normal", 10), ("broad", 25)):
             self.assertIn(f"{n} ({scope})" if scope != "narrow" else "3 new foundations (narrow)", text)
+
+    def test_scan_selects_models_by_size_not_by_name(self):
+        # The scan works with every provider: it selects a small and a mid-size model, not a named model.
+        text = (ROOT / "WEEKLY_SCAN.md").read_text(encoding="utf-8")
+        setup = (ROOT / "SETUP.md").read_text(encoding="utf-8")
+
+        def step(n):
+            return re.search(rf"^{n}\. .*?(?=^{n + 1}\. |^## )", text, re.S | re.M).group(0)
+
+        self.assertIn("**Small model:**", step(3))
+        self.assertIn("**Mid-size model:**", step(3))
+        self.assertIn("use the model of this session", step(3))
+        self.assertIn("Use the small model from step 3.", step(6))
+        self.assertIn("full model IDs of the small and the mid-size model", step(9))
+        self.assertIn("Use the mid-size model. Select it as step 3 of `WEEKLY_SCAN.md` describes.", setup)
+        for group in (*GROUPS, "discovered"):
+            self.assertRegex(text, rf"\| `{group}` \| (Small|Mid-size) \|")
+        for doc in (text, setup):
+            self.assertNotRegex(doc, r"(?i)\b(use|select) an? (haiku|sonnet|opus)\b")
 
     def test_setup_asks_for_the_foundation_list(self):
         text = (ROOT / "SETUP.md").read_text(encoding="utf-8")

@@ -20,7 +20,7 @@ Requirements: OpenCode 2 or newer, Python 3.9 or newer and an OpenCode model wit
 Every week, the session receives the prompt below. By default this is Monday at **07:00 (Europe/Copenhagen)**. The Schedule section of the settings sets the day, time and time zone. The prompt is: "Run the weekly scan as described in WEEKLY_SCAN.md in the project folder. Reply with the report."
 
 OpenCode:
-1. Starts research agents using Haiku or Sonnet. One agent per foundation group checks the known foundations. One more agent looks for new foundations that match the profile.
+1. Starts research agents on a small and a mid-size model from your AI provider, for example Claude Haiku and Sonnet, or Gemini Flash and Pro. One agent per foundation group checks the known foundations. One more agent looks for new foundations that match the profile.
 2. Updates `data/`.
 3. Rebuilds the dashboard.
 4. Sends a report to the session.
@@ -32,7 +32,7 @@ The automation belongs to the session that creates it. If you lose this session,
 
 To keep your shortlist marks, click **Save my marks** in the dashboard. Then write in the session: "Import my marks."
 
-**Cost:** The scan runs up to 8 research agents in parallel: 5 on a small model (such as Claude Haiku) and 3 on a mid-size model (such as Claude Sonnet). A real scan with 7 agents, before the search for new foundations existed, used about 1.8 million cached input tokens, 0.3 million cache-write tokens and 30,000 output tokens. The agent that looks for new foundations adds to this. The coordinating session adds more. With pay-as-you-go API pricing, a weekly scan costs roughly USD 1–3. It costs more if the coordinating session uses a large model. The first scan can cost more, because it builds every list from scratch. With a subscription plan, the scan counts toward the usage limits of the plan. These numbers are estimates. The usage page of the provider shows the real cost.
+**Cost:** The scan runs up to 8 research agents in parallel: 5 on a small model and 3 on a mid-size model from your AI provider. If the provider has no models of these sizes, the scan uses the model of the session. A real scan with 7 agents on Claude Haiku and Sonnet, before the search for new foundations existed, used about 1.8 million cached input tokens, 0.3 million cache-write tokens and 30,000 output tokens. The agent that looks for new foundations adds to this. The coordinating session adds more. With pay-as-you-go API pricing, a weekly scan with these models costs roughly USD 1–3. It costs more if the coordinating session uses a large model. Other providers and models can cost more or less. The first scan can cost more, because it builds every list from scratch. With a subscription plan, the scan counts toward the usage limits of the plan. These numbers are estimates. The usage page of the provider shows the real cost.
 
 ## Change the search
 
@@ -161,7 +161,7 @@ The scripts read the notification threshold from **Notice (days)** in the active
 
 Use these steps during setup when the user selects "Build a list from my goal", and when the user asks for a new list.
 
-1. Start one subagent of type `grant-research`. Use a Sonnet model. If no Sonnet model is available, use the cheapest model that supports webfetch and websearch. Give it:
+1. Start one subagent of type `grant-research`. Use the mid-size model. Select it as step 3 of `WEEKLY_SCAN.md` describes. Give it:
    - the *Profile* and *What to include* sections of `settings.local.md`, including **Goal**.
    - the *Foundation groups* section of `settings.md` as an example of the format.
    - the instructions in step 2.

@@ -65,9 +65,9 @@ No protection is complete. If OpenCode asks for approval, approve only commands 
 
 ## Cost
 
-GrantLattice is free. The AI models cost money. The weekly scan runs up to 8 research agents in parallel: 5 on a small model (such as Claude Haiku) and 3 on a mid-size model (such as Claude Sonnet). One real scan with 7 agents (2026-12-23, before the search for new foundations existed) used about 1.8 million cached input tokens, 0.3 million cache-write tokens and 30,000 output tokens. The agent that looks for new foundations and the coordinating session add more.
+GrantLattice is free. The AI models cost money. The weekly scan runs up to 8 research agents in parallel: 5 on a small model and 3 on a mid-size model from your AI provider, for example Claude Haiku and Sonnet, or Gemini Flash and Pro. If the provider has no models of these sizes, the scan uses the model of the session. One real scan with 7 agents on Claude Haiku and Sonnet (2026-12-23, before the search for new foundations existed) used about 1.8 million cached input tokens, 0.3 million cache-write tokens and 30,000 output tokens. The agent that looks for new foundations and the coordinating session add more.
 
-- With pay-as-you-go API pricing, a weekly scan costs roughly USD 1–3. It costs more if the coordinating session uses a large model. The first scan can cost more, because it builds every list from scratch.
+- With pay-as-you-go API pricing, a weekly scan with these models costs roughly USD 1–3. It costs more if the coordinating session uses a large model. Other providers and models can cost more or less. The first scan can cost more, because it builds every list from scratch.
 - With a subscription plan, the scan counts toward the usage limits of the plan.
 
 These numbers are estimates. The usage page of your provider shows the real cost.

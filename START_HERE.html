@@ -77,7 +77,7 @@ code{background:var(--soft);border:1px solid var(--line);padding:0 5px;border-ra
 
 <section><h2>2. What you need</h2>
 <ul><li>The OpenCode desktop app, OpenCode 2 or newer. OpenCode 1 cannot load <code>opencode.json</code>. Get it from <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">opencode.ai</a>.</li>
-<li>An OpenCode setup with access to AI models that can search the web. For example, connect an Anthropic account or subscription in OpenCode. Another provider with web search also works. The weekly scan uses a small model (such as Claude Haiku) and a mid-size model (such as Claude Sonnet). See section 9 for the cost.</li>
+<li>An OpenCode setup with access to AI models that can search the web. For example, connect an Anthropic account or subscription in OpenCode. Another provider with web search also works. The weekly scan uses a small and a mid-size model from your provider, for example Claude Haiku and Sonnet, or Gemini Flash and Pro. See section 9 for the cost.</li>
 <li>Python 3.9 or newer. Check with <code>python3 --version</code>. Current macOS versions do not always include Python. Install it from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">python.org</a> if needed. If you installed Python just now, restart OpenCode. You do not need Python packages.</li>
 <li>The project files (see section 3).</li></ul>
 <div class="note"><b>Windows:</b> Write <code>py</code> or <code>python</code> instead of <code>python3</code>, for example <code>py --version</code>. GrantLattice allows all three commands.</div>
@@ -214,11 +214,11 @@ On Windows, run this in the Command Prompt (or <code>Get-FileHash GrantLattice.z
 </section>
 
 <section><h2>9. What it costs</h2>
-<p>GrantLattice is free. The AI models cost money. The weekly scan starts up to 8 research agents in parallel. 5 agents use a small model (such as Claude Haiku). 3 agents use a mid-size model (such as Claude Sonnet). One of them looks for new foundations. If these models are not available, OpenCode uses the cheapest model that can fetch web pages and search the web.</p>
-<p>One real scan with 7 agents (2026-12-23, before the search for new foundations existed) used these amounts together:</p>
+<p>GrantLattice is free. The AI models cost money. The weekly scan starts up to 8 research agents in parallel. 5 agents use a small model. 3 agents use a mid-size model. One of them looks for new foundations. The scan selects the models from the provider of your session, for example Claude Haiku and Sonnet, or Gemini Flash and Pro. If the provider has no models of these sizes, the scan uses the model of the session. The reply after each scan names the models.</p>
+<p>One real scan with 7 agents on Claude Haiku and Sonnet (2026-12-23, before the search for new foundations existed) used these amounts together:</p>
 <ul><li>About 1.8 million cached input tokens.</li><li>About 0.3 million cache-write tokens.</li><li>About 30,000 output tokens.</li></ul>
 <p>The coordinating session adds more. The amount depends on its model.</p>
-<ul><li><b>Pay-as-you-go API pricing:</b> A weekly scan costs roughly USD 1–3. It costs more if the coordinating session uses a large model. The first scan can cost more, because it builds every list from scratch.</li>
+<ul><li><b>Pay-as-you-go API pricing:</b> A weekly scan with Claude Haiku and Sonnet costs roughly USD 1–3. It costs more if the coordinating session uses a large model. Other providers and models can cost more or less. The first scan can cost more, because it builds every list from scratch.</li>
 <li><b>Subscription plan:</b> The scan counts toward the usage limits of your plan.</li></ul>
 <div class="note"><b>NOTE:</b> These numbers are estimates. The usage page of your provider shows the real cost.</div>
 </section>
