@@ -2,6 +2,24 @@
 
 All notable changes to GrantLattice are in this file. The newest version is first. The version number is in the `VERSION` file.
 
+## [1.2.0] - 2026-12-29
+
+New dashboard views, and a weekly scan that works with other AI providers. This release skips the numbers 1.1.0 and 1.1.1, because withdrawn test versions used them.
+
+### Features
+- **World map.** *By destination* in *Groups and overview* shows a world map. Each destination has a marker with its flag and the number of listings. Click a marker to open the destination.
+- **Destination filter.** Show the listings of one destination: select it in *Filters*, click *Show these in the list* in an open destination, or click a destination in *At a glance*. The filter shows as a chip and is kept in the page address.
+- **12-month deadline grid.** A grid of grant types and months replaces the deadline dots. Select a count to see the dates, funders and maximum awards. Then select a grant to open its details. The grid and its totals follow your filters.
+- **Weekly scan with other AI providers.** The scan selects a small and a mid-size model from the provider of your session, for example Claude Haiku and Sonnet, or Gemini Flash and Pro. Before, it always selected Claude Haiku and Sonnet. The reply after the scan names the models.
+
+### Changes
+- *Deadlines in the next 12 months* folds open and closed, like *Groups and overview*. It starts closed.
+- The upcoming cards show the category on a colour band. The list shows solid category tags. The 12-month grid writes each grant type in its category colour.
+- The dashboard opens in light mode. Use the theme button for dark mode. `START_HERE.html` always shows in light mode.
+- The weekly scan does steps 6–9 in one go after the research agents. If a scan stops, the reply says at which step and how to continue. The agent that repairs broken links uses the small model.
+- Setup ends with "Setup is done". `START_HERE.html` explains how to see if the scan is running.
+- **Install and update follow `main`.** The install guide clones `main` instead of a release tag. *"Update GrantLattice."* updates to the newest commit on `main`, also in a clone of a release tag.
+
 ## [1.0.0] - 2026-12-28
 
 The first public release. The versions 1.0.0 to 1.1.1 from 23–26 December 2026 were test versions. They were withdrawn, and this release replaces them. If you used a test version, see "Update GrantLattice" in `START_HERE.html`.
