@@ -23,6 +23,7 @@ import shutil
 from typing import Iterable
 from urllib.parse import urlsplit
 
+import countries
 
 ROOT = Path(__file__).resolve().parent
 
@@ -42,9 +43,9 @@ REQUIRED_FIELDS = (
     "link",
     "source_verified",
 )
-# Optional deadline schedule fields and the date of the last check on the official website.
-# Records without them stay valid.
-OPTIONAL_FIELDS = ("deadline_type", "recurrence", "lead_time_days", "last_checked")
+# Optional deadline schedule fields, the date of the last check on the official website and the
+# countries of the destination (countries.py). Records without them stay valid.
+OPTIONAL_FIELDS = ("deadline_type", "recurrence", "lead_time_days", "last_checked", "countries")
 DEADLINE_TYPES = ("fixed", "recurring", "rolling", "per-event")
 TEXT_FIELDS = (
     "foundation",
@@ -229,6 +230,9 @@ def validate_file(path: Path, seen: dict[tuple[str, str], tuple[str, int]]) -> l
 
         errors.extend(_schedule_errors(row, location))
 
+        if "countries" in row:
+            errors.extend(f"{location}.countries: {problem}" for problem in countries.problems(row["countries"]))
+
         checked = row.get("last_checked")
         if checked is not None and not _valid_date(checked):
             errors.append(f"{location}.last_checked: must be an ISO date (YYYY-MM-DD)")
@@ -263,6 +267,32 @@ def validate_file(path: Path, seen: dict[tuple[str, str], tuple[str, int]]) -> l
                 seen[key] = (path.name, index)
 
     return errors
+
+
+def missing_countries(data_root: Path) -> list[str]:
+    """Return one warning for the listings without a countries field, with the number in each file.
+
+    The field is optional, so data from an older scan stays valid. build.py then finds the countries in
+    the destination text. The next scan adds the field.
+    """
+
+    counts = {}
+    data_dir = data_root / "data"
+    for path in sorted(data_dir.glob("*.json")) if data_dir.is_dir() else []:
+        try:
+            records = _load_json(path)
+        except (OSError, ValueError, json.JSONDecodeError):
+            continue
+        number = sum(isinstance(r, dict) and "countries" not in r for r in records) if isinstance(records, list) else 0
+        if number:
+            counts[path.name] = number
+    if not counts:
+        return []
+    total = sum(counts.values())
+    files = ", ".join(f"data/{name} ({number})" for name, number in counts.items())
+    what, their = ("1 listing has", "its") if total == 1 else (f"{total} listings have", "their")
+    return [f"{what} no countries field: {files}. build.py finds {their} countries in the destination text. "
+            "The next scan adds the field."]
 
 
 def group_sizes(data_root: Path) -> dict[str, int]:
@@ -448,6 +478,7 @@ def validate(
             warnings.append(f"data/{name}: group file was deleted (had {previous[name]} listings)")
         warnings.extend(suspicious_group_size_changes(
             current, {k: v for k, v in previous.items() if k in current}))
+    warnings.extend(missing_countries(root))
     return errors, warnings
 
 
@@ -496,7 +527,7 @@ def _value_problem(key: str, value: str, name: str = "") -> str | list[str] | No
     """Check one setting value with the parsers in build.py.
 
     *key* is the name that the scripts use. *name* is the name in the file.
-    Return None, one message, or a list of messages (one per unknown grant type).
+    Return None, one message, or a list of messages (one per unknown grant type or place).
     """
 
     import re
@@ -539,11 +570,18 @@ def _value_problem(key: str, value: str, name: str = "") -> str | list[str] | No
     elif key == "Destinations":
         places = [p.strip() for p in re.split(r",|;|\band\b|/", value) if p.strip()]
         specific = [p for p in places if build.region(p) not in ("Worldwide", "Unspecified")
-                    and not re.search(r"\b(worldwide|all|any|anywhere)\b", p, re.I)]
-        if specific and not build.profile_filters({"Destinations": value})["regions"]:
+                    and not build.ALL_PLACES.search(p)]
+        known = build.profile_filters({"Destinations": value})["places"]
+        if specific and not known:
             return (f"Destinations has 'worldwide' (or all, any, anywhere) together with {', '.join(specific)}. "
                     "The scripts then show grants for all destinations. "
                     "Use 'worldwide' alone, or list only the countries.")
+        # "and" is not a separator here, so names such as "Bosnia and Herzegovina" stay whole.
+        unknown = [p.strip() for p in re.split(r",|;|/", value)
+                   if p.strip() and not build.ALL_PLACES.search(p) and not countries.parse(p)]
+        rest = "so they ignore it" if known else "so they show grants for all destinations"
+        return [f"Destinations has '{p}'. The scripts do not know this place, {rest}. "
+                "Use country names, such as Germany, areas, such as Europe, or 'worldwide'." for p in unknown]
     elif key.lower().startswith(tuple(p.lower() for p in YES_NO_KEYS)):
         word = (re.match(r"\w*", value).group() or value).lower()
         if word not in ("yes", "no"):

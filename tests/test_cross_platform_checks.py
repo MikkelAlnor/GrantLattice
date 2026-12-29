@@ -35,11 +35,13 @@ GIT = shutil.which("git")
 
 
 def record(program="Research visit", link="https://example.org/a", **extra):
+    """A listing as a scan writes it. With another destination and no countries, it is like a listing from an older scan."""
+    countries = {} if "destination" in extra else {"countries": ["JP"]}
     return {"foundation": "Example Foundation", "program": program, "category": "Research stay abroad",
             "deadline": "2099-06-01", "deadline_note": "Fixed date.", "amount_text": "Up to DKK 5,000.",
-            "amount_max_dkk": 5000, "duration": "1 month", "destination": "Japan", "eligibility": "PhD students",
-            "research_field": "Biochemistry", "description": "Supports visits.", "link": link,
-            "source_verified": True, **extra}
+            "amount_max_dkk": 5000, "duration": "1 month", "destination": "Japan", **countries,
+            "eligibility": "PhD students", "research_field": "Biochemistry", "description": "Supports visits.",
+            "link": link, "source_verified": True, **extra}
 
 
 class TempRoot(unittest.TestCase):
@@ -566,7 +568,7 @@ class OptionTests(TempRoot):
 
     def test_scripts_from_the_command_line(self):
         """Run the real scripts in a temp copy of the project: --help and a wrong option change no file."""
-        for name in ("build.py", "validate.py", "report.py", "check_links.py", "settings.md"):
+        for name in ("build.py", "countries.py", "validate.py", "report.py", "check_links.py", "settings.md"):
             shutil.copy(ROOT / name, self.root)
         self.write_data([record()])
         before = self.files()

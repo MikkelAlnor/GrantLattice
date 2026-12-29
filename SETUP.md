@@ -78,8 +78,8 @@ If `python3` is not found, use `py` or `python` for all commands in this file. `
    | --- | --- |
    | Research field | **Research fields** |
    | University or faculty | **University / faculty** |
-   | Planned stay | **Planned stay**. Format: `<country or city>, <start month year>–<end month year>`, or `(not specified)`. |
-   | Destinations | **Destinations**. Use a comma-separated list of countries or regions, for example `Germany, Europe`. Use `worldwide` alone for no restriction. Never combine `worldwide` with countries, because `worldwide` turns the destination filter off. |
+   | Planned stay | **Planned stay**. Format: `<country or city>, <start month year>–<end month year>`, or `(not specified)`. Add the country to a city, for example `Boston, USA`. |
+   | Destinations | **Destinations**. Use a comma-separated list of countries or areas in English, for example `Germany, Europe`. The scripts know the country names and these areas: Europe, Nordic countries, Scandinavia, Baltic countries, Asia, Middle East, Africa, Latin America, South America, Central America, Caribbean, North America and Oceania. Use `worldwide` alone for no restriction. Never combine `worldwide` with countries, because `worldwide` turns the destination filter off. |
    | Grant types | **Grant types**. Remove the types the user does not want. Example: no PhD scholarships, so remove `PhD scholarship`. |
    | Enrolled or seeking | **PhD status** |
    | Minimum amount | **Minimum amount**. Use `none` or a value such as `DKK 10,000`. |

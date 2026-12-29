@@ -18,6 +18,8 @@ from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
+import countries
+
 ROOT = Path(__file__).resolve().parent
 TODAY = date.today()
 # The Python command to show in messages. On Windows, python3 is often missing; the py launcher is the safe choice.
@@ -160,32 +162,27 @@ def js_json(obj):
     return (json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
             .replace("&", "\\u0026").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
 
-# Infer the region from the destination. The first match wins.
-REGIONS = [
-    ("Worldwide", r"worldwide|any country|all countries|global|internationally|abroad|\bworld\b|anywhere|"
-                  r"no nationality restriction|domestic and international|of your choice"),
-    ("USA/Canada", r"\busa\b|america|united states|\bus\b|canada"),
-    ("United Kingdom", r"\buk\b|united kingdom|england|scotland|british|glasgow|london|cambridge|oxford|hinxton"),
-    ("Germany", r"germany"),
-    ("France", r"france"),
-    ("Switzerland", r"switzerland"),
-    ("Japan", r"japan"),
-    ("China", r"china"),
-    ("Australia/NZ", r"australia|new zealand|newzealand"),
-    ("Other Asia/Middle East", r"asia|korea|india|singapore|taiwan|israel|middle east"),
-    ("Nordic countries", r"nordic|sweden|norway|finland|iceland"),
-    ("Europe", r"europe|\beu\b|eu-|erasmus|efta|cost countr|embo member|embc|febs|embl|program countr|"
-               r"heidelberg|barcelona|grenoble|\brome\b|hamburg|austria|italy|spain|netherlands|belgium|poland"),
-    ("Denmark", r"denmark|southern denmark"),
-]
+# The dashboard regions (Worldwide, Denmark, ..., Unspecified). countries.py maps each country to one region.
+REGIONS = countries.REGION_NAMES
 
 
 def region(dest):
-    d = (dest or "").lower()
-    for name, pattern in REGIONS:
-        if re.search(pattern, d):
-            return name
-    return "Unspecified"
+    """Return the region for a free text, such as a destination or a place: the countries that it names
+    (countries.parse()) give the region (countries.region_of())."""
+    return countries.region_of(countries.parse(dest if isinstance(dest, str) else ""))
+
+
+def listing_countries(r):
+    """Return the countries of a listing: its "countries" field, or else the countries that "destination" names.
+
+    Listings from an older scan have no "countries" field. The next scan adds it.
+    """
+    return countries.tokens(r.get("countries")) or countries.parse(text(r.get("destination")))
+
+
+def listing_region(r):
+    """Return the dashboard region of a listing (see listing_countries() and countries.region_of())."""
+    return countries.region_of(listing_countries(r))
 
 
 def norm_cat(category):
@@ -252,8 +249,11 @@ def project_meta(s=None):
     return p
 
 
-EUROPE = {"Germany", "France", "Switzerland", "United Kingdom", "Nordic countries", "Denmark", "Europe"}
+# The European regions. hide_reason() and stay_destination_fits() use them for listings without "countries".
+EUROPE = set(countries.EUROPEAN_REGIONS)
 LOCAL = {"Nordic countries", "Denmark", "Europe"}
+# Words in the Destinations setting that turn the destination filter off.
+ALL_PLACES = re.compile(r"\b(worldwide|all|any|anywhere)\b", re.I)
 MEMBERSHIP = re.compile(r"member of|membership|members only|\bmembers\b", re.I)
 
 
@@ -268,13 +268,18 @@ def min_amount(text):
 
 
 def profile_filters(s=None, active=None):
-    """Turn the settings into the display filters used by hide_reason()."""
+    """Turn the settings into the display filters used by hide_reason().
+
+    places: the countries and areas of the Destinations setting (countries.parse()). regions: their regions.
+    Both are empty if the setting has worldwide (or all, any, anywhere) or names no known place.
+    """
     s = settings() if s is None else s
     get = lambda prefix, default="": next((v for k, v in s.items() if k.lower().startswith(prefix.lower()) and not k.startswith("_")), default)
     dest = get("Destinations", "worldwide")
-    regions = {region(x) for x in re.split(r",|;|\band\b|/", dest) if x.strip()} - {"Unspecified"}
-    if re.search(r"\b(worldwide|all|any|anywhere)\b", dest, re.I) or "Worldwide" in regions:
-        regions = set()
+    places = set(countries.parse(dest))
+    if ALL_PLACES.search(dest) or countries.WORLDWIDE in places:
+        places = set()
+    regions = {countries.region_of([p]) for p in places}
     return {"active_categories": active or project_meta(s)["active_categories"],
             "groups_off": {g for g, on in (s.get("_groups") or {}).items() if not on},
             "internal": not get("Internal", "yes").lower().startswith("n"),
@@ -282,7 +287,8 @@ def profile_filters(s=None, active=None):
             "min_dkk": min_amount(get("Minimum amount")),
             "include": [x.lower() for x in s.get("_include") or []],
             "exclude": [x.lower() for x in s.get("_exclude") or []],
-            "regions": regions}
+            "regions": regions,
+            "places": places}
 
 
 def hide_reason(r, p):
@@ -305,6 +311,15 @@ def hide_reason(r, p):
         return "below minimum amount"
     if p.get("membership") is False and MEMBERSHIP.search(r.get("eligibility") or ""):
         return "requires membership"
+    # A listing with "countries" is compared country by country: Germany in the profile shows a listing for
+    # Germany or for "europe", not a listing for Austria. "worldwide" in the listing always fits.
+    places = p.get("places") or set()
+    own = countries.tokens(r.get("countries"))
+    if own:
+        if places and not countries.overlap(own, places):
+            return f"destination: {r.get('region') or countries.region_of(own)}"
+        return None
+    # A listing from an older scan has only the region from its destination text, so the regions are compared.
     want = p.get("regions") or set()
     if want:
         reg = r.get("region") or region(r.get("destination") if isinstance(r.get("destination"), str) else "")
@@ -366,20 +381,26 @@ def parse_stay(text):
 def stay_destination_fits(r, stay):
     """Return True if the listing's destination fits the place of the planned stay.
 
-    It fits if the destination is empty or worldwide, if a part of the place (for example 'Boston' or 'USA'
-    in 'Boston, USA') is in the destination, or if the regions match. A European listing fits a stay in
-    any European country, and a stay in 'Europe' fits a listing in any European country. A stay without
-    a place fits every destination.
+    It fits if the destination is empty or worldwide, or if a part of the place (for example 'Boston' or
+    'USA' in 'Boston, USA') is in the destination. A stay without a place fits every destination.
+    Else, for a listing with "countries": it fits if a country of the place is in the list, or in an area
+    in the list (a stay in Germany fits ["europe"]).
+    Else, for a listing from an older scan: it fits if the regions match. A European listing fits a stay
+    in any European country, and a stay in 'Europe' fits a listing in any European country.
     """
     dest = r.get("destination") if isinstance(r.get("destination"), str) else ""
-    reg = r.get("region") or region(dest)
-    if not dest.strip() or reg == "Worldwide":
+    own = countries.tokens(r.get("countries"))
+    reg = None if own else r.get("region") or region(dest)
+    if not dest.strip() or countries.WORLDWIDE in own or reg == "Worldwide":
         return True
     parts = [p.strip().lower() for p in re.split(r",|/|;", stay.get("place") or "") if len(p.strip()) > 1]
     if not parts:
         return True
     if any(re.search(r"\b" + re.escape(p) + r"\b", dest.lower()) for p in parts):
         return True
+    if own:
+        place = countries.parse(stay.get("place") or "")
+        return bool(place) and countries.overlap(own, place)
     want = stay.get("region") or "Unspecified"
     return want != "Unspecified" and (reg == want or (reg == "Europe" and want in EUROPE)
                                       or (want == "Europe" and reg in EUROPE))
@@ -565,7 +586,7 @@ def load():
                 continue
             seen[key] = f.name
             r["category"] = norm_cat(r.get("category"))
-            r["region"] = region(r.get("destination") if isinstance(r.get("destination"), str) else "")
+            r["region"] = listing_region(r)
             r["source_file"] = f.stem
             d = r.get("deadline")
             try: ok = isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) and date.fromisoformat(d) >= TODAY

@@ -35,11 +35,14 @@ NODE = shutil.which("node")
 
 
 def record(**extra):
+    """A listing as a scan writes it. With another destination and no countries, it is like a listing from an older scan."""
     r = {"foundation": "Example Foundation", "program": "Visit", "category": "Research stay abroad",
          "deadline": "2099-01-15", "deadline_note": "Fixed date.", "amount_text": "DKK 14,920",
          "amount_max_dkk": 14920, "duration": "1 month", "destination": "Japan", "eligibility": "PhD students",
          "research_field": "Biochemistry", "description": "Supports visits.", "link": "https://example.org/",
          "source_verified": True}
+    if "destination" not in extra:
+        r["countries"] = ["JP"]
     r.update(extra)
     return r
 

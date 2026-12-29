@@ -30,6 +30,7 @@ class ValidateTests(unittest.TestCase):
             "amount_max_dkk": 5000,
             "duration": "1 month",
             "destination": "Japan",
+            "countries": ["JP"],
             "eligibility": "PhD students",
             "research_field": "Biochemistry",
             "description": "Supports research visits.",

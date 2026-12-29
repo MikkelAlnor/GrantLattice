@@ -49,6 +49,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 | `report.py` | Compares `data/` with the last snapshot and writes the weekly report. |
 | `validate.py` | Checks the data files and the settings. `--backup` saves a copy of `data/` before a scan. |
 | `check_links.py` | Checks that the link of each listing still opens. |
+| `countries.py` | The country codes, country names and regions. `build.py` and `validate.py` use it to read the destinations. |
 | `template.html` | The dashboard template that `build.py` uses. |
 | `tests/` | Unit tests. |
 | `.github/workflows/ci.yml` | GitHub runs the unit tests on every push. |

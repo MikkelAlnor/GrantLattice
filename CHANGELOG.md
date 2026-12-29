@@ -2,6 +2,17 @@
 
 All notable changes to GrantLattice are in this file. The newest version is first. The version number is in the `VERSION` file.
 
+## [Unreleased]
+
+### Fixes
+- **Correct destination regions.** The research agents now write the countries of each listing in a new field, `countries`, such as `["US"]`, `["europe", "IL"]` or `["worldwide"]`. The dashboard region comes from these countries, not from the destination text. Before, words in the text could give a wrong region. For example, "Latin America" gave USA/Canada, "World Congress in Singapore" gave Worldwide, and "Riga, Latvia" gave no region.
+- **The Destinations setting knows every country.** Before, a country without its own region, such as Ireland, turned the destination filter off. Now the filter compares countries. For example, `Germany` shows the listings for Germany and for all of Europe, but not a listing only for Austria. Listings from an older scan keep the region rule until the next scan adds their countries.
+
+### Changes
+- New regions: Latin America, Africa and Antarctica.
+- `validate.py` checks the `countries` field. It warns about listings without the field. The next scan adds it.
+- `validate.py` warns about a place in the Destinations setting that the scripts do not know.
+
 ## [1.2.0] - 2026-12-29
 
 New dashboard views, and a weekly scan that works with other AI providers. This release skips the numbers 1.1.0 and 1.1.1, because withdrawn test versions used them.

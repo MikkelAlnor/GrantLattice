@@ -48,6 +48,7 @@ PROTECTED = (
     ".opencode/plugins/x.js",
     "AGENTS.md",
     "build.py",
+    "countries.py",
     "validate.py",
     "report.py",
     "check_links.py",
