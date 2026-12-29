@@ -197,7 +197,7 @@ body.nodata .kgrid,body.nodata .kslots,body.nodata .hcue{display:none}
   .hero .kpi>*{position:static!important;transform:none!important;width:auto!important;opacity:1!important}
   .hero .kpi .n{font-size:26px!important}.hero .kpi .l{font-size:13px!important}.hero .kpi .kd{width:9px!important;height:9px!important;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hero .kpi .kshort{display:none}}
 /* --cs: the category colour, a little darker, as a solid background for white text (contrast at least 4.5:1) */
-.uc,.item{--cs:color-mix(in srgb,var(--c) 82%,#000)}
+.uc,.item,#tl tbody tr{--cs:color-mix(in srgb,var(--c) 82%,#000)}
 /* upcoming */
 .upcoming{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:2px}
 .uc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px 9px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;transition:transform .12s;min-width:0}
@@ -220,7 +220,9 @@ body.nodata .kgrid,body.nodata .kslots,body.nodata .hcue{display:none}
 #tl th:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;width:175px;min-width:145px;box-shadow:-6px 0 var(--card)}
 #tl thead th{color:var(--mut);font-size:12px;padding-bottom:5px}
 #tl tfoot th,#tl tfoot td{padding:7px 0;font-weight:700}
-#tl i{display:inline-block;width:9px;height:9px;background:var(--c);border-radius:3px;margin-right:6px}
+/* the grant type written in its category colour (darker in light mode, lighter in dark mode, so the text is easy to read) */
+#tl .ct{color:var(--cs);font-weight:700}
+body.dark #tl .ct{color:color-mix(in srgb,var(--c) 60%,#fff)}
 #tl tbody td:not(:last-child){border-radius:8px;color:var(--mut);background:var(--soft);height:38px}
 #tl button{width:100%;border:0;border-radius:8px;padding:9px 0;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--c) var(--t),var(--card))}
 #tl button:hover,#tl button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
@@ -264,6 +266,21 @@ body.nodata .kgrid,body.nodata .kslots,body.nodata .hcue{display:none}
 #net.gb #netSvg text.gb-ft{font-size:11px;font-weight:550;fill:var(--ink2)}
 #net.gb #netSvg text.gb-empty{font-size:13px;font-weight:500;fill:var(--mut)}
 #net.gb .gb-scroll{position:relative}
+/* world map ("By destination"): neutral colours only. Darker land = a destination with listings; darkest = the destination under the pointer */
+#netSvg .gm path{fill:color-mix(in srgb,var(--mut) 16%,var(--card));stroke:var(--card);stroke-width:.7;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:fill .15s}
+#netSvg .gm .on{fill:color-mix(in srgb,var(--mut) 34%,var(--card))}
+#netSvg .gm .hl,#netSvg .gm.all path{fill:color-mix(in srgb,var(--ink) 40%,var(--card))}
+#netSvg .gm-ln{stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:1;fill:none}
+#netSvg .gm-at{fill:var(--ink2);stroke:var(--card);stroke-width:1.2}
+#netSvg .gb-c>rect.hit{fill:transparent;stroke:none!important}
+#netSvg .gm-in{pointer-events:none}
+/* a destination: a pill with its flag (or a symbol) and the number of listings; the name under it */
+#netSvg .gm-p{fill:var(--card);stroke:color-mix(in srgb,var(--mut) 55%,transparent);filter:drop-shadow(0 1px 2px rgba(0,0,0,.14))}
+#netSvg .gm-fb{fill:none;stroke:rgba(0,0,0,.22);stroke-width:1;vector-effect:non-scaling-stroke}
+#netSvg .gm-sy{color:var(--ink2);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#net.gb #netSvg text.gm-n{font-size:13px;font-weight:800;fill:var(--ink);font-variant-numeric:tabular-nums}
+#net.gb #netSvg text.gm-t{font-size:11px;font-weight:650;fill:var(--ink2);stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}
+#net.gb .netfoot .lgp{display:inline-flex;align-items:center;height:16px;padding:0 6px;border:1px solid color-mix(in srgb,var(--mut) 55%,transparent);border-radius:999px;background:var(--card);color:var(--ink);font-weight:800;font-size:10.5px}
 /* expanded group */
 #net.gb .gx{position:absolute;display:flex;flex-direction:column;gap:8px;padding:12px 14px 12px;box-sizing:border-box;opacity:0;pointer-events:none;color:var(--ink)}
 #net.gb .gx.on{opacity:1;pointer-events:auto}
@@ -656,6 +673,7 @@ body.dark .item:hover{border-color:#525252}
     <div class="dh"><h2 id="drwH">Filters</h2><button type="button" class="dx" id="drwX" aria-label="Close the filters">✕</button></div>
     <div class="db">
       <div class="fs"><h3 id="hzL">Deadline</h3><div class="seg" id="hz" role="group" aria-labelledby="hzL"></div></div>
+      <div class="fs"><h3><label for="dest">Destination</label></h3><select id="dest"></select></div>
       <div class="fs"><h3><label for="sort">Sort by</label></h3><select id="sort"><option value="deadline">Deadline, soonest first</option><option value="added">Recently added</option><option value="amount">Highest amount</option><option value="foundation">Foundation A–Z</option></select></div>
       <div class="fs"><h3>Show only</h3>
         <label class="tog"><input type="checkbox" id="verified"><span>Verified only<small>Information confirmed on the official website</small></span></label>
@@ -761,13 +779,16 @@ const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){retu
 const dt=(h,v)=>v?`<div><h4>${h}</h4><p>${esc(v)}</p></div>`:"";
 const CHEV='<svg class="chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
 
-const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",onlynew:false,verified:false,mk:"all",stay:false});
+// dest: one destination (the region from build.py, as on the world map); "" = all destinations.
+const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",dest:"",onlynew:false,verified:false,mk:"all",stay:false});
+const regionOf=r=>r.region||"Unspecified";
 let S=S0(),CUR=[];
 const HZ=[["all","All"],["30","30 days"],["90","3 months"],["180","6 months"],["365","12 months"],["none","No deadline"]];
 
-function match(r,ignoreCat,ignoreMk){
+function match(r,ignoreCat,ignoreMk,ignoreDest){
   if(!ignoreCat&&!S.cats.has(r.category))return false;
   if(S.onlynew&&!r.status)return false;
+  if(!ignoreDest&&S.dest&&regionOf(r)!==S.dest)return false;
   if(S.verified&&!r.source_verified)return false;
   if(S.stay&&r.stay_fit!=="fits")return false;
   const m=mark(r);if(!ignoreMk&&(S.mk==="noskip"&&m==="skip"||S.mk==="none"&&m||S.mk==="short"&&m!=="interested"&&m!=="applied"||!["all","noskip","none","short"].includes(S.mk)&&m!==S.mk))return false;
@@ -840,7 +861,7 @@ function timeline(rows){
       const index=cells.push({label,grants})-1;
       return `<td><button type="button" data-cell="${index}" aria-pressed="false" aria-label="${esc(label)}: ${plural(n,"listing")}" style="--t:${Math.min(46,8+n*5)}%">${n}</button></td>`;
     }).join("");
-    return `<tr style="--c:${COL[c]}"><th scope="row"><i></i>${esc(c)}</th>${counts}<td><b>${buckets.reduce((n,g)=>n+g.length,0)}</b></td></tr>`;
+    return `<tr style="--c:${COL[c]}"><th scope="row"><span class="ct">${esc(c)}</span></th>${counts}<td><b>${buckets.reduce((n,g)=>n+g.length,0)}</b></td></tr>`;
   }).join("");
   el.innerHTML=`<table aria-labelledby="tlH"><thead><tr><th>Grant type</th>${months.map(({date},i)=>
     `<th scope="col">${mon(date)}${!i||i===months.length-1||!date.getMonth()?`<br>’${String(date.getFullYear()).slice(2)}`:""}</th>`).join("")}<th>Total</th></tr></thead>
@@ -945,7 +966,15 @@ function tabs(shown){const cur=tabOf(S),keep=S;
 function goTab(t){S=applyTab(t,S);render()}
 
 function syncUI(){if($("#q").value.trim()!==S.q)$("#q").value=S.q;$("#sort").value=S.sort;$("#verified").checked=S.verified;$("#stayfit").checked=S.stay;
-  document.querySelectorAll("#hz button").forEach(b=>{const on=b.dataset.h===S.hz;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});mkbar()}
+  document.querySelectorAll("#hz button").forEach(b=>{const on=b.dataset.h===S.hz;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});mkbar();destSel()}
+// "Destination" in the drawer: every destination of the listings shown, with counts after the other filters.
+// Worldwide first, then A–Z, Unspecified last. The same filter as "Show these in the list" on the world map.
+function destSel(){const n={},sel=$("#dest");let all=0;
+  DATA.forEach(r=>{if(!isShown(r))return;const g=regionOf(r);n[g]=n[g]||0;if(match(r,false,false,true)){n[g]++;all++}});
+  if(S.dest&&!(S.dest in n))n[S.dest]=0;
+  const rank=g=>g==="Worldwide"?0:g==="Unspecified"?2:1,keys=Object.keys(n).sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b,"en"));
+  const h=`<option value="">All destinations (${all})</option>`+keys.map(g=>`<option value="${esc(g)}">${esc(g)} (${n[g]})</option>`).join("");
+  if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h}sel.value=S.dest}
 // "My status": counts with the other filters applied. Drawer: All / Not marked / Hide skipped / Skipped. My shortlist tab: both / Interested / Applied.
 function mkbar(){const n={all:0,short:0,interested:0,applied:0,skip:0,none:0,noskip:0};
   DATA.forEach(r=>{if(!isShown(r)||!match(r,false,true))return;const m=mark(r);n.all++;n[m||"none"]++;if(m!=="skip")n.noskip++;if(m==="interested"||m==="applied")n.short++});
@@ -953,8 +982,9 @@ function mkbar(){const n={all:0,short:0,interested:0,applied:0,skip:0,none:0,nos
 // Active drawer filters as removable chips next to the count, so nothing that hides listings is out of sight.
 const HZL=h=>h==="none"?"No deadline":"Deadline within "+((HZ.find(x=>x[0]===h)||[])[1]||h+" days"),SORTL={added:"recently added",amount:"highest amount",foundation:"foundation A–Z"};
 let ACH=[];
-const CLR={hz:()=>S.hz="all",mk:()=>S.mk="all",verified:()=>S.verified=false,stay:()=>S.stay=false,sort:()=>S.sort="deadline",hid:()=>{SHOW_HIDDEN=false;CATS=catsNow();S.cats=new Set(CATS)}};
+const CLR={dest:()=>S.dest="",hz:()=>S.hz="all",mk:()=>S.mk="all",verified:()=>S.verified=false,stay:()=>S.stay=false,sort:()=>S.sort="deadline",hid:()=>{SHOW_HIDDEN=false;CATS=catsNow();S.cats=new Set(CATS)}};
 function achips(){const t=tabOf(S);ACH=[];
+  if(S.dest)ACH.push(["dest","Destination: "+S.dest]);
   if(S.hz!=="all"&&t!=="soon")ACH.push(["hz",HZL(S.hz)]);
   if(MKDRAWER.includes(S.mk))ACH.push(["mk",MKF.find(x=>x[0]===S.mk)[3]]);
   if(S.verified)ACH.push(["verified","Verified only"]);if(S.stay)ACH.push(["stay","Fits my stay"]);
@@ -976,6 +1006,7 @@ function jump(i){const r=DATA[i];if(!match(r))S=S0();render();const el=$("#it"+i
 // events
 $("#q").addEventListener("input",e=>{S.q=e.target.value.trim();render()});
 $("#sort").onchange=e=>{S.sort=e.target.value;render()};
+$("#dest").onchange=e=>{S.dest=e.target.value;render()};
 $("#verified").onchange=e=>{S.verified=e.target.checked;render()};
 $("#stayfit").onchange=e=>{S.stay=e.target.checked;render()};
 if(META.stay){$("#stayTog").hidden=false;$("#stayS").textContent="You can apply before your planned stay starts: "+stayText();$("#lgStay").hidden=false;$("#lgStayT").textContent=stayText()}
@@ -990,7 +1021,7 @@ $("#tabs").onkeydown=e=>{const bs=[...document.querySelectorAll("#tabs .tab")],i
   const j=k==="ArrowRight"?(i+1)%bs.length:k==="ArrowLeft"?(i+bs.length-1)%bs.length:k==="Home"?0:k==="End"?bs.length-1:-1;if(j<0)return;
   e.preventDefault();goTab(bs[j].dataset.tab);bs[j].focus()};
 // "Filters (n)": n = settings in the drawer that are not the default.
-function nFilters(){return (S.hz!=="all"&&tabOf(S)!=="soon")+S.verified+S.stay+MKDRAWER.includes(S.mk)+(S.sort!=="deadline")+SHOW_HIDDEN}
+function nFilters(){return (S.hz!=="all"&&tabOf(S)!=="soon")+!!S.dest+S.verified+S.stay+MKDRAWER.includes(S.mk)+(S.sort!=="deadline")+SHOW_HIDDEN}
 function fcount(){const n=nFilters();$("#fN").textContent=n;$("#fN").hidden=!n;$("#fTog").setAttribute("aria-label",n?`Filters, ${n} on`:"Filters")}
 // Filter drawer: a modal dialog from the right. Changes apply at once; Esc, ✕, the backdrop or "Show n listings" close it.
 const drw=$("#drw"),drwBg=$("#drwBg");
@@ -1152,9 +1183,10 @@ function enclose(cs){
   let R=0;cs.forEach(c=>{c.x-=x;c.y-=y;R=Math.max(R,Math.hypot(c.x,c.y)+c.r)});return R}
 const round=(x,y,r)=>Math.hypot(x,y)+r;
 
-function build(rows,LW,Rmax=Infinity){
+// noFlow: only the groups, foundations and listing dots (the world map does not draw foundations in the groups).
+function build(rows,LW,Rmax=Infinity,noFlow=false){
   const G=new Map();
-  rows.forEach(r=>{const k=GM==="cat"?r.category:(r.region||"Unspecified");
+  rows.forEach(r=>{const k=GM==="cat"?r.category:regionOf(r);
     if(!G.has(k))G.set(k,{key:k,F:new Map(),n:0,color:GM==="cat"?COL[k]:REG()});const g=G.get(k);g.n++;
     if(!g.F.has(r.foundation))g.F.set(r.foundation,{name:r.foundation,rows:[],g});g.F.get(r.foundation).rows.push(r)});
   const groups=[...G.values()].map(g=>({...g,F:[...g.F.values()]}));
@@ -1163,6 +1195,7 @@ function build(rows,LW,Rmax=Infinity){
       place(f.dots,1.4,round);f.r=Math.max(6.5,enclose(f.dots)+(f.dots.length>1?2.6:2.2));
       f.lab=shortName(f.name,LW);f.tw=tw(f.lab,FF);f.w=2*f.r+TG+f.tw;f.h=Math.max(2*f.r,15)});
     g.F.sort((a,b)=>b.rows.length-a.rows.length||b.r-a.r||a.name.localeCompare(b.name,"en"));
+    if(noFlow)return;
     g.lw=tw(g.key+" · "+g.n,CF);                         // the full group label must fit on the top arc
     const area=g.F.reduce((s,f)=>s+(f.w+CG)*(f.h+RG),0),t0=(R,E=0)=>-R-E/2+RING+5;
     let lo=Math.max(g.lw/(Math.PI*.74)+14,Math.sqrt(area/Math.PI)),hi=lo*3+60,E=0;
@@ -1185,6 +1218,95 @@ function arrange(groups,W,H){
     return Math.max((x1-x0)/asp,y1-y0)+.02*Math.hypot(x/asp,y)},true);
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;top.forEach(q=>{x0=Math.min(x0,q.x-q.r);x1=Math.max(x1,q.x+q.r);y0=Math.min(y0,q.y-q.r);y1=Math.max(y1,q.y+q.r)});
   groups.bb=[x0,x1,y0,y1];return Math.min((W-16)/(x1-x0),(H-16)/(y1-y0))}
+
+// ---------- world map ("By destination") ----------
+// Land: Natural Earth 1:110m countries (public domain, naturalearthdata.com), Natural Earth I projection, simplified.
+// MAP.r: the countries of each destination (the names in REGIONS in build.py). MAP.land: all other land. MAP.k map units = 1 projection unit.
+const MAP={"k":200.0,"w":1094.15,"h":472.38,"x0":547.0769,"y0":276.4687,"land":"M1088 333l-1 2-4 1 0-1zM1081 338l1 1-1 1-2 1-1-1 0-1zM650 280l12 7 0 2 4 4-1 4 0 2 2 2-1 5 3 7-2 2-10 3-6-1-1-6-10-5-3-7-1-7 4-4 0-3 1-3-1-2zM522 179l0 6-10 0 0 9-3 0 0 7-12 0-1 1 0-1 7 0 3-8 4-4 4-7 7-1zM975 286l11 4 4 4 0 2 5 2 1 2-3 0 0 2 4 6 2 0 0 2 4 3-2 1-7-2-4-7-4-2-5 2 0 3-2 1-5 0zM1011 289l1 3-1 1-2-4-4-3 1-1zM1006 297l-5 2-4-2 1-1 4 0 1-2 0 2 2 0 3-3-1-2 2 0 1 3zM1017 295l3 4-1 2-2-4zM367 461l4 4 8 3-1 2-8-1zM380 383l-1 15 5 3 0 2 2 2 0 2-2 4-4 2-9 0 2 7-1 1-3 1-3-2-1 1 2 4 2 1 1-1 1 2-4 3 1 5-3 0-2 2 0 3 6 3 0 3-2 2-1 4-2 3 4 5-10-1-3-4-3-1-1-4 1-2 0-11-1-2 1-1-2-2 0-1-3-5 1-1-2-4 0-7 1-1-2-7 2-2-1-3 1-4-4-10 1-4-1-6 4-6-1-1-1-7 3-2 0-4 2-4 4 1 2 3 1-3 3 0 7 7 10 4 0 2-2 5 3 1 6 0 2-3 0-3 2 0 1 2 1 2-4 4zM367 461l3 8 4 0 0 1-3 1-7-2-12-7 10 4 1-4 2-1zM339 338l4 7-1 3 4 9 2 0 1 0-1 4-3 2 1 7 1 1-4 6 1 6-1 4 4 10-1 4 1 3-2 2 2 7-1 1 0 7 2 4-1 1 3 5 0 1 2 2-1 1 1 13-1 2 1 4 3 1 3 4 9 1-2 0-3 2 0 3-4-1-8-4-6-12 0-4 2-2-4-1 1-3 0-6 3 1-1-7-2-1 1 4-2 0-1-14-3-7 1-1 2-16-3-13 1-4 0-22-2-11zM636 292l1 7 3 7-5 0-2 3 0 9 3 2 0-1 1 4-3 0-5-6-2 1-2 0-1-2-3 0-1-1-6 0-1-13-4 0 1-1-2 0-2 1-1 3-5 0-3-8-13 1 1-4 3-2 3 2 5-5 1-6 4-5 0-8 4-10 1-1 9 3 1-2 9-2 5 0 3 3 4-1 4 4 0 4 1 1-3 4-3 12zM673 282l-1-3 0-12 3-5 2 0 3-3 4 0 11-16 0-7 4-1 2-1 0 5-6 19-6 8-11 9zM666 293l-4-4 0-2-12-7 0-4 4-6-4-8 4-5 2 1 1 3 2 0 4 3 4 0 4-2 3 1-2 4 0 12 1 3-4 4zM622 248l-4-3 0-4-4-9-1 0 3-11 3 1-1-16 4 0-1-7 36 0 2 12 3 2-4 4-2 12-5 10-1 7-1-6-2-1 0-5-1-1-2 1 1 3-3 5-2 0-2-2-3 3-7 0-3-3-2 0-2 5-2 1zM618 208l1 14-3-1-3 11 1 0 2 5-3 2-2 4-3 2-4 0 0 1-2 3-9 1-1-4-3-3 1-2 4 0-2-3-1-8-2-1-1-3 1-5 4-3 1-13-2-4-1-5 3-2zM333 207l-1 6-6 0-2-1 1-1 6 0-1-3-2-1 1-1zM332 213l0-2 2-5 4 1 1 2 1-1 0 2 3 1-1 1-4 0-2 0-3 3zM681 113l-1 2-3 1-2 3 7 10-2 2-7-4-16-4-10-6 2-1 2-2-2-2 4-1-2 0-1-2 4-1 0-6-13-3-1-2-2-1 0-1-2-2-5 1-2-4 3-1-5-5-1-2-7-2-3-4 1-1-1-3 4-5-3-1 7-8-4-2 0-2-2-2 1-3-4-3 2-2-4-2 0-3 8-2 10 2 12 5 1 2-6 3-13-2 5 2 1 5 5 1-1-2 1-2 6 2 2 0-2-3 4-3 5 2 1-3-3-1 1-2-2-2 7 1 1 2-2 0 0 2 2 1 4-1 0-2 11-4 2 0-2 2 3 0 9-2 3 2 2-2-3-2 1-1 7 1 14 4 0-1-6-3-3-4 5-6 6 1 1 1-1 3 4 3 2 4 3 1-2 7 3 0 2-2 1-3-2-1 0-2-3-1-1-1 0-3-4-3 3-2-2-2 3 2 1 3 3 0-2-2 3-1 4 0 5 2-5-6 13-1-3-1 2-2 11-3 8 1 7-2 1-2 4-1 9 3 8 0 8 2 1 1-7 4 9 0 3 2 3-1 19 2-2-2 14 2 3 2 0 1 9 3-1-3 5 2 14-1-5-2 2-2 22 2 12 4 14 0 9 4 16 0 7 3 1-1-4-4 21 2 5 2 15 12-2 1-3 0 12 6 0 1-5 0-6 2-3 4 0 2-5-2-4 2-3-1-1 1-3 0 1 5 4 2 4 5-2 0 1 3 3 1-3 2 2 4-3 1 1 3-1 3-15-14-3-5 1-2-1-1 3-1 2-8 2-2-3-5-2 1 1 2-3 4-6-4-5 1-1 5 3 2-8 1-2-2-4 0-2 1-15 1-8 14 5 0 5 3 1-2 3 1 6 3 7 16 0 7-4 10-2 2-5-1-2 4-2-3 2 0-2-4-2-3 2-1 3 0-1-11-6 2-4 0-3-3-4-2-5-2-11-10-8-2-6 1-1 1 3 3-1 5 0 1-2 2-11-2-2 2-6 2-6-1-6-3-8 0-4-1-2-3-10-2-1 3 2 2-1 3-15-4-8 4-3 1-2-2-4 1-7-5-4 1-4-2-1 2-13-11 0-1-8 3 0-2-4-1-2 1-2-4-5 0-9 3-9 1-1 1 2 3-2 0 1 1-2 2 5 2 0 2-4 0-1 1-3-2-5 0-2 2-10-4-4 0-5 4 1 2-4-2-1 7 3 2 2 0 2 4zM737 7l4-1 13 4 1 2-4 0-17-4zM760 11l7 1 1 1-11 1 0-3zM846 19l15 2 1 2-8 0-3 0-6-1-1-2zM869 21l6 1-1 1-4 0-5-1-1-1zM857 27l3-1 5 1zM639 8l10-1 2 1-6 1-3-1 1 0zM606 86l-8 0 0-2 4-1 4 1zM665 26l4-3-1-1 11-3 13-2 3 1-14 4-6 2-4 6 2 2 5 3-1 0-8-1-1-1-4-1-1-1 2-1-1-1 3-3zM919 88l16 16-5-1 1 5 7 6-4-2 0 3-10-18-7-7 1-2-2-2 1 0zM137 45l-3 2 1 1 2-3 6 1 1 3-8 1-5 4-3-1-2-1 1-1-5 0 2-3-4 1-3 3 14-12zM142 34l-4 0 4-2 4 1zM638 114l1 0 5 2 3 0-1 1-6 3-1-1 0-1-3-1zM386 459l2-2 3 0 1-1 3 2-4 2-2-1-1 1zM454 3l18-2 22 0 12 2-22 1 17 0 2 1-3 1 16-2 6 2-16 3 5 0-5 3-1 3 3 2-7 1 3 1 0 3-2 0 3 2-5 0 2 2-1 1-6 0 2 2 0 1-4-1-1 1 5 2 1 3-5 0-4-3 1 2-3 2 9 0-13 5-10 1-7 5-14 3-5 7-4 2 0 2-4 6-3 0-3-2-5 0-6-9 0-5-2-3 2-2-2-1 4-3 4-2 3-3-7 2-2-1 0-2 2-2 6 1-5-3-4 0 4-3-3-6-2-1 0-1-5-2-15 0-5-2 10-1-12-2 1-1 17-2 1-1-5-1 14-3 0-1 20 0 6-2 11 2-4-1zM595 377l1-1 2 2 3 1 4-2 1-13 2 4 0 3 3 0 5-5 2 1 5-1 4-6 7-6 6 1 1 7 0 6-3-1-1 3 2 3 2-2 2 0-2 7-13 14-7 4-9 0-7 3-4-1-1-1-1-5 1-4zM632 379l-2-1-1 0-3 4 2 3 3-2 2-3zM632 379l1 1-4 4-1 1-2-3 3-4 1 0zM209 162l7-1 0 1 9 4 8 0 1-2 5 0 5 9 2 1 3-3 2 0 2 2 3 10 5 2-3 6-1 8 3 11 4 3 12-4 2-7 10-1 0 2-2 4-2 5-2-1-1 3-6 0-1 2-1 0 2 4-3 0-2 5-3-3-4-3-4 2-2 0-9-3-6-5-5-1-3-4-2-4 2-3-1-5-6-8-2-2 1-3-6-9-1-8-2-1-2-1-1 6 5 12 1 9 2 0 1 3-2 2 0-2-5-5 1-4-7-6 2 0 2-3-3-4zM380 383l1 0 5 2 8 7-1 6-3 2-9-2-2-2zM394 396l-1-2 1-2-2-2-11-7-1 0 6-8 4-4-1-2-1-2-2 0 1-6-4 0-2-6-6-1-1-6 1-8-3-3 0-3-6 0-1-9-12-5-3-3-1-6-4 0-4 4-7 0 0-5-3 2-2 0-2-2-2 0 1-2-3-5 2-3 1-5 6-4 3 1 1-12-2-5 3-1 0-1-2 0 0-3 6 1 1-2 1 3 2 2 3 0 7-5-3-1 0-5-2-1 5 1 7-2 1-3 2 1 0 1 1 3-1 4 1 3 2 2 5-2 4 0 0-2 9 1 5-7 3 8 1 0 0 3-2 3 6 1 0 4 3-2 9 3 1 2 0 2 3-1 6 2 5 0 8 6 6 3 2 6-1 6-11 14 0 17-5 15-2 1 0 2-8 2-9 5-2 4 0 10zM337 315l4 0 4-4 4 0 1 6 3 3 12 5 1 9 6 0 0 3 3 3 0 7-1 1-3-3-8 1-2 9-4-1-1 3-2-3-4-1-2 4-2 0-4-9 1-3-4-7 1-3-1-6 1-8zM335 292l-3-1-6 4-1 5-2 3 3 5-1 2 2 0 2 2 2 0 3-2 0 5 3 0 3 6-1 8 1 6-2 5-1 1-16-11-4-5 0-1-12-22-4-4 0-2-1-3 1-2 2-3 0 4 2 0 2 2 4-7 3-1 3-4 2-5 4 4 2 4 7-1 2 2-2 4zM344 272l-2-3-1 2-6-1 0 3 2 0 0 1-3 1 2 5-1 12-3-2 2-4-2-2-7 1-2-4-4-4-4-2-3 0-5-3 2-5 1 0 3-4-1-1 0-6-1-7 2 0 0-3 1 0 4-3 1-4 2-2 4 0 7-4 0 2-2 1-3 4-2 4 2 1 0 5 2 2 6 0 2 3 6 0-2 6 2 4-2 2zM313 246l0 3-2 2-2-3 1-1-2-2-4 2 1 3-2 1-1 0-1-2-1 0-2-1-2 0 0-5 1 0 1 2 2 1 8-3zM297 243l-1 0 0 5-6-6-1 1-1-2-1-3 2-1 4 2 1-1zM294 238l-1 1-5-2-5-6 3-1 0-2 4-1 2-3 5 0zM297 224l-5 0-3 4-3 0-1 3-3-2 0-1-2 0-2-2 1-2 4-3 9-1zM278 226l2 2 3 0-1 2-6-2zM270 225l2-5 3 0-2-4 1 0 1-2 5 0-1 7 1 0 2 0-6 7zM280 214l3-3 0 3-1 4-3 3zM363 258l-1 3-7 2-5-1 2 1 0 5 3 1-7 5-3 0-4-7 2-2-2-4 2-6-6 0-2-3-6 0-2-2 0-5-2-1 2-4 3-4 2-1-2 1 0 4-1 2 1 3 1-1 1-2-1-4 4-2 1-2 1 2 2 0 2 3 6 0 4 2 2-2 7 0-3 1 1 1 3 1 2 1 0 3 3 1-2 2 0 3-2 1-1 3zM375 270l-2 0-4 2-3-2-1-3 1-4-1-3 0-1-2-1-2-2 1-1 0-2 2-1 0-3 2-2 2 1 2 4 4 3-3 7zM381 268l-4 0 0 2-2 0-4-8 0-2 2-1 1-4 9 1-1 3 1 5zM390 262l-4 7-2-1-1 1-2-1 1-1 1-3-1-5 1-3 4 1zM318 277l-1 5-3 4-3 1-4 7-2-2-2 0 2-6-1-2-1 2-2-2 0-4 3-6 3-2 5 3 3 0zM349 211l2 1-3 1-2 0 0-1zM315 211l4 2-3 1-3-2zM303 195l5 0 4 3 3-1 4 5 3 0 0 1 4 2-3 1-8 1 2-2-1-1-2-1-1-3-9-2-1 0 1-1-2 0-5 2-2 0 4-3zM640 355l-6-1-4-2 0-3-5-5-2-5 5 1 5-6 5-3 0 1 3 0 5 3-2 13zM634 354l-4 3-5 6-1 1-1 2-2 1-5-1-5 5-3 0-1-7-1-11 3 0 1-12 7-2 1 2 5-2 2 5 5 5 0 3zM606 364l-1 13-4 2-3-1-2-2-1 1-3-5-3-18-7-14 0-3 5-1 2 2 13-1 2 2 7 1 8-3 3 1-4 3-1-2-7 2-1 12-3 0zM497 229l-3-4 5-6 4-1 4 2 3 5 2 7 0 1-2 0-10-1-3 1-1-3 9-1-3-1zM512 233l-2-8 2-3 3 1 3-1 12 0 1-3-3-31 5 0 23 19 1 2 3 0 0 8-2 5-7 1-1 1-4-1-6 3-6 4-3 5 0 5-2 1-1-2-2 2-3 0-3-8-4 2-4-1zM496 202l1-1 12 0 0-7 3 0 0-9 10 0 0-5 11 8-5 0 3 31-1 3-12 0-3 1-2-1-3 3-3-5-4-2-5 2 1-14zM555 254l-2 1-1-11-3-4 1-2 4-4 2-1 2 2 1 4-4 8zM591 196l1 5 2 4-1 13-4 3-1 5 1 3 2 1 0 1-2 2-2-4-3 2-4-2-4 2-5-1-3 0-5-2-3 0-2 7-2-2-2 1 0-2-4-1-2-7 10-2 2-5 0-8 4-2 19-13 4 1 2 2zM555 254l0-7 3-6 0-9 2-4 3 0 5 2 3 0 3 1 6-2 4 2 3-2 2 4 2 1 0 2-3 2-5 14-2 1-3-1-3 2-2 6-8 1-5-7zM591 231l3 10-4 0-1 2 3 3 2 3-3 6 0 5 4 6 1 4-5-1-6 0-9-1 1-2-4-6 2-6 3-2 3 1 2-1 5-14 3-2 0-2-1-1zM550 238l-1 2 3 4 1 11-3 1 0-2-2-13-1-2 0-1zM547 238l2 9 0 5 1 4-9 4-3-1-1-5 2-6-1-10zM523 241l3 0 2-2 1 2 2-1 3 3 2-1 3 1 0 5-2 6 1 5-3-1-11 3 0-5-3-2 1-7 1-1-1-4zM506 232l6 1 0 1 4 1 4-2 3 8-1 1 1 4-2 3-2 2-1-5-3 1-2-6-4 1-2 3-6-7 5-3zM497 233l9-1 0 3-2 0-3 3-3-2zM521 249l0 5 3 2 0 5-4-2-6-4-2-2 4-6 2-1 1 5zM507 245l2-3 4-1 2 5 1 1-4 6-4-4zM531 240l0-5 3-5 4-1 6-5 4 0 2 7 4 1 0 2-3 3-13 1 1 5-3-1-2 1zM630 258l-5 0-3 1-1 0-5 1-1 2-9-3-3 3 0 2-4-1-3 5-1-2-4-6 0-3 2-7 9-1 2-3 0-1 4 0 3-2 2-4 3-2 2 4 0 4 5 4zM603 264l-3 15-3 4-2 7-4 4-1-2-3 2-2-2-2 2-2-4 2-1-1-3 3-1 0-2 2 2 3 0 1-2 0-5-2-2 1-4-3 0 0-4 9 2 3-7zM581 269l5-1 1 4 3 0-1 4 2 2 0 5-1 2-3 0-2-2 0 2-3 1 1 3-2 1-7-10 2-7 5 0zM576 268l5 1 0 4-4 0-2-1zM640 306l8 5 0 9-2 5 1 1-9 3 0 2-4 2-6 7-5-1-2-1-4 0-4-5 0-11 7 0-1-7 5 1 1 2 2 0 2-1 5 6 3 0-1-4 0 1-3-2 0-9 2-3zM646 309l3 1 2 2 0 12 2 1 1 3 1 4-3 4-2-3 1-5-5-3 2-5-1-3 1-4zM651 317l9 0 9-4 1 15-5 7-6 3-8 8-1 3 3 5-1 6-1 3-8 4 1 2-1 2-2 0 0-9-1-7 4-7 2-13-5-3-3 0 0-3 9-3 4 2-1 5 2 3 3-4-1-4-1-3-2-1 0-4zM641 371l-2 2-2-2 1-3 1-1 2 1zM587 293l-3 4-1-3 2-2zM584 298l13-1 3 8 5 0 1-3 2-1 2 0-1 1 4 0 1 13 5 0 0 6 1 1-7 0 0 11 4 5-6 2-7-1-2-2-13 1-2-2-5 1 2-10 5-11-3-7 1-2zM640 285l0 3-3 4-1 0-1-6 2 1 1-2zM697 320l2 10-1 3-1-2-1 1 0 4-10 28-5 3-4-2-1-8 0-5 2-1 1-4 0-9 2-4 5-2 5-4 0-3 2 0 3-6zM497 229l5-1 3 1-9 1zM575 170l-2-7-4-4 0-3 1-2 1-8 3-1 2 0 0 2 2-1-1 2 1 6-2 1 1 2 3 3 0 2-4 4 0 3zM522 180l0-5 10-4 1-2 3-2 1-2 6-2 1-2-3-9 3-2 7-3 17-2 3 1 0 5-2 5 0 3 4 4 3 10 0 10-2 1 4 7 1-1 4 4-19 13-7 2-1-2zM1048 332l0-4 2 1 0 3zM619 80l7 2 1 2 5 5-3 1 2 4-3 0 0 2-4 0-10-2-5 1-1-3 1 0-1-5 5-1 1-2 2-1-1-1zM1040 351l3 4-1 0-4-4-2-4zM1031 305l0 1-3-2-1-2zM657 226l1-9 4-4 3 7 11 11 1 1-2 0-5-5-5-2-2 0-2-1-1 2zM374 348l1 6 6 1 2 6 4 0-1 9-2 3-2 1-7-2 2-5 0-2-10-4-6-6 2-9 8-1zM541 152l3 9-1 2-6 2-1 2-3 2-1 2-10 4-1 6-7 1-4 7-4 4-3 8-7 0 9-17 5-6 3-1 6-6 0-5 1-4 7-6 3-6zM657 199l-36 0-1-26-1-3 1-5 4 0 7 3 6-3 2 1 1 1 0-1 5 1 1-1 3 6-2 6-1 1-2-3-3-5 12 21-1 3zM621 199l1 7-4 0 0 2-24-14-5 3-2-2-4-1-4-4-1 1-4-7 2-1 0-9-1-4 1-1 0-3 3-3 1-1 0-2 7 1 4 2 2 3 10 4 2-3-1-3 3-3 6 0 1 2 5 1zM692 248l-8 11-4 0-6 4-3-1-4 2-4 0-4-3-2 0-5-8-3-4-2 0 1-2 2 0 1-8 1-1 3-6 2-6 3 0 1-2 2 1 2 0 5 2 5 5-2 4 0 2 3 0 0 1 3 5 10 4zM675 232l2 0 1 1 0 1-2 1 1 1-1 2-3 0 0-2zM695 236l0 7-3 5-3 0-10-4-3-5 1-3 3 4zM650 280l-13 1 1-7 4-5-1-1 0-4 1-1 6 0 2-1 4 8-4 6zM640 280l1 5-3 0-1 2-2-1 1-4zM361 239l2-1 0 3-3 0zM641 264l-4-4-5 1-9-12-4-3 2-1 2-5 2 0 3 3 7 0 3-3 2 2 2 0 3-5-1-3 3 0 0 5 2 1 1 6-3 3 3 2 4 6-6 6z","r":{"Australia/NZ":"M1043 418l-5 4-3 2-1-2 3-3 1-2-3-1 4-3 3-5 0-10 1 0 2 3-1 7 2-3 1 1-1 3 3 1 3 0-4 5-2 0zM1015 430l15-11 0 3 3-1-1 3-8 5 0 2-6 1-6 6-5 3-7-2 1-1zM960 420l1 1-5 8-1-1-3 2-2 0 2-10 3 2zM912 390l-7 3-3 3-11 0-6 4-4 0-4-3 5-7 0-10-2-11 1 1 0-3 2 2-1-7 4-9 0 3 2-3 7-4 13-3 5-5 1-4 2-3 1 3 1 0 0-2 1-2 1 1 1-3 4-4 5-2 3 4 4 0 0-2 4-6 6-2 0-2-2-1 2 0 8 4 4-2 1 2-3 3-2 5 4 4 5 6 3 1 2-1 4-9 2-9 3-6 2 14 2-2 2 3 1 14 6 5 0 7 2-1 1 2 0-1 0 4 4 7-2 10-9 15-7 7-8 11-5 1-8 4-3-2 1-2-5 3-7-2-1-3 1-4-1-1-3-1 2-4-2 2-3 1 5-6 1-2-8 7-1-2 0-2-1-4-7-4z","China":"M875 212l-3-1-1-3 5-2 2 1-1 4zM770 127l-1-2 1-1-4-6 6-2 0-6 6 1 1-2-1-3 2 0 2-3 1 2 8 4 3 2 0 4 2 2 7 1 6 2 5 6 12 0 13 4 3-2 8-2 5-4-2-2 0-2 5 1 5-4 3-3 6 0-1-1-6-4-1 2-5-1-1-1 0-6 4 1 2-2 0-1 1-5-3-3 1-1 6-1 8 2 11 10 5 2 4 2 3 3 4 0 6-2 1 11-3 0-2 1 4 7-2 0 1 2-2-2-1 2-3 1 1 2-4-1-4 7-8 3 1-1-1-2 1-2-2-2-2 1-3 5-3 0-1 2 9 5 2-2 5 1 1 2-4 1-3 6 4 2 8 10 1 2-2 1 3 3 1 6-2 0-4 13-6 6-4 1-1 1-1-1-2 2-6 2-1 4-1 0-1-4-9-1-2-2 1-2-5-2-2 2-8 2 1 4-2 0 0-3-2 2-4-2 0-3-2-1-1-3-3 0-1-4 2-3-1-6-3-2-5-1 1-1-2-2-2 1-2-1-5 5-2 1-6-2-2 3-1-3-2 1-7-1-23-12-2-4 3 1-1-2-2-5-4-4-5-1-4-6-2-3-2 0-2-4 0-1 2-2 5 0 1-2 3-1z","Denmark":"M573 84l-4 0-1-2 0-4 4-2 2-1-1 3 2 1-3 3zM579 80l1 2-2 3-3-4z","Europe":"M631 94l5-1 2 2 0 1 2 1 1 2 13 3 0 6-2 0-1 3-9 2 1 2-10-2 0-1-2 0-3 5-3 0-1-1 2-3 3 0-3-5-5-2-7 2-5-1-1 1-2-2 2-2-1-2 4-3-2-4 3-1 16 2 0-2zM608 87l1 5-1 0 3 6-4 4 1 2-3-2-7 1-4-4-2 1-5-3-3-9 9-4 2 2 11 0zM593 107l0 1-2 0 0 4-4 1-6-1-1-1-3 1-3-1-1 0 1-2 1 1 5-1 2 0 0-2 2-3 2 2 2-2 5 1zM606 106l2 2-1 1-3 4-7 2-6-4 0-3 2 0 0-1 2 1 8-3zM619 107l2-1 5 2 3 5-3 0-2 3-1-4zM624 116l4 1 0 1-2 0 0 4-4-1-4 1-8 0-1-3-1 1-2-3-4-3 2-1 3-4 2-2 5 1 4-1 2 0 3 5zM615 82l1 1-2 1-1 2-2 2-5-2 0-2-4-1-1-3 3-1 7 0zM616 76l3 4-4 2-4-3-7 0-3 1 0-2 3-3 2 2 2 0 1-2 2-1zM617 69l-1 3 1 3-1 1-5-2-2 1 0-2-3-1 0-2 6-1zM609 121l1 1 8 0 4-1 4 1-2 4 1 2-5 1 0 2-3 0-2-1-4 1-2-4 2-3-2-1zM622 152l0 1-4 0-4-1 1-2 1 2zM611 131l4-1 2 1 3 0 0-2 1 1-1 2-7 1 2 2-2 0-2-1-1 0 3 4-1 1 3 3 0 2-3-1 1 1-1 1 1 3-2 0-2-2-5-8 2-6zM606 132l-3 4-2-2 0-5 1-3 1 0zM592 113l3 2 3 0 2 2-1 1-8-1-1 1 8 9-7-4-3-5-2-1-1 2-1-2 1-1 4 0 1-2zM563 98l-1 4-8-4 0-1 6-1zM565 89l0 4-2 1 0 4-3-2-4 0 3-6zM522 129l2-2 1 2 4 0 0 1-1 1-1 5-1 1 1 2 0 4-2 3-3 0 0-5-2-1 3-7zM526 146l1-4-1-5 1-1 1-5 1-1 0-1-4 0-1-2-2 2-1-4 4-3 12 1 5 0 1 2 9 2 3 0 1 2-3 2-4 1-3 6 1 2-2 4-2 0-2 3-6 0-3 3-2-1-1-3zM531 88l0 2-2 3-4 2-4-1 2-3-1-3 6-5-1 4zM575 111l5 0 1 1 4 1 0 3-2-1-2 2 1 4 7 7 2 0 0 2 8 4-1 2-4-2-1 2 2 1 0 2-2 3-2 1 0-1 1-3-2-4-12-8-3-5-4-2-3 2 0-1-2-1 0-6 5 0 1-1 3 0zM589 142l2 0 0 3-1 2-2-1-6-2 1-2zM571 132l2-1 2 3-1 4-1 0-1 1-1-1-1-6zM585 113l6-2 1 2-2 1 0 1-1 1-4 0zM607 104l-1 2-3-1-8 3-2-1 0-2 6-3 1 1 5-1zM587 97l5 3 2-1 3 3-4 3-5-1-2 2-5-4-1-2zM598 126l-8-8 1-1 5 1 4 0 1 5-2 1zM609 127l2 4-5 1-1 0 0-4zM598 115l4-1 4 5 3 0 0 2 2 3-2 3-2 0-2-3-2 1-3-2 1-2-1-1 0-3zM603 126l-1 0-1 3-3-3 2-3 3 2zM604 129l-1-3 2-2 1 1 1 1 0 1z","France":"M564 102l5 2-2 5-2 0-2 3 0 1 2 0 1 1 0 3 0 1 0 2 2 1 0 1-3 2-5-1-4 2-1 2-3 0-3-1-1 0-6-3 1-2 1-7-5-5-4-1 0-3 3-1 5 1-1-4 2 2 7-3 0-3 3 0 4 4zM571 126l2-1 0 5-1 0z","Germany":"M584 88l3 9-7 3 1 2 3 2-2 3 0 2-2 0-5 1-5-2-3 1 2-5-5-2-1-8 2-1 1-5 2 1 2-2-1-3 4 0 2 3 4-1z","Japan":"M946 138l-1 4 4 8-1 2-3 2-5 0-2 4-3-1-1-3-11 3 4 2 0 7-1 1-2-1 0-4-4-3 2-1 4-7 5-1 3 1 1-6 2 1 4-4-3-11 3-1zM945 121l1-1 3 4-4 1 0 3-6-2 1 4-3 0-2-4-1-2 3-1-2-7zM928 158l1-2 1 1 1-2 3 2-1 2-1-1-1 1 0 2-3-1z","Nordic countries":"M578 10l4-1 10 3-5 1-3 4-8-1 2-1-8-3-1-2 5-1zM619 38l-6 1 1-2-4-1-3 1-3 4-5-1-3-1-3 0 0 2-4 0-1 2-2 0-6 9 1 2-1 1-3 0-1 3 1 4 1 1 0 4-3 4-2-2-5 4-3 1-4-2-2-11 13-8 10-10 9-6 9-1 3-2 8-1 7 2-2 1zM603 9l-2 1-6 1-10-2-2-1 11-1zM599 15l-4 1-4-1 1-1-1 0 4-1zM575 71l3-4 0-4-1-1-1-4 1-3 3 0 1-1-1-2 6-9 2 0 1-2 4 0 0-2 2 0 7 4 2 6-4 1-2 2 0 2-7 5-2 4 5 4-2 4-3 1-1 8-3 0-2 3-3 0zM513 47l-1 2 3 2-4 3-9 2-10-1 3-1-5-2 4 0 0-1-5-1 2-2 4-1 3 3 4-2 3 1 4-2zM613 39l0 3 4 2-2 2 4 3-1 3 2 2 0 2 4 2-1 2-6 6-13 2-4-3 0-3-2-3 1-2 9-6-5-3-1-5-7-4 1 0 3 1 5 1 3-4 3-1 4 1z","Other Asia/Middle East":"M781 103l-1 3-2 0 1 3-1 2-6-1 0 6-6 2 4 6-1 1 1 2-4-2-10 0-4-1-1 0 0 3-7-1 0 1-4 3-1 3-2-2-4 0-1-3-1 0-1-3-4-3-8 1-3-3-8-4-7 2 3 13-1 0-5-4-4 2-1-3-3-2-4-5 3 1-1-3 3-1 2 1-1-6-5 0-5 2-2-1-2-4-2 0-3-2 1-7 4 2-1-2 5-4 4 0 10 4 2-2 5 0 3 2 1-1 4 0 0-2-5-2 2-2-1-1 2 0-2-3 1-1 9-1 9-3 5 0 2 4 2-1 4 1 0 2 8-3 0 1 13 11 1-2 4 2 4-1 7 5 4-1zM703 131l-3-13 7-2 8 4 3 3 8-1 4 3 1 3 1 0 1 3 4 0 1 2 5-5 2 0-2 2 8 2-3 3-3 0-1-3-3 1-1 4-3 0 0 1 2 1 1 3 0 3-4 0-1-3-7-3-6-4-2-3-4-1-2-3-5-2-4 3 1 2zM975 286l-1 23-2-3-3-1-5 1 2-3 1-1-1-7-8-3-5-3-2 2-1-3-2-2 6-1-1-1-4 0-1-2-3 0-1-2 5-2 5 1 1 7 4 2 2-3 4-3zM926 308l0 2-3 2-2 1 1-4zM905 262l-2 3 3 3-1 2 4 3-4 1-1 5-3 3-1 9-1-2-3 2-1-2-4-2-4 2-1-2-4 0 0-5-3-4-1-3 1-3 1-3 3 5 4-1 3-2 3 1 2-1 4-10zM940 286l3 1 1 3-5-2-3 0 0-2zM932 290l-2-1 0-1 3-1 1 2zM936 269l0 2 2 0 0 1 0 4-2-1 0 2-2-4zM921 273l3 0 3-2 1 0-3 4-13 1 0 2 3 3 1-1 6-1 0 1-2 0-4 3 5 10 0 2-2 1-1-1 2-3-3 2-1-3-2-2 1-3-2 1 0 9-2 0-2-1 1-6-1 0-1-3 4-12 2-2zM911 313l-4-3 3-1 2 1 0 2zM915 306l4-1 0 2-5 1-4-1 0-1 3-1zM905 306l2 0 1 1-6 1-1 0 1-2 2-1zM876 299l1 1 5 1 1-2 6 2 1 2 4 1 4 2-4 1-3-1-6 0-15-4-1-1-2 0 2-4zM864 280l2 5 2 0 1 2-1 10-3 0-6-6-10-15-2-6-3-2-8-11 7 1 10 11 3 0 3 3 4 4-2 3zM926 308l3-2 4 0-7 4zM650 161l0 1-1 0-1 2 0 2 2-1 0 2-1 5-3-6 2-6 2-1zM650 159l-2 1 2-6 2 2zM650 165l-2 1 0-2 1-2 1 0zM650 162l0-1 3 1 6-3 1 4-6 2 3 4-1 2-2 0-2 2-3 0zM700 191l7 0 5-6 1 4-1 0 1 2-2 1-1 5-9-2zM697 189l0-4 2 1 0 4zM687 171l2 5-3 0 0-2-3 0 2-4zM660 163l-1-4 6-4 0-7 2-3 7 0 3 4 2 2 0 2-1 1-1 3 3 3 4 2 2 3-1 2 3 4-3-1-2 4-6 0-9-8zM711 196l0-4 2-1-1-2 1 0 4 3 4 1 4 5-4 7-1-1-1 6-3 1 0 3-2 0-3 3-5 1-4-8 9-4 1-7zM857 234l-1-5 1-3 4 0 5 2 2-3 2 1 1 3 0 4-4 3 1 2-5 2-3-1zM864 226l-7 0-1 3 1 5-6-2 0-3-2 0-2 15 2 0 3 6 5 5-1 1-2 0 0-1-3-1-6-7 0 2 0-7 3-7-2-7-4-5 2-3-6-8 2-1 0-4 5-2 2 1 0 2 2 0 1 7 3-2 5-1 6 10zM870 226l-2-1-2 3-2-2 0-4-6-10-5 1-3 2-1-7-2 0-2-3 3-4 2 1-1-4 1-1 4 6 4 0 2 3-3 3 4 2 8 9zM845 205l-5 2 0 4-2 1 6 8-2 3 4 5 2 7-3 7-1-12-6-13-4 4-4-1 0-4-1-4-2-5-2 0-3-3 0-3 1 0-1-2 2-1-1-6 2 0 2-9 3-3 2 1 0-4 1 0 3 2 1 6-2 3 1 4 3 0 1 3 2 1 0 3 4 2 2-2 0 2zM863 240l5-2-1-2 4-3 0-4-2-9-8-9-4-2 3-3-2-3-4 0-4-6 7-1 2-2 5 2-1 2 2 2 3 1-3 3-2 5 11 14 3 6 0 6-11 11-2-2 1-2zM909 127l1 1-1-1-1 3 1 2-4 4 0 2 4 3-3 0 0 2-2 0-1 0-1 1-2-2 0-5-4-1 4-7 4 1-1-2 3-1 1-2zM904 143l5-3 6 7 2 4-1 2-6 2-4-8 1-1zM782 103l10-5 15 4 1-3-2-2 1-3 10 2 2 3 4 1 8 0 6 3 6 1 6-2 2-2 4 1 3 0 0 6 1 1 5 1 1-2 6 4 1 1-6 0-3 3-5 4-5-1 0 2 2 2-2 3-11 3-3 2-13-4-12 0-5-6-6-2-7-1-2-2 0-4-3-2-8-4zM832 177l0 4-2-1-3 3-2 9-2 0 1 6-2 1-2-6-1 2-2-1 3-6-8-1-1-2-4-2 0 3 2 1-2 3 2 1 2 9-5 1 0 2-1 2-4 3-7 9 0 1-6 3 1 19-2 0-1 3 1 1-3 1-2 3-3-3-8-20-3-5-5-19-4 2-2 0-5-4 2-2-1-1-4-3 1-2 7 0-4-8-2-2 3-3 3 0 6-11-1-2 2-2-4-5-1-3 1-1 7 0 2-3 4 4 2 5 1 2-3-1 2 4 8 5-2 2 0 3 10 5 4 0 2 2 9 1-1-5 2-1 1 4 3 1 6 0-1-3 2-1 5-5 2 1 2-1 2 2-1 1zM822 199l0 5-4-8-3 0 0 4-3-1-3-8-2-1 2-3-2-1 0-3 4 2 1 2 8 1-3 6 2 1 1-2zM816 179l1 3-6 0-3-1 2-4zM805 178l1 5-3 0-12-3-10-5 0-3 3-3 14 8zM769 151l-2 3-7 0-1 1 3 6 2 2-2 2 1 2-6 11-3 0-3 3 2 2 4 8-7 0-1 2-2-1-4-5-15 1 1-4 4-2-2-2 0-3-4-2-3-4 5 2 8 0 3-2 0-3 1-2 7-2-1-2 2-3-1-3 3 1 1-5-2-3 1-1 9-3 4 5zM736 145l7 0 1-1 2 0 1-3 2 0 2 6 4-3 5 0 0 1-9 3-1 1 2 3-1 5-3-1 1 3-1 1 0 4-7 2-1 2 0 3-11 2-5-2 2-3 0-2-2-1-2-5 0-2-1 0 1-7 3 1 2 0 0-2 4-2 0-3 2 0 0-1zM740 145l0-3-1-3-2-1 0-1 3 0 1-4 3-1 0 2 2 0-1 2-3-1 0 2 12 0 2 4 2 0 2 3-5 0-4 3-2-6-2 0-1 3-2 0-1 1zM744 127l0-1 2-1 5 2 0-3 1 0 4 1 10 0 4 3-5 3-3 1-1 2-3-1-4 3 0 1-12 0 0-2 6 0 3-3-8-2 2-2zM693 129l4-2 5 4 4 0-1-2 4-3 5 2 0 2 5 1 3 4 13 7 1 3-3-1 0 1-2 0 0 3-2 1-4 3-3-1-1-3-14-6-7 3-1-6-3-1 1-3-2 0 0-3 3 1 2-1-4-4-2 1 0 2zM688 171l-3-4 1-2-2-3-4-2-3-3 2-4 0-2-2-2-5-7-1-5 2-1 2 3 2 1 5-3 1 1-1 2 3 1 1 3 10 3 4-1 4-4 3 0 14 6 0 10 1 0 0 2 2 5 2 1 0 2-2 3 3 4 4 2 0 3 2 2-4 2-1 4-12-2-2-5-1 0-5 2-4-1-6-4-5-8-2 1-2-1zM650 161l1-4 1-1-2-2 0-3 1-4 1 0 15-2-2 3 0 7-12 7zM678 140l-2-3-7-3 0-1 0-2 3 0 4 4-1 1 3 1zM674 145l-6 0-9 2-8 0-1 3-1-2 1-1-4 0-2 2-4 0-3-2-3 0 0 1-2 1-3-2-3 0-5-5 2-3-2-2 2-3 5 0 1-3 5 1 6-4 5 0 9 4 6 0 6-2 3 1 0 3 4 2-2 1 1 5zM620 129l5-1 3 3-4 1-3 3-1-3 1-2zM795 250l0 4-2 1-2 0-2-2 0-5 1-6zM907 190l-1 9-3-6 2-6 2 1zM676 129l4 2 2-2 6 5-2 1-1 6-3-1 1-2-2-1-3 3 0-3-3-1 1-1-4-4 5 1zM677 140l-2-1-2-3 3 1zM657 123l16 4 4 4-4-1-4 1-3-1-3 0-1-4zM912 232l-2-3 2 0 2 1-1 4zM918 241l1-3 1 0 0 2 2-3 0 3-3 5-2-3zM930 247l1 4-1 3-1-3-2 2 1 2 0 2-4-2-1-3 1-1-2-2-1 1-2 0-2 2 1-4 3-2 1 1 3 0 0-2 2 0 0-3 2 2zM906 244l-4 3 5-7 1-4 1 3zM913 212l1 4 0 3-2 1 2 6 2 0 4 2 2 3-1 1-3-3-1 1-2-2-5 0 1-3-1 0 0 1-2-2-1-5 1 1 0-9zM916 236l-1-1 4 1 0 1-3 3zM926 234l1 4-2-1 1 3-1 1-1-3-1-2 1 0 0-1-2-3 3 0zM851 254l3 1 0 1 3-1 3 2 1 2 1 8 2 4 0 1-2 0-7-5-4-9zM905 262l-6-1-4 10-2 1-3-1-3 2-4 1-2-2-1-3 3 2 2-1 0-3 5-1 4-5 1 1 2-1 0-4 4-5 1 0 2 3 5 2 0 2-2 0 0 2zM897 257l0 4-1 0-1 1-1-1zM702 210l4 8-2 1 0 3-8 3-2 2-9 3-2 2-5 0-1-2-2-7 2-8 10 1 1 1 6-6zM649 173l3 0 2-2 2 0 1-2-3-4 6-2 8 3 9 8 9 0 0 2 3 0 1 3 4 3 1 4 2 3 2 1 2 5 10 1 1 3-1 7-9 4-8 1-6 6-1-1-10-1 0 3-2 1-6-11-5-7-3-8-3-2-8-14-2 1zM641 152l2 1-1 1-3-1z","Switzerland":"M573 109l0 2 2 0 0 2-3 0-1 1-1 0-2 1-1 0-2-2-2 0 2-4 5-1z","USA/Canada":"M218 104l-5-5-4-1 2-5-2-2 1-2-1-3 5-5-3-2 0-6-2-5-7 3-1-3-4-1 27-29 8 2 19-4 0 1 4-2 3 3 5-2-2 2 8-1 7 3 5 0 2 1-5 2 4 1 9-1 1 2 4-2-2-1 3-1 5-1 2 3 6 1 7-1 1-2 3 0 3 1-2 3 3-3 2 0 3-3-3-3 2-3 4-2 4 2 1 3-3 2 4 0-2 3 5-2 1 2-2 2 1 2 7-5 2-3 6 1 3 1-4 3 1 2-1 1-6 2-5 0-7 6-10 3-2 2-3 1-9 6-4 6 3 0-1 6 4-1 12 7 7 0-2 7 0 3 3 4 5-5 1-5-1-2 8-4 3-4-2-6 4-3 2-8 11 0 4 4 4 0-2 7 2 0 1 2 5-1 6-6 4 11-2 2 5 4 5 2 0 3 3 2-1 3-14 7-17 0-16 12 3-1 5-5 7-2 4-1 2 2-3 2 0 7 3 1 4 0 4-4 0 2 1 2-17 8-2 0 0-3 6-3-8 0-1-2 2-4-4-2-6 7-3 2-9 0-7 5-5 0-1 0 0 2-12 4-1-1 5-5 0-6-2-2 0-2-2 0 0-2-8-5-9 1-6-2 0-2-2 1zM342 60l3-2 3 1-4 2zM369 29l-1-2 2-1 5 0 3 2zM343 22l-2 1-5 0 6-2zM345 12l2 1-2 1-4 0 0-2zM354 24l-9-1 2-3-2-1-6-2 2-1 10 1 1 1-1 1 3 2 14-1 5 1 0 2-5 1zM313 14l3 0-7 2-2-1zM400 96l-4 5 2-1 1 1-1 1 6 1-1 3 2-1 0 4-2 3-1 0-2 0 1-3-4 2-2 0 3-1-3-1-8 0 0-1 10-12 3-1 1 0zM347 51l4 2-1 2 3 1-2 1-4-1 0-1-3 1-5 2 0-2-3 0 3-1 4-5 2 0-1 1zM371 30l3-1 6 3 0 1 4-1 2 2 4 1 3 4-5 1 8 3 2 3 4 0-8 6-5-4-3 0-1 2 5 4 0 3-1 2-8-3 4 5-11-3-2-1 1-1-5-3-1 1-7 0-1-1 2-2 10-1 1-2 5-3-1-3-7-2 2-1-4-3-6 1-8 0-8-2-1-1 3-1-3 0 1-3 3-2 10-2-3 1 1 2 3-2 6-1 2 3-1 2zM339 25l9 1-13 5-2 0 0-3zM283 19l12-4 6 0-5 3zM202 87l3 0-3 4 0 2-1-1 0-4zM328 11l9 1 0 2-3 0-8-1 3-1-2 0zM215 106l-5-1-2-4-2 0 0-2 1-1 6 2zM281 24l8 1 2 2-10 2-6 4-7 1 0-1-4-2 9-5 0-2zM314 20l5 0-3 2-15 2-3 0 0-1 6-1-10 0-3 0 9-4 11 3-1-3 3-1 2 1zM310 28l2 1-2 5 6 3-1 1-4 0 1 1-2 1-7-1-19 2 0-1-5-1-1-2 9-1 4 0-4-1-8 0-1-1 7-1-7-1 6-3 8-2 2 1-3 1 6-1 2 2 4-2 1 1-1 3 2-1 1-3zM323 29l-1-2 4-1 6 0-3 2 3 1-3 3-4 1-7-4 1-1zM312 26l4 1-4 2-2-2zM336 18l1 1-4 3-6 0 2-1-4 0 2-2zM351 8l9-2 2 1 5 1 0 2 2 1-3 0-6 2-8 0-1-1 3-1-5-1 0-1zM364 5l14-2 4 1 9-2 34 1-14 2 4 0-15 5-12 1 2 0-2 1 1 1-2 1-10 2 4 1-7 2-19-1 1-1 4-1 1-2 6 1-1-1-3-1 8-2-2-1 0-2 11 0-12 0-3-1-2-2zM371 44l-5 1 2-3 4 1zM326 38l0 1-2 1-7-2 6-2zM375 101l7 2-2 1zM374 111l0 1 5 1-2 1-4-1zM218 104l74 0 2-1 0 2 6 2 9-1 8 5 0 2 2 0 0 2 2 2 0 6-5 5 1 1 12-4 0-2 1 0 5 0 7-5 9 0 3-2 6-7 1 1 2 0 1 1-2 4 2 4-10 3-3 5 0 2 1 0 0-1 1 1-1 1-11 2 5 0-6 1-4 6-1-2 0 4-3 4 1-2-1-2 0-3-1 4-1 0 1 1 0 3 0 5-3 3-7 3-9 9-1 5 1 11-2 6-2 0-1-3-2-7 1-2-3-5-4 1-3-3-9 1-1 4-4 0-2-2-4-1-5 1-8 6-2 7-1 0-4-2-3-10-2-2-2 0-3 3-2-1-5-9-5 0-1 2-8 0-9-4 0-1-7 1 0-2-2-4-5-2-2-11-1-4 0-5 3-8 7-10 3-9 3 0 0 4zM84 206l1 2-4 1 1-4zM134 66l2 1-3 1-2-1zM160 74l2 1-8 3 1-2zM224 38l-27 29 4 1 1 3 7-3 2 5 0 6 3 2-4 4-2-3 1-3-1-2 1-3-7-1-2-1-2-3-6-2-3 1-6-3-3 0-1 3-12 2 9-7-14 7 0 1-4 3-17 7-21 5 23-9 7-4 3-2-6 2-1-2-1 1 0-1-5 1 3-3 0-1-4 0-2-2 2-2-1-1 3-2 6-3 4 0 8-2 1-2-1 0 3-2-6 2-5 0-3-1-1-3 12-3 2 0-2 1 5 0-2-5-2-1 3-2 4 0 11-4 15-3 3 0 0 2 6-1-1 1 3 0 15 1zM132 56l5 1-2 1-2-1-2 0z","United Kingdom":"M531 88l-4-1 1-2 0-2 2 0 2 2zM539 89l0-2-1-2-4-1 1-2-1-1-1 2-2-5 3-6 6 0-3 3 5 0-3 6 3 0 2 4 2 1 2 5 3 0-1 4 1 1-2 2-10 0-2 2-5 0 6-4-4-1-1-1 3-1-1-2 0-2z"}};
+const geo=(lon,lat)=>{const l=lon*Math.PI/180,p=lat*Math.PI/180,p2=p*p,p4=p2*p2;
+  return [MAP.x0+MAP.k*l*(.8707-.131979*p2+p4*(-.013791+p4*(.003971*p2-.001529*p4))),MAP.y0-MAP.k*p*(1.007226+p2*(.015085+p4*(-.044475+.028874*p2-.005916*p4)))]};
+// The place of each destination (longitude, latitude). A destination without a place (Worldwide, Unspecified, a new name) goes in the empty ocean.
+const GEO={"USA/Canada":[-98,40],"United Kingdom":[-1.8,52.8],"Germany":[10.4,51.1],"France":[2.4,46.8],"Switzerland":[8.2,46.8],"Japan":[138.6,36.4],
+  "China":[103,34.5],"Australia/NZ":[136,-26],"Other Asia/Middle East":[78,22],"Nordic countries":[16,63],"Europe":[19,48.5],"Denmark":[9.6,56]};
+const SEA=[[-150,-24],[-122,-46],[-26,-40],[-150,-50],[-25,-14]];
+// The countries that light up for a destination ("*" = all land).
+const HL=k=>k==="Worldwide"?"*":k==="Europe"?["Europe","United Kingdom","Germany","France","Switzerland","Nordic countries","Denmark"]:k==="Nordic countries"?["Nordic countries","Denmark"]:[k];
+// Small flags, drawn in a 30×20 box (simplified, so they stay clear at 24 px). Flag emoji do not show on Windows.
+const STAR=(cx,cy,r,f)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.42:r;d+=(i?"L":"M")+(cx+q*Math.cos(a)).toFixed(2)+" "+(cy+q*Math.sin(a)).toFixed(2)}return `<path d="${d}Z" fill="${f}"/>`};
+const NX=(bg,c1,c2)=>`<rect width="30" height="20" fill="${bg}"/><path d="M11 0V20M0 10H30" stroke="${c1}" stroke-width="${c2?4.4:3}"/>`+(c2?`<path d="M11 0V20M0 10H30" stroke="${c2}" stroke-width="2"/>`:"");
+const UJ=`<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.4"/>`+
+  `<path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/>`;
+const UJC=`<svg width="15" height="10" viewBox="0 0 30 20">${UJ}</svg>`;
+const FLAG={GB:UJ,
+  DE:`<rect width="30" height="20" fill="#FFCE00"/><rect width="30" height="13.34" fill="#DD0000"/><rect width="30" height="6.67" fill="#000"/>`,
+  FR:`<rect width="30" height="20" fill="#EF4135"/><rect width="20" height="20" fill="#fff"/><rect width="10" height="20" fill="#0055A4"/>`,
+  CH:`<rect width="30" height="20" fill="#DA291C"/><path d="M15 4.5V15.5M9.5 10H20.5" stroke="#fff" stroke-width="3.6"/>`,
+  JP:`<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#BC002D"/>`,
+  DK:NX("#C8102E","#fff"),SE:NX("#006AA7","#FECC00"),NO:NX("#BA0C2F","#fff","#00205B"),FI:NX("#fff","#002F6C"),IS:NX("#02529C","#fff","#DC1E35"),
+  US:`<rect width="30" height="20" fill="#fff"/>`+[0,2,4,6,8,10,12].map(i=>`<rect y="${(i*20/13).toFixed(2)}" width="30" height="1.54" fill="#B22234"/>`).join("")+
+    `<rect width="12" height="10.77" fill="#3C3B6E"/>`+[0,1,2,3].map(j=>[0,1,2,3,4].map(i=>`<circle cx="${1.6+i*2.2}" cy="${1.6+j*2.5}" r=".5" fill="#fff"/>`).join("")).join(""),
+  CA:`<rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#D80621"/><rect x="22.5" width="7.5" height="20" fill="#D80621"/>`+
+    `<path transform="translate(15 10.2) scale(1.05)" fill="#D80621" d="M0-5L1-3L2-3.5L1.6-1L3.6-2.6L3.2-1.4L5-1.6L4.2 0L4.8.6L2.2 2.4L2.6 3.2L.3 2.9V5H-.3V2.9L-2.6 3.2L-2.2 2.4L-4.8.6L-4.2 0L-5-1.6L-3.2-1.4L-3.6-2.6L-1.6-1L-2-3.5L-1-3Z"/>`,
+  CN:`<rect width="30" height="20" fill="#EE1C25"/>`+STAR(5,5,3,"#FFDE00")+[[10,2],[12,4],[12,7],[10,9]].map(([x,y])=>STAR(x,y,1,"#FFDE00")).join(""),
+  EU:`<rect width="30" height="20" fill="#003399"/>`+Array.from({length:12},(_,i)=>STAR(15+6*Math.sin(i*Math.PI/6),10-6*Math.cos(i*Math.PI/6),1.1,"#FFCC00")).join(""),
+  AU:`<rect width="30" height="20" fill="#012169"/>${UJC}`+STAR(7.5,15,2.2,"#fff")+[[22.5,16.6],[18.6,9],[22.5,3.6],[26.2,7.8]].map(([x,y])=>STAR(x,y,1.1,"#fff")).join("")+STAR(24.4,11.3,.6,"#fff"),
+  NZ:`<rect width="30" height="20" fill="#012169"/>${UJC}`+[[22.5,16.4],[19.4,9],[22.5,3.8],[25.8,8]].map(([x,y])=>STAR(x,y,1.5,"#fff")+STAR(x,y,1.05,"#C8102E")).join("")};
+// The flags of each destination (the names in REGIONS in build.py). Without a flag: a globe (Worldwide), a question mark (Unspecified) or a map pin.
+const FLAGS={"USA/Canada":["US","CA"],"United Kingdom":["GB"],"Germany":["DE"],"France":["FR"],"Switzerland":["CH"],"Japan":["JP"],"China":["CN"],
+  "Australia/NZ":["AU","NZ"],"Nordic countries":["SE","NO","FI","IS"],"Europe":["EU"],"Denmark":["DK"]};
+const SYM=k=>k==="Worldwide"?`<circle cx="10" cy="10" r="8.2"/><ellipse cx="10" cy="10" rx="3.6" ry="8.2"/><path d="M1.8 10h16.4M3.2 5.6h13.6M3.2 14.4h13.6"/>`:
+  k==="Unspecified"?`<circle cx="10" cy="10" r="8.2"/><path d="M7.5 7.8a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4v.5"/><circle cx="10" cy="14.4" r=".35"/>`:
+  `<path d="M10 18.5s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="10" cy="8.5" r="2.2"/>`;
+// One marker per destination: a pill with the flag and the number of listings, the name under it, as near its place as possible.
+// Markers never overlap; a line connects a moved marker to its place. H0 > 0: fill that height (next to the overview); 0: as high as the map.
+// Returns the groups, the SVG and the height.
+function worldMap(rows,W,H0,narrow,F,D){
+  const groups=build(rows,150,Infinity,true);
+  const pad=narrow?8:16,s=H0?Math.min((W-2*pad)/MAP.w,(H0-2*pad-24)/MAP.h):(W-2*pad)/MAP.w;
+  const mw=MAP.w*s,mh=MAP.h*s,mx=(W-mw)/2;let my=H0?Math.max(pad,(H0-mh)/2-6):pad;
+  const P=(lon,lat)=>{const [x,y]=geo(lon,lat);return [mx+x*s,my+y*s]};
+  const FW=narrow?21:24,FH=FW*2/3,PH=Math.round(FH+10),NF=`800 13px ${fnt}`,LF=`650 11px ${fnt}`;
+  const off=groups.filter(g=>!GEO[g.key]).sort((a,b)=>b.n-a.n||a.key.localeCompare(b.key,"en"));
+  const N=groups.map(g=>{
+    const fl=FLAGS[g.key]||[],iw=fl.length?FW+(fl.length-1)*FW*.45:FH+2,at=GEO[g.key],[ax,ay]=P(...(at||SEA[Math.min(off.indexOf(g),SEA.length-1)]));
+    return {g,fl,iw,w:Math.round(6+iw+6+tw(String(g.n),NF)+9),h:PH,lw:tw(g.key,LF)+6,ax,ay,x:ax,y:ay,on:!!at}});
+  // two boxes per marker: the pill and the name
+  const box=n=>[[n.x-n.w/2,n.y-n.h/2,n.x+n.w/2,n.y+n.h/2],[n.x-n.lw/2,n.y+n.h/2+1,n.x+n.lw/2,n.y+n.h/2+14]],GAP=4;
+  const hit=(a,b)=>box(a).some(p=>box(b).some(q=>Math.min(p[2],q[2])-Math.max(p[0],q[0])+GAP>0&&Math.min(p[3],q[3])-Math.max(p[1],q[1])+GAP>0));
+  // The marker with the most listings first. Each marker takes the free spot nearest its place (rings of growing radius around the place).
+  const done=[];
+  for(const n of N.slice().sort((a,b)=>b.g.n-a.g.n||b.w-a.w||a.g.key.localeCompare(b.g.key,"en"))){const hw=Math.max(n.w,n.lw)/2;
+    ring:for(let r=0;r<=1500;r+=3){const m=r?Math.max(8,Math.round(Math.PI*r/3)):1;
+      for(let i=0;i<m;i++){const a=Math.PI/2+2*Math.PI*i/m;n.x=n.ax+r*Math.cos(a);n.y=n.ay+r*Math.sin(a);
+        if(n.x>=4+hw&&n.x<=W-4-hw&&done.every(o=>!hit(n,o)))break ring}}
+    done.push(n)}
+  // Markers above the top: move the whole drawing down.
+  const top=Math.min(...N.map(n=>n.y-n.h/2))-6;if(top<0){N.forEach(n=>{n.y-=top;n.ay-=top});my-=top}
+  const H=Math.ceil(Math.max(H0||my+mh+pad,...N.map(n=>n.y+n.h/2+20))),n1=v=>v.toFixed(1),lit=new Set();
+  N.forEach(n=>{const h=HL(n.g.key);if(n.on&&h!=="*")h.forEach(k=>lit.add(k))});
+  let out=`<defs><clipPath id="gmFc"><rect width="30" height="20" rx="2.5"/></clipPath></defs>`+
+    `<g class="gm" aria-hidden="true" transform="translate(${n1(mx)} ${n1(my)}) scale(${s.toFixed(4)})"><path d="${MAP.land}"/>`+
+    Object.entries(MAP.r).map(([k,d])=>`<path data-r="${esc(k)}"${lit.has(k)?' class="on"':""} d="${d}"/>`).join("")+`</g><g aria-hidden="true">`;
+  // a line from the place to the edge of a moved pill
+  N.forEach(n=>{if(!n.on)return;const dx=n.x-n.ax,dy=n.y-n.ay,hw=n.w/2,hh=n.h/2;
+    if(Math.abs(dx)>hw+2||Math.abs(dy)>hh+2){const t=Math.min(dx?hw/Math.abs(dx):Infinity,dy?hh/Math.abs(dy):Infinity);
+      out+=`<line class="gm-ln" x1="${n1(n.ax)}" y1="${n1(n.ay)}" x2="${n1(n.x-dx*t)}" y2="${n1(n.y-dy*t)}"/>`}
+    out+=`<circle class="gm-at" cx="${n1(n.ax)}" cy="${n1(n.ay)}" r="2.6"/>`});
+  out+=`</g>`;
+  N.forEach((n,gi)=>{const g=n.g,x0=n.x-n.w/2,y0=n.y-n.h/2,fx=x0+6,fy=n.y-FH/2;
+    g.box={x:x0,y:y0,w:n.w,h:n.h,rx:n.h/2};
+    g.F.forEach(f=>{const fi=F.push(f)-1;f.dots.forEach(d=>D.push({r:d.row,fi}))});
+    // overlapping flags: each next flag has a thin gap in the card colour around it
+    const ic=n.fl.length?n.fl.map((c,i)=>{const x=fx+i*FW*.45;
+        return (i?`<rect x="${n1(x-1.2)}" y="${n1(fy-1.2)}" width="${n1(FW+2.4)}" height="${n1(FH+2.4)}" rx="3.2" fill="var(--card)"/>`:"")+
+          `<svg x="${n1(x)}" y="${n1(fy)}" width="${FW}" height="${n1(FH)}" viewBox="0 0 30 20"><g clip-path="url(#gmFc)">${FLAG[c]}</g><rect class="gm-fb" width="30" height="20" rx="2.5"/></svg>`}).join(""):
+      `<svg class="gm-sy" x="${n1(fx)}" y="${n1(n.y-(FH+2)/2)}" width="${n1(FH+2)}" height="${n1(FH+2)}" viewBox="0 0 20 20">${SYM(g.key)}</svg>`;
+    out+=`<g class="gb-grp" data-g="${gi}"><g class="gb-c" data-g="${gi}" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(g.key)}: ${plural(g.n,"listing")}. Open this destination." style="--c:${g.color}">`+
+      `<rect class="gm-p" x="${n1(x0)}" y="${n1(y0)}" width="${n.w}" height="${n.h}" rx="${n1(n.h/2)}"/>`+
+      `<rect class="hit" x="${n1(n.x-n.lw/2)}" y="${n1(n.y+n.h/2+1)}" width="${n1(n.lw)}" height="14"/></g>`+
+      `<g class="gb-in gm-in">${ic}<text class="gm-n" x="${n1(fx+n.iw+6)}" y="${n1(n.y+4.6)}">${g.n}</text>`+
+      `<text class="gm-t" x="${n1(n.x)}" y="${n1(n.y+n.h/2+12)}" text-anchor="middle">${esc(g.key)}</text></g></g>`});
+  return {groups,H,out}}
 
 // ---------- state for the expanded group (survives render()) ----------
 let EXP=null,ANIM=0,CTX=null;
@@ -1215,31 +1337,33 @@ network=function(rows){
   const W=Math.max(300,el.clientWidth),wide=matchMedia("(min-width:1021px)").matches;
   const nf=new Set(rows.map(r=>r.foundation)).size;
   const dotI=(fill,stroke,r,extra="")=>`<svg width="${2*r+6}" height="${2*r+6}" viewBox="${-r-3} ${-r-3} ${2*r+6} ${2*r+6}" aria-hidden="true">${extra}<circle r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/></svg>`;
-  const gc="var(--mut)";
-  foot.innerHTML=`<span class="lgi">${dotI(`color-mix(in srgb,${gc} 12%,var(--card))`,`color-mix(in srgb,${gc} 55%,transparent)`,6)}${GM==="cat"?"Category (click to open)":"Destination (click to open)"}</span>`+
+  const gc="var(--mut)",isMap=GM==="dest";
+  foot.innerHTML=(isMap?`<span class="lgi"><span class="lgp">12</span>Number of listings (click to open)</span><span class="lgi">${dotI("var(--ink2)","var(--card)",2.6)}Location</span>`:
+    `<span class="lgi">${dotI(`color-mix(in srgb,${gc} 12%,var(--card))`,`color-mix(in srgb,${gc} 55%,transparent)`,6)}Category (click to open)</span>`+
     `<span class="lgi">${dotI("var(--card)","var(--mut)",5)}Foundation</span>`+
     `<span class="lgi">${dotI("var(--mut)","none",2.5)}${dotI("var(--mut)","none",4.5)}Listing (size = max amount)</span>`+
     `<span class="lgi">${dotI("var(--card)","var(--mut)",3)}amount unknown</span>`+
-    `<span class="lgi">${dotI("var(--mut)","none",3,`<circle r="5.2" fill="none" stroke="var(--red)" stroke-width="1.6"/>`)}deadline ≤ ${NOTICE} days</span>`+
+    `<span class="lgi">${dotI("var(--mut)","none",3,`<circle r="5.2" fill="none" stroke="var(--red)" stroke-width="1.6"/>`)}deadline ≤ ${NOTICE} days</span>`)+
     `<span class="inf">${rows.length?`${plural(rows.length,"listing")} · ${plural(nf,"foundation")}`:""}</span>`;
   const fh=foot.offsetHeight,H0=Math.max(300,(wide?$("#ov").offsetHeight-2:Math.round(Math.min(640,Math.max(420,W*1.1))))-fh);
-  svg.setAttribute("aria-label",`Bubble chart: ${plural(rows.length,"listing")} grouped by ${GM==="cat"?"category":"destination"} and foundation. The same listings are in the list below.`);
+  svg.setAttribute("aria-label",isMap?`World map: ${plural(rows.length,"listing")} grouped by destination. The same listings are in the list below.`:
+    `Bubble chart: ${plural(rows.length,"listing")} grouped by category and foundation. The same listings are in the list below.`);
+  NET.hk=undefined;
   if(!rows.length){EXP=null;CTX=null;svg.setAttribute("viewBox",`0 0 ${W} ${H0}`);svg.setAttribute("height",H0);svg.setAttribute("width",W);svg.style.width=W+"px";
     svg.innerHTML=`<text class="gb-empty" x="${W/2}" y="${H0/2}" text-anchor="middle">No listings match the filters</text>`;return}
   // Text never shrinks below 11px. Wide: the widest names that fit the card height, else the drawing grows taller.
   // Narrow: groups stacked; big groups stretch into a stadium shape.
   const narrow=W<600;CG=narrow?7:9;
-  let groups,H=H0,f=1;
+  const F=[],D=[];let groups,H=H0,f=1,out="";
+  if(isMap)({groups,H,out}=worldMap(rows,W,wide?H0:0,narrow,F,D));
+  else{
   if(narrow){groups=build(rows,Math.max(80,Math.floor((W-16-18-CG)/2-22)),(W-16)/2);shelves(groups,W);H=Math.ceil(groups.bb[3]+20)}
   else{
     for(const lw of [170,150,132,116,104,94]){groups=build(rows,lw);f=arrange(groups,W,H);if(f>=1)break}
     for(let i=0;i<40&&f<1;i++){H=Math.round(H*1.06);f=arrange(groups,W,H)}}
   const [x0,x1,y0,y1]=groups.bb;
   if(!narrow&&H>H0)H=Math.max(H0,Math.ceil(y1-y0+18));
-  const VW=W;
-  svg.setAttribute("viewBox",`0 0 ${VW} ${H}`);svg.setAttribute("height",H);svg.setAttribute("width",VW);svg.style.width=VW+"px";
-  const ox=VW/2-(x0+x1)/2,oy=H/2-(y0+y1)/2,n1=v=>v.toFixed(1);
-  const F=[],D=[];let out="";
+  const ox=W/2-(x0+x1)/2,oy=H/2-(y0+y1)/2,n1=v=>v.toFixed(1);
   groups.forEach((g,gi)=>{
     const cx=ox+g.x,cy=oy+g.y,R=g.r,col=g.color,ra=R-14,ay=cy-g.E/2;
     g.box={x:cx-R,y:cy-R-g.E/2,w:2*R,h:2*R+g.E,rx:R};
@@ -1257,20 +1381,26 @@ network=function(rows){
           s+=`<g class="gb-d" data-d="${di}" tabindex="0" role="button" aria-label="${dAria(d.row)}">${dotSVG(d,fx+d.x,my+d.y)}</g>`});
         x+=f.w+CG})});
     out+=s+`</g></g>`});
+  }
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);svg.setAttribute("width",W);svg.style.width=W+"px";
   svg.innerHTML=`<g class="gb-norm">${out}</g><g class="gb-mor"></g><g class="gb-top"></g>`;
-  CTX={svg,sc,groups,F,D,W,H,narrow};NET.k=f;NET.H=H;NET.VW=VW;
+  CTX={svg,sc,groups,F,D,W,H,narrow,grow:narrow||(isMap&&!wide)};NET.k=f;NET.H=H;NET.VW=W;   // grow: an open group may make the drawing taller
+  // World map: the countries of the destination under the pointer (or with the focus) light up.
+  NET.hl=key=>{if(NET.hk===key)return;NET.hk=key;const m=svg.querySelector(".gm");if(!m)return;const h=key==null?[]:HL(key);
+    m.classList.toggle("all",h==="*");m.querySelectorAll("path[data-r]").forEach(p=>p.classList.toggle("hl",h!=="*"&&h.includes(p.dataset.r)))};
   // interaction (normal view)
-  svg.onpointermove=e=>{if(ANIM||EXP)return hideTip();const d=e.target.closest(".gb-d"),f=e.target.closest(".gb-f"),c=e.target.closest(".gb-c");
+  svg.onpointermove=e=>{if(ANIM||EXP){NET.hl(null);return hideTip()}const d=e.target.closest(".gb-d"),f=e.target.closest(".gb-f"),c=e.target.closest(".gb-c");
+    NET.hl(c&&isMap?groups[+c.dataset.g].key:null);
     if(d)return showTip(e,dTip(D[+d.dataset.d].r));
     if(f)return showTip(e,fTip(F[+f.dataset.f]));
     if(c){const g=groups[+c.dataset.g],nfo=g.F.length;
       return showTip(e,`<b>${esc(g.key)}</b><br><span class="t">${plural(g.n,"listing")} · ${plural(nfo,"foundation")}<br>${nextD(g.F.flatMap(f=>f.rows))}<br>click to open</span>`)}
     hideTip()};
-  svg.onpointerleave=hideTip;
+  svg.onpointerleave=()=>{hideTip();NET.hl(null)};
   svg.onkeydown=svgKeys(svg);
   NET.gbFocus=e=>{if(EXP||ANIM)return;const t=e.target.closest&&e.target.closest("[role=button]");if(!t||!svg.contains(t))return;const b=t.getBoundingClientRect();
     svg.onpointermove({target:t.querySelector(".hit,.dc,rect")||t,clientX:b.left+b.width/2,clientY:b.top+Math.min(b.height,40)/2})};
-  if(!svg.dataset.gbf){svg.dataset.gbf=1;svg.addEventListener("focusin",e=>NET.gbFocus&&NET.gbFocus(e));svg.addEventListener("focusout",hideTip)}
+  if(!svg.dataset.gbf){svg.dataset.gbf=1;svg.addEventListener("focusin",e=>NET.gbFocus&&NET.gbFocus(e));svg.addEventListener("focusout",()=>{hideTip();NET.hl&&NET.hl(null)})}
   svg.onclick=e=>{if(ANIM||EXP)return;const d=e.target.closest(".gb-d"),f=e.target.closest(".gb-f"),c=e.target.closest(".gb-c");hideTip();
     if(d)return jump(D[+d.dataset.d].r._i);
     if(f){S.q=F[+f.dataset.f].name;render();return}
@@ -1281,7 +1411,7 @@ network=function(rows){
 
 // ---------- expanded view ----------
 // Filters the open view sets ("Show these in the list", a foundation) are undone by "All groups".
-const keep=()=>{if(EXP&&!EXP.undo)EXP.undo={cats:new Set(S.cats),q:S.q}};
+const keep=()=>{if(EXP&&!EXP.undo)EXP.undo={cats:new Set(S.cats),q:S.q,dest:S.dest}};
 function buildOverlay(g,gi){
   const {sc,F,D}=CTX,col=g.color,ov=document.createElement("div");ov.className="gx";ov.dataset.g=gi;
   ov.setAttribute("role","region");ov.setAttribute("aria-label",`${g.key}: ${plural(g.n,"listing")}`);ov.style.setProperty("--c",col);
@@ -1304,7 +1434,7 @@ function buildOverlay(g,gi){
   ov.onkeydown=svgKeys(ov);
   ov.onclick=e=>{if(ANIM)return;hideTip();const t=e.target;
     if(t.closest(".gx-back"))return collapse();
-    if(t.closest(".gx-list")){keep();if(GM==="cat")S.cats=new Set([g.key]);else S.q=g.key;render();$("#listTop").scrollIntoView({behavior:"smooth"});return}
+    if(t.closest(".gx-list")){keep();if(GM==="cat")S.cats=new Set([g.key]);else S.dest=g.key;render();$("#listTop").scrollIntoView({behavior:"smooth"});return}
     const d=t.closest(".gb-d");if(d)return jump(D[+d.dataset.d].r._i);
     const it=t.closest(".gx-it");if(it){keep();S.q=F[+it.dataset.f].name;render();return}
     collapse()};                                                     // empty background
@@ -1323,11 +1453,11 @@ function fitGrid(ov,canGrow){
   if(best){set(best.s,best.c);return{s:best.s,ok:0}}
   set(12,maxc(12));b.classList.add("scroll");return{s:12,ok:0}}
 function expand(gi,animate){
-  const {svg,sc,groups,W,H,narrow}=CTX,g=groups[gi];if(!g)return;
+  const {svg,sc,groups,W,H,narrow,grow}=CTX,g=groups[gi];if(!g)return;
   EXP={m:GM,key:g.key,undo:EXP&&EXP.m===GM&&EXP.key===g.key?EXP.undo:null};hideTip();
   const ov=buildOverlay(g,gi);let He=H;
   const place=h=>{ov.style.left="6px";ov.style.top="6px";ov.style.width=(W-12)+"px";ov.style.height=(h-12)+"px"};
-  if(narrow)ov.classList.add("narrow");place(H);const r=fitGrid(ov,narrow);
+  if(narrow)ov.classList.add("narrow");place(H);const r=fitGrid(ov,grow);
   if(r.grow){ov.style.height="auto";ov.querySelector(".gx-b").style.flex="none";He=Math.max(H,Math.ceil(ov.offsetHeight)+12);place(He)}
   if(He!==H){svg.setAttribute("viewBox",`0 0 ${W} ${He}`);svg.setAttribute("height",He)}
   const to={x:6,y:6,w:W-12,h:He-12,rx:14},col=g.color;
@@ -1350,7 +1480,7 @@ function run(frame,dir,done){ANIM=1;const T=450,t0=performance.now();
   NET.gbRaf=requestAnimationFrame(step)}
 function collapse(){
   if(!EXP||ANIM||!CTX)return;
-  if(EXP.undo){const u=EXP.undo;EXP.undo=null;S.cats=u.cats;S.q=u.q;render();if(!EXP||!CTX)return}const {svg,sc,groups}=CTX,gi=groups.findIndex(g=>g.key===EXP.key),key=EXP.key;
+  if(EXP.undo){const u=EXP.undo;EXP.undo=null;S.cats=u.cats;S.q=u.q;S.dest=u.dest;render();if(!EXP||!CTX)return}const {svg,sc,groups}=CTX,gi=groups.findIndex(g=>g.key===EXP.key),key=EXP.key;
   const end=()=>{EXP=null;ANIM=0;network(CUR);const c=[...$("#netSvg").querySelectorAll(".gb-c")].find(x=>CTX.groups[+x.dataset.g].key===key);if(c)c.focus({preventScroll:true});hideTip()};
   if(gi<0||reduced())return end();
   const g=groups[gi],ov=sc.querySelector(".gx"),mr=svg.querySelector(".gb-mr"),norm=svg.querySelector(".gb-norm"),grp=norm.querySelector(`.gb-grp[data-g="${gi}"]`);
@@ -1389,9 +1519,9 @@ function overview(R){
   const cc={};R.forEach(r=>cc[r.category]=(cc[r.category]||0)+1);const ce=Object.entries(cc).sort((a,b)=>b[1]-a[1]);
   row("Type",`<div class="stack" aria-hidden="true">${ce.map(([c,n])=>`<i data-act="cat:${esc(c)}" title="${esc(c)}: ${n}" style="width:${n/R.length*100}%;background:${COL[c]}"></i>`).join("")}</div>`+
     ce.slice(0,3).map(([c,n])=>A("cat:"+c,`${esc(c)} ${n}`,COL[c])).join(SEP)+(ce.length>3?`${SEP}+${ce.length-3} more`:""));
-  const rc={};R.forEach(r=>{const g=r.region||"Unspecified";rc[g]=(rc[g]||0)+1});const ww=rc.Worldwide||0;
+  const rc={};R.forEach(r=>{const g=regionOf(r);rc[g]=(rc[g]||0)+1});const ww=rc.Worldwide||0;
   const re=Object.entries(rc).filter(([g])=>g!=="Worldwide"&&g!=="Unspecified").sort((a,b)=>b[1]-a[1]).slice(0,3);
-  row("Where",[ww&&A("q:Worldwide",`${ww} worldwide`),...re.map(([g,n])=>A("q:"+g,`${esc(g)} ${n}`))].filter(Boolean).join(SEP)||"–");
+  row("Where",[ww&&A("dest:Worldwide",`${ww} worldwide`),...re.map(([g,n])=>A("dest:"+g,`${esc(g)} ${n}`))].filter(Boolean).join(SEP)||"–");
   const am=R.map(r=>r.amount_max_dkk).filter(v=>v>0).sort((a,b)=>a-b);
   if(am.length){const top=R.find(r=>r.amount_max_dkk===am[am.length-1]);row("Amount",`typical <b>${fmtK(am[Math.floor((am.length-1)/2)])}</b>${SEP}max ${A("jump:"+top._i,fmtK(top.amount_max_dkk))}`)}
   const nw=R.filter(r=>r.status==="new").length,ch=R.filter(r=>r.status&&r.status!=="new").length,un=R.filter(r=>!r.source_verified).length;
@@ -1403,7 +1533,7 @@ function overview(R){
 // Clicking a highlighted part applies that filter (or opens the listing). The page does not scroll, so the change is visible here.
 $("#ov").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;const [k,...v]=b.dataset.act.split(":"),x=v.join(":");
   if(k==="jump")return jump(+x);if(k==="reset")return reset();
-  if(k==="hz")S.hz=x;else if(k==="cat")S.cats=new Set([x]);else if(k==="q")S.q=x;else if(k==="new")S.onlynew=true;else if(k==="mk")S.mk=x;
+  if(k==="hz")S.hz=x;else if(k==="cat")S.cats=new Set([x]);else if(k==="q")S.q=x;else if(k==="dest")S.dest=x;else if(k==="new")S.onlynew=true;else if(k==="mk")S.mk=x;
   render()};
 
 // No listings yet: the first-scan panel goes to the front page, in place of the number tiles, so it is on the first screen.
@@ -1422,14 +1552,14 @@ if(!DATA.length){document.body.classList.add("nodata");const f=$("#first");f.hid
 // Filters in the URL hash (for example #q=embo&hz=90&new=1), so a reload or a bookmark keeps them.
 // Default values are not written. Invalid values are ignored. A hash without "=" (for example #listTop) is a link target, not filters.
 function hashOut(){const p=new URLSearchParams(),c=CATS.filter(x=>S.cats.has(x));
-  if(S.q)p.set("q",S.q);if(S.hz!=="all")p.set("hz",S.hz);if(c.length<CATS.length)p.set("cat",c.join(","));if(S.mk!=="all")p.set("mk",S.mk);
+  if(S.q)p.set("q",S.q);if(S.dest)p.set("dest",S.dest);if(S.hz!=="all")p.set("hz",S.hz);if(c.length<CATS.length)p.set("cat",c.join(","));if(S.mk!=="all")p.set("mk",S.mk);
   if(S.onlynew)p.set("new","1");if(S.verified)p.set("verified","1");if(S.sort!=="deadline")p.set("sort",S.sort);
   if(S.stay)p.set("stay","1");
   const h=p.toString(),cur=location.hash.slice(1);if(h===cur||!h&&!cur.includes("="))return;
   try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){location.replace("#"+h)}}
 function hashIn(){const h=location.hash.slice(1);if(!h.includes("="))return false;let p;try{p=new URLSearchParams(h)}catch(e){return false}
   const s=S0(),g=k=>p.get(k)||"",c=g("cat").split(",").filter(x=>CATS.includes(x));
-  s.q=g("q").trim().slice(0,200);if(/^(all|none|[1-9]\d{0,3})$/.test(g("hz")))s.hz=g("hz");if(c.length)s.cats=new Set(c);
+  s.q=g("q").trim().slice(0,200);if(DATA.some(r=>regionOf(r)===g("dest")))s.dest=g("dest");if(/^(all|none|[1-9]\d{0,3})$/.test(g("hz")))s.hz=g("hz");if(c.length)s.cats=new Set(c);
   if(MKF.some(m=>m[0]===g("mk")))s.mk=g("mk");s.onlynew=g("new")==="1";s.verified=g("verified")==="1";if(Object.keys(SORT).includes(g("sort")))s.sort=g("sort");
   s.stay=!!META.stay&&g("stay")==="1";  // without a planned stay, the filter does not exist
   S=s;return true}

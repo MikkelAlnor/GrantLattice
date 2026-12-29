@@ -85,15 +85,17 @@ class HashStateTests(unittest.TestCase):
 const CATS=["Research stay abroad","Course/summer school","Other"];
 const MKF=[["all"],["interested"],["applied"],["none"],["noskip"],["skip"]];
 const SORT={deadline:1,added:1,amount:1,foundation:1};const META={stay:{place:"USA",start:"2027-09-01",end:"2027-12-31"}};
-const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",onlynew:false,verified:false,mk:"all",stay:false});let S=S0();
+const S0=()=>({cats:new Set(CATS),hz:"all",sort:"deadline",q:"",dest:"",onlynew:false,verified:false,mk:"all",stay:false});let S=S0();
+const DATA=[{region:"Denmark"},{region:""}],regionOf=r=>r.region||"Unspecified";
 const location={hash:"",pathname:"/g/dashboard.html",search:"",replace(u){this.hash=u}};
 const history={replaceState(a,b,u){const i=u.indexOf("#");location.hash=i<0?"":u.slice(i)}};
 const snap=()=>({...S,cats:[...S.cats]});
 %s
 const out={};
-S=S0();S.q="embo stay";S.hz="30";S.cats=new Set(["Course/summer school"]);S.mk="interested";S.onlynew=true;S.verified=true;S.sort="amount";S.stay=true;
+S=S0();S.q="embo stay";S.dest="Denmark";S.hz="30";S.cats=new Set(["Course/summer school"]);S.mk="interested";S.onlynew=true;S.verified=true;S.sort="amount";S.stay=true;
 hashOut();out.hash=location.hash;const want=snap();S=S0();out.parsed=hashIn();out.round=snap();out.want=want;
-location.hash="#hz=abc&sort=evil&mk=bogus&cat=Nope&new=yes&stay=yes&q=%%20x%%20";out.p2=hashIn();out.invalid=snap();
+location.hash="#hz=abc&sort=evil&mk=bogus&cat=Nope&new=yes&stay=yes&dest=Mars&q=%%20x%%20";out.p2=hashIn();out.invalid=snap();
+location.hash="#dest=Unspecified";S=S0();hashIn();out.unspec=S.dest;
 S=S0();S.q="keep";location.hash="#listTop";out.anchor=hashIn();out.anchorQ=S.q;
 S=S0();location.hash="#listTop";hashOut();out.anchorKept=location.hash;
 location.hash="#q=x";S=S0();hashOut();out.cleared=location.hash;
@@ -103,13 +105,14 @@ console.log(JSON.stringify(out));
     def test_hash_round_trip_and_invalid_values(self):
         funcs = between(TEMPLATE, "function hashOut(){", '\naddEventListener("hashchange"')
         out = run_node(self.HARNESS % funcs)
-        self.assertTrue(out["hash"].startswith("#q=embo+stay&hz=30&"))
+        self.assertTrue(out["hash"].startswith("#q=embo+stay&dest=Denmark&hz=30&"))
         self.assertTrue(out["parsed"])
         self.assertEqual(out["round"], out["want"])
         self.assertTrue(out["p2"])
         self.assertEqual(out["invalid"], {"cats": ["Research stay abroad", "Course/summer school", "Other"], "hz": "all",
-                                          "sort": "deadline", "q": "x", "onlynew": False, "verified": False, "mk": "all",
-                                          "stay": False})
+                                          "sort": "deadline", "q": "x", "dest": "", "onlynew": False, "verified": False,
+                                          "mk": "all", "stay": False})
+        self.assertEqual(out["unspec"], "Unspecified")   # listings without a region are in "Unspecified"
         self.assertFalse(out["anchor"])
         self.assertEqual(out["anchorQ"], "keep")
         self.assertEqual(out["anchorKept"], "#listTop")
