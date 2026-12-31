@@ -2,7 +2,9 @@
 
 All notable changes to GrantLattice are in this file. The newest version is first. The version number is in the `VERSION` file.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-31
+
+The research agents read the official pages again with OpenCode 2.7 or later, the scan retries after a start without internet, and destination regions come from country codes.
 
 ### Features
 - **Retry after a scan without internet.** If the computer sleeps at the scan time, OpenCode can start the scan during a short wake without internet. The scan then stops at once with "API Error: Can't reach the API server". A new automation, *Retry weekly scan – GrantLattice*, runs `retry_scan.py` every 30 minutes from 08:00 to 21:30. After such a failure, it starts the weekly scan again when the computer is online, at most 2 times a week. It uses no AI model. Setup creates it. For an existing installation, write "Repair the weekly scan." (an update with git does this).
