@@ -2,6 +2,11 @@
 
 All notable changes to GrantLattice are in this file. The newest version is first. The version number is in the `VERSION` file.
 
+## [Unreleased]
+
+### Changes
+- **Buy me a coffee.** The dashboard bar has a ☕ *Support* pill. It opens a QR code and a link to buymeacoffee.com/mikkelalnor. `START_HERE.html` shows the QR code and the link at the top, and the README has a badge. The dashboard still works offline: the QR code is in the page.
+
 ## [1.3.0] - 2026-12-31
 
 The research agents read the official pages again with OpenCode 2.7 or later, the scan retries after a start without internet, and destination regions come from country codes.

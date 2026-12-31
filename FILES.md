@@ -61,7 +61,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 
 | File or folder | Purpose |
 |---|---|
-| `docs/` | Images for the README: `logo.svg`, `preview.png`, `worldmap.png` and `quickstart.svg`. |
+| `docs/` | Images for the README: `logo.svg`, `preview.png`, `worldmap.png` and `quickstart.svg`. Also `bmc_qr.png`, the Buy Me a Coffee QR code that `template.html` and `START_HERE.html` embed. |
 | `.gitattributes` | Keeps `.github/` out of the release ZIP (`git archive`). |
 | `LICENSE` | The MIT License. |
 | `SECURITY.md` | How to report a security problem, and how to verify a download. |

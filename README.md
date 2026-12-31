@@ -1,5 +1,7 @@
 <h1><img src="docs/logo.svg" alt="" width="44" align="absmiddle">&nbsp;GrantLattice</h1>
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mikkelalnor)
+
 **Find grants for your PhD. Get a weekly report on new listings and upcoming deadlines.**
 
 GrantLattice collects grants that PhD students can apply for and shows them in an interactive dashboard in your browser. Every week, [OpenCode](https://opencode.ai) runs a weekly scan: AI agents check the foundations' websites and update your listings. GrantLattice starts with no listings. The first scan collects them for your own search profile.
