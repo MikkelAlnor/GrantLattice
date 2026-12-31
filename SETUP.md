@@ -184,7 +184,7 @@ Use these steps during setup when the user selects "Build a list from my goal", 
    - the *Foundation groups* section of `settings.md` as an example of the format.
    - the instructions in step 2.
 2. Instructions for the subagent:
-   - Find foundations and programs that match the goal, the research fields, the university, the PhD status and the destinations. Use websearch and webfetch.
+   - Find foundations and programs that match the goal, the research fields, the university, the PhD status and the destinations. Use websearch. Read the official pages with the webfetch tool. In OpenCode 2.7 and later, webfetch is not a tool: use `fetch()` in the execute tool, remove the HTML tags in the script and return only the text that you need. Use `fetch()` only to read pages.
    - Keep the 7 group names: `dk_major`, `dk_grants`, `sdu`, `phd_project`, `bilateral`, `eu` and `international`. Write a new description in brackets for each group, adapted to the user's country and field:
      - `dk_major`: large private foundations in the user's country.
      - `dk_grants`: smaller grants and professional societies.

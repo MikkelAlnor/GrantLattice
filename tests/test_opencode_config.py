@@ -10,6 +10,11 @@ OpenCode 2.5 service:
   A pattern that ends in " *" also matches the value without arguments.
 - With several resources, any "deny" denies, else any "ask" asks.
 - A tool is hidden when every rule that can match its action ends in "deny".
+
+OpenCode 2.7 removed the webfetch tool. Agents read pages with fetch() in Code Mode
+(the execute tool), and fetch() checks the "webfetch" rules. A fetch() to OpenCode's
+own API ("opencode:///api/...") checks "opencode_api". Each tool that a Code Mode
+script calls checks its own rules. OpenCode 2.6 and earlier keep the webfetch tool.
 """
 
 import json
@@ -268,6 +273,8 @@ class OpencodeConfigTests(unittest.TestCase):
             ("webfetch", "https://novonordiskfonden.dk/"),
             ("websearch", "PhD travel grant"),
             ("edit", "data/eu.json"),
+            # OpenCode 2.7 and later: pages open with fetch() in Code Mode.
+            ("execute", "*"),
         ):
             self.assertEqual(effect(rules, action, resource), "allow", (agent, action, resource))
         for path in PRIVATE:
@@ -282,9 +289,18 @@ class OpencodeConfigTests(unittest.TestCase):
             ("subagent", "grant-research"),
             ("question", "*"),
             ("grep", "Research fields"),
+            # A Code Mode script cannot call OpenCode's API or the tools that the agent may not use.
+            ("opencode_api", "GET /api/session/active"),
+            ("opencode_api", "POST /api/session"),
+            ("opencode_api", "POST /api/experimental/automation/aut_1/run"),
+            ("automation_list", "*"),
+            ("skill", "graphify"),
+            ("browser", "*"),
+            ("edit", str(ROOT)),  # worktree_create checks edit with the project folder
         ):
             self.assertEqual(effect(rules, action, resource), "deny", (agent, action, resource))
-        for tool in ("shell", "execute", "automation_create", "automation_update", "automation_delete",
+        self.assertFalse(hidden(rules, "execute"), agent)
+        for tool in ("shell", "automation_list", "automation_create", "automation_update", "automation_delete",
                      "opencode_session_prompt", "browser", "generate_image", "generate_video"):
             self.assertTrue(hidden(rules, tool), (agent, tool))
 
@@ -301,6 +317,30 @@ class OpencodeConfigTests(unittest.TestCase):
 
     def test_general_agent_is_locked_like_the_research_agent(self):
         self.assert_locked_research_agent("general")
+
+    def test_research_agents_read_pages_with_every_opencode_version(self):
+        # OpenCode 2.6 and earlier: the webfetch tool. OpenCode 2.7 and later: fetch() in Code Mode,
+        # which needs execute and checks the webfetch rules. Without execute, the 2.7 agents could only
+        # use search results (the scan of 2026-12-31).
+        for agent in ("grant-research", "general"):
+            rules = self.rules(agent)
+            self.assertFalse(hidden(rules, "webfetch"), agent)
+            self.assertFalse(hidden(rules, "execute"), agent)
+            self.assertEqual(effect(rules, "webfetch", "https://www.carlsbergfondet.dk/en"), "allow", agent)
+        scan = (ROOT / "WEEKLY_SCAN.md").read_text(encoding="utf-8")
+        shared = scan.split("## Shared instructions for each subagent", 1)[1].split("\n## ", 1)[0]
+        for words in ("webfetch tool", "OpenCode 2.7 and later", "execute tool", "`fetch()`",
+                      "no POST and no request body", "Could not open web pages"):
+            self.assertIn(words, shared, words)
+        self.assertNotIn("Use webfetch and websearch.", scan)
+        step9 = scan.split("9. **Reply to the user.**", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("Could not open web pages", step9)
+        setup = (ROOT / "SETUP.md").read_text(encoding="utf-8")
+        self.assertNotIn("Use websearch and webfetch.", setup)
+        self.assertIn("`fetch()` in the execute tool", setup)
+        help_page = (ROOT / "START_HERE.html").read_text(encoding="utf-8")
+        self.assertIn("The report says that the agents could not open web pages", help_page)
+        self.assertIn('"The report says that the agents could not open web pages"', step9)
 
     def test_instructions_use_the_research_agent(self):
         scan = (ROOT / "WEEKLY_SCAN.md").read_text(encoding="utf-8")

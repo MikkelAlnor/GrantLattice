@@ -35,6 +35,9 @@ The weekly scan uses AI agents in OpenCode. The agents read web pages from found
 - Data from a web page runs as code in `dashboard.html`.
 - A script writes or deletes files outside the GrantLattice folder.
 - A web page makes an agent create or change an automation.
+- A web page makes a research agent call another tool, or OpenCode's own API, from a Code Mode script.
+
+The research agents (`grant-research`) can search the web, read web pages, read the data files and write `data/*.json`. In OpenCode 2.7 and later, they read pages with `fetch()` in Code Mode (the `execute` tool). Each tool that a Code Mode script calls checks its own permission, and the agent denies every other tool. `opencode.json` also denies calls to OpenCode's own API (`opencode://`). The permissions cannot limit `fetch()` to reading. The instructions forbid sending data with it.
 
 GrantLattice makes two automations in OpenCode: the weekly scan, which sends a prompt to your session, and its retry, which runs the fixed command `python3 retry_scan.py` without an AI model. Each scan checks both automations at the start.
 
