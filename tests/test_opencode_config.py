@@ -52,6 +52,7 @@ PROTECTED = (
     "validate.py",
     "report.py",
     "check_links.py",
+    "retry_scan.py",
     "template.html",
     "WEEKLY_SCAN.md",
     "SETUP.md",
@@ -169,6 +170,17 @@ class OpencodeConfigTests(unittest.TestCase):
             self.assertEqual(effect(rules, "shell", command), "allow", command)
         # The scan checks its files with validate.py, so git status needs no allow rule.
         self.assertEqual(effect(rules, "shell", "git status --short"), "ask")
+
+    def test_retry_dry_run_is_allowed_but_not_the_retry(self):
+        # Setup checks the retry with a dry run. Only the automation starts a real retry, so the main
+        # session asks before it runs retry_scan.py without --dry-run.
+        rules = self.rules("build")
+        for py in PYTHONS:
+            self.assertEqual(effect(rules, "shell", f"{py} retry_scan.py --dry-run"), "allow", py)
+            self.assertEqual(effect(rules, "shell", f"{py} retry_scan.py"), "ask", py)
+            self.assertEqual(effect(rules, "shell", f"{py} retry_scan.py --dry-run --x"), "ask", py)
+            self.assertEqual(effect(rules, "shell", f"{py} retry_scan.py --dry-run > x"), "deny", py)
+        self.assertEqual(effect(self.rules("grant-research"), "shell", "python3 retry_scan.py --dry-run"), "deny")
 
     def test_commands_in_weekly_scan_are_allowed(self):
         text = (ROOT / "WEEKLY_SCAN.md").read_text(encoding="utf-8")

@@ -44,7 +44,7 @@ You need the OpenCode desktop app (OpenCode 2 or newer) with a model that can se
 | **Planned stay** | If your profile has a planned stay, badges show which listings you can apply for before the stay starts. The *Fits my stay* filter (under *Filters*) shows only these listings. |
 | **Search profile** | The *Profile* button in the header shows the search your listings follow. |
 | **Clear colours** | Each colour shows a grant type. Red means the deadline is soon. Light and dark mode. |
-| **Weekly scan** | Every Monday at 07:00 by default, AI agents check the foundations on your list and look for new foundations that match your profile. You get a report on new foundations, new listings, changed deadlines and deadlines in the next 30 days. |
+| **Weekly scan** | Every Monday at 07:00 by default, AI agents check the foundations on your list and look for new foundations that match your profile. You get a report on new foundations, new listings, changed deadlines and deadlines in the next 30 days. If the computer had no internet at the scan time, a second automation starts the scan again when it is online. |
 | **Your foundation list** | Use the standard list (biochemistry and natural sciences in Denmark), or describe your goal during setup and OpenCode builds a list for your field and university. |
 
 Grant types: research stays abroad, conferences, courses and summer schools, PhD scholarships and project costs. Coverage: Danish, Nordic, European and international programs, plus internal university funds. The default search profile is biochemistry and natural sciences at SDU. You can change the field and the university by telling OpenCode. Listings that your search profile excludes stay in your data. The dashboard hides them, and the **Show** button displays them again.
@@ -55,7 +55,7 @@ Always check the deadline, amount and requirements on the foundation's official 
 
 Your listings, dashboard, search profile, shortlist and reports stay on your computer. Git ignores `data/`, `state/`, `reports/` and `settings.local.md`.
 
-The weekly scan uses your AI provider through OpenCode. It sends your search profile (research fields, university, PhD status, planned stay, destinations and grant types), the search queries and the web pages that the agents read. GrantLattice does not send your files anywhere else.
+The weekly scan uses your AI provider through OpenCode. It sends your search profile (research fields, university, PhD status, planned stay, destinations and grant types), the search queries and the web pages that the agents read. GrantLattice does not send your files anywhere else. After a scan failed because the computer had no internet, `retry_scan.py` checks the connection with one request to `models.opencode.ai`, the server that OpenCode itself uses for its model list. The request sends no data.
 
 The AI agents read web pages that anyone can write. A page can contain hidden instructions for an AI. GrantLattice tells the agents to treat web pages as data. `opencode.json` limits what the agents can do:
 - Every action asks for approval, except the steps that the weekly scan needs.
@@ -85,6 +85,7 @@ Users do not need these scripts. OpenCode runs them.
 | `python3 report.py` | Compares `data/` with the last snapshot and writes the report to `reports/`. |
 | `python3 validate.py` | Checks the data files and the settings. `--backup` saves a copy before a scan. |
 | `python3 check_links.py` | Checks that every link still opens. |
+| `python3 retry_scan.py` | Starts the weekly scan again after it failed because the computer had no internet. The automation *Retry weekly scan – GrantLattice* runs it every 30 minutes. `--dry-run` shows what it would do. |
 
 See [`FILES.md`](FILES.md) for the file overview. The listing schema is in [`WEEKLY_SCAN.md`](WEEKLY_SCAN.md). `settings.md` holds the default search profile, the standard foundation list and the definition of the search scope. Scripts use `settings.local.md` instead when it exists. The version number is in `VERSION`, and `CHANGELOG.md` lists the changes.
 

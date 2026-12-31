@@ -4,6 +4,9 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 
 ## [Unreleased]
 
+### Features
+- **Retry after a scan without internet.** If the computer sleeps at the scan time, OpenCode can start the scan during a short wake without internet. The scan then stops at once with "API Error: Can't reach the API server". A new automation, *Retry weekly scan – GrantLattice*, runs `retry_scan.py` every 30 minutes from 08:00 to 21:30. After such a failure, it starts the weekly scan again when the computer is online, at most 2 times a week. It uses no AI model. Setup creates it. For an existing installation, write "Repair the weekly scan." (an update with git does this).
+
 ### Fixes
 - **Correct destination regions.** The research agents now write the countries of each listing in a new field, `countries`, such as `["US"]`, `["europe", "IL"]` or `["worldwide"]`. The dashboard region comes from these countries, not from the destination text. Before, words in the text could give a wrong region. For example, "Latin America" gave USA/Canada, "World Congress in Singapore" gave Worldwide, and "Riga, Latvia" gave no region.
 - **The Destinations setting knows every country.** Before, a country without its own region, such as Ireland, turned the destination filter off. Now the filter compares countries. For example, `Germany` shows the listings for Germany and for all of Europe, but not a listing only for Austria. Listings from an older scan keep the region rule until the next scan adds their countries.
@@ -12,6 +15,8 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 - New regions: Latin America, Africa and Antarctica.
 - `validate.py` checks the `countries` field. It warns about listings without the field. The next scan adds it.
 - `validate.py` warns about a place in the Destinations setting that the scripts do not know.
+- Each scan checks the command of the retry automation at the start (step 1).
+- `SETUP.md` and `START_HERE.html` explain that the computer must be online at the scan time. Before, they said only that a missed scan runs when OpenCode next starts.
 
 ## [1.2.0] - 2026-12-29
 

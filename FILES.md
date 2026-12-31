@@ -30,6 +30,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 | `last_scan.json` | The listings that are new or changed in the last scan. The dashboard uses it for the `NEW` and `CHANGED DEADLINE` badges. |
 | `links.json` | The results of the last link check. `check_links.py` writes it. The dashboard shows the **Broken link** badge from it, and the report lists the broken links. |
 | `previous/` | A backup of `data/` from before the last scan (`validate.py --backup` creates it). |
+| `retry.json` | The failed scans that `retry_scan.py` started again, and the number of retries this week. |
 | `marks.json` | Your shortlist marks and notes. Click **Save my marks** in the dashboard, then tell OpenCode "Import my marks." (`python3 build.py --import-marks`). The script finds the saved file in your Downloads folder or in the project folder, and adds the marks to this file. `python3 build.py --import-marks PATH` uses the file at `PATH`. `build.py` adds the marks to the dashboard. |
 | `marks.backup.json` | A copy of `marks.json` from before the last import. |
 
@@ -49,6 +50,7 @@ This page explains what each file and folder in GrantLattice is. For the user gu
 | `report.py` | Compares `data/` with the last snapshot and writes the weekly report. |
 | `validate.py` | Checks the data files and the settings. `--backup` saves a copy of `data/` before a scan. |
 | `check_links.py` | Checks that the link of each listing still opens. |
+| `retry_scan.py` | Starts the weekly scan again when it failed because the computer had no internet. The automation "Retry weekly scan – GrantLattice" runs it every 30 minutes. |
 | `countries.py` | The country codes, country names and regions. `build.py` and `validate.py` use it to read the destinations. |
 | `template.html` | The dashboard template that `build.py` uses. |
 | `tests/` | Unit tests. |

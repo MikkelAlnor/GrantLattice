@@ -26,9 +26,11 @@ OpenCode:
 4. Sends a report to the session.
 5. Saves the report in `reports/`.
 
-The computer and OpenCode must be on. A missed scan runs when OpenCode next starts.
+The computer and OpenCode must be on, and the computer must be online. A missed scan runs when OpenCode next starts. Choose a scan time when the computer is usually on.
 
-The automation belongs to the session that creates it. If you lose this session, or if you move to a new computer or folder, open the project folder in OpenCode, start a new session and write: "Repair the weekly scan."
+If the computer sleeps at the scan time, OpenCode can start the scan during a short wake without internet. The scan then stops at once with "API Error: Can't reach the API server" (ENOTFOUND). A second automation, "Retry weekly scan – GrantLattice", runs `retry_scan.py` every 30 minutes from 08:00 to 21:30. After such a failure, it starts the weekly scan again when the computer is online. It does this at most 2 times a week, and only for a scan that failed because of the network. It uses no AI model, so it costs nothing. It needs the `opencode` command. If the command is missing, setup skips the retry automation.
+
+The automations belong to the session that creates them. If you lose this session, or if you move to a new computer or folder, open the project folder in OpenCode, start a new session and write: "Repair the weekly scan."
 
 To keep your shortlist marks, click **Save my marks** in the dashboard. Then write in the session: "Import my marks."
 
@@ -116,7 +118,22 @@ If `python3` is not found, use `py` or `python` for all commands in this file. `
    })
    ```
    The automation sends its prompt to the session that creates it. The user must keep this session.
-7. Confirm the search profile and the next scan time. The next scan time is the next occurrence of **Scan day** at **Scan time** in **Time zone**, after now. Explain that the user can pause, change or delete the automation through the session. They can also change the search there.
+
+   Then create the retry automation. It starts the weekly scan again after a scan failed because the computer had no internet (see "What the automation does").
+   - Run `python3 retry_scan.py --dry-run`. A line that starts with "Dry run: No retry" is the normal result. If it prints "Retry check failed", tell the user the message and skip the retry automation. The weekly scan works without it.
+   - If "Retry weekly scan – GrantLattice" already exists in the current session, do not create another one. If its command or `tz` differs from the example below, update it with `automation.update`.
+   - If it does not exist, create it with `automation.create` in Code Mode. Use the Python command that worked for the dry run (`python3`, `py` or `python`) and `tz` from **Time zone**. If OpenCode does not accept a shell action (an older OpenCode), skip the retry automation and tell the user.
+
+   ```js
+   await tools.automation.create({
+     name: "Retry weekly scan – GrantLattice",
+     trigger: { type: "cron", cron: "*/30 8-21 * * *", tz: "Europe/Copenhagen" },
+     action: { type: "shell", command: "python3 retry_scan.py" },
+     timeout: "2 minutes"
+   })
+   ```
+   The command runs in the project folder and uses no AI model.
+7. Confirm the search profile and the next scan time. The next scan time is the next occurrence of **Scan day** at **Scan time** in **Time zone**, after now. Explain that the user can pause, change or delete the automations through the session. They can also change the search there.
 8. Ask if the user wants to run the first scan now. Use the question tool if available. If `data/` already has listings (setup runs again), offer the scan as optional instead.
    - Question: "GrantLattice has no listings yet. Run the first scan now? It takes about 10–20 minutes. If you say no, the dashboard stays empty until the first scheduled scan on <next scan time from step 7>."
    - Options: "Yes, run the first scan now (recommended)" and "No, wait for the scheduled scan".
@@ -125,6 +142,7 @@ If `python3` is not found, use `py` or `python` for all commands in this file. `
 9. End with a short message that setup is done. Say:
    - "Setup is done."
    - When the weekly scan runs (Scan day, Scan time and Time zone), and that the weekly report arrives in this session. Tell the user to keep this session.
+   - If you created the retry automation: that it starts the scan again when the computer had no internet at the scan time.
    - That `dashboard.html` shows the listings, and its **Last scan** date shows when the last scan finished.
    - That the user can change the search at any time by writing in this session.
 
@@ -153,7 +171,7 @@ The user can change the search at any time. Examples:
    - "Add <foundation> to my list": add the name to the *Foundations* list of the group that fits best.
    - "Stop the search for new foundations": set the `discovered` group to `no`.
 6. For display-only changes, direct the user to the filters in `dashboard.html`. They can filter by country or category without changing the search.
-7. If the Schedule section changes (**Scan day**, **Scan time** or **Time zone**), find the automation ID with `automation.list`. Then update the automation with `automation.update`. Build the cron as in the setup steps above. If `automation.update` is not available (OpenCode before 2.6), ask the user. Then delete the old automation with `automation.delete`, and create it again with the same name and prompt and the new trigger.
+7. If the Schedule section changes (**Scan day**, **Scan time** or **Time zone**), find the automation ID with `automation.list`. Then update the automation with `automation.update`. Build the cron as in the setup steps above. If `automation.update` is not available (OpenCode before 2.6), ask the user. Then delete the old automation with `automation.delete`, and create it again with the same name and prompt and the new trigger. If **Time zone** changes, also update the `tz` of "Retry weekly scan – GrantLattice" with `automation.update`.
 
 The scripts read the notification threshold from **Notice (days)** in the active settings file.
 
@@ -205,7 +223,7 @@ Use these steps when the user says "Update GrantLattice." Never delete the user'
 6. Only now run the scripts of the new version. Run `python3 validate.py`. Fix errors in the data before you continue. Then run `python3 build.py`. Tell the user to reload `dashboard.html`.
 7. Check the automation.
    - **Git clone:** follow "Instructions for the OpenCode agent: repair the weekly scan" below.
-   - **ZIP:** the old automation belongs to a session in the old folder. This session cannot move it. Tell the user to open the new folder in OpenCode, start a new session there and write: "Repair the weekly scan." Repair then offers to pause or delete the old automation.
+   - **ZIP:** the old automations belong to a session in the old folder. This session cannot move them. Tell the user to open the new folder in OpenCode, start a new session there and write: "Repair the weekly scan." Repair then offers to pause or delete the old automations.
 8. Tell the user which version is installed (the `VERSION` file and the dashboard footer), where the backup is, and that they can delete the backup when everything works. Mention `CHANGELOG.md`.
 
 ## Instructions for the OpenCode agent: repair the weekly scan
@@ -219,8 +237,9 @@ Use these steps when the user says "Repair the weekly scan." This is for a lost 
    - If none belongs to the current session: go to step 4. This includes an automation in another session, an automation in another folder, and no automation at all.
 4. Create the automation again in the current session with `automation.create` in Code Mode. Use the same name, trigger and prompt as in setup step 6. Build the cron from the Schedule section with the same rules.
 5. If an old automation exists, show its schedule and its session or folder. Ask the user what to do with it. Use the question tool if available. Options: "Pause the old weekly scan (recommended)", "Delete the old weekly scan" and "Keep it". Tell the user that two active automations run two scans. Pause or delete only after the user answers.
-6. Confirm the next scan time as in setup step 7. Tell the user to keep this session, because the automation sends its prompt to it.
-7. If `data/` has no listings (for example on a new computer), tell the user to copy `data/`, `state/`, `settings.local.md` and `reports/` from the old folder. Otherwise, offer the first scan as in setup step 8.
+6. Check the retry automation in the same way. Find every automation with the name "Retry weekly scan – GrantLattice". If one belongs to the current session, compare its command and `tz` with setup step 6, and update them if they differ. If none belongs to the current session, do the dry run and create it as in setup step 6. If an old one belongs to another session or folder, ask the user what to do with it, as in step 5. Options: "Pause the old retry (recommended)", "Delete the old retry" and "Keep it".
+7. Confirm the next scan time as in setup step 7. Tell the user to keep this session, because the automation sends its prompt to it.
+8. If `data/` has no listings (for example on a new computer), tell the user to copy `data/`, `state/`, `settings.local.md` and `reports/` from the old folder. Otherwise, offer the first scan as in setup step 8.
 
 ## Instructions for the OpenCode agent: import marks
 

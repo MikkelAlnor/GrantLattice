@@ -111,7 +111,7 @@ class HardeningTests(unittest.TestCase):
         self.assertIn("First scan", out)
 
     def test_scripts_have_a_python_version_guard(self):
-        for name in ("build.py", "report.py", "validate.py", "check_links.py"):
+        for name in ("build.py", "report.py", "validate.py", "check_links.py", "retry_scan.py"):
             text = (ROOT / name).read_text(encoding="utf-8")
             guard = text.index("sys.version_info < (3, 9)")
             self.assertIn("GrantLattice needs Python 3.9 or newer", text, name)

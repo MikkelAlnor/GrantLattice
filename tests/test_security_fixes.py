@@ -156,7 +156,7 @@ class LoneSurrogateTests(TempProject):
         self.assertEqual(target.read_text(encoding="utf-8"), "new \ufffd")
 
     def test_scripts_do_not_use_write_text_for_outputs(self):
-        for name in ("build.py", "report.py", "check_links.py", "validate.py"):
+        for name in ("build.py", "report.py", "check_links.py", "validate.py", "retry_scan.py"):
             with self.subTest(name=name):
                 code = (ROOT / name).read_text(encoding="utf-8")
                 self.assertNotRegex(code, r"\.write_text\(|(?<![\w.])open\([^)]*['\"]w")

@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 import build
 import check_links
 import report
+import retry_scan
 import validate
 
 GIT = shutil.which("git")
@@ -528,7 +529,7 @@ class OptionTests(TempRoot):
     def test_help_exits_without_doing_anything(self):
         before = self.project()
         for main, word in ((validate.main, "--check-files"), (report.main, "--baseline"),
-                           (check_links.main, "--json")):
+                           (check_links.main, "--json"), (retry_scan.main, "--dry-run")):
             with self.subTest(script=main.__module__):
                 out, _ = self.assert_exit(0, main, ["--help"])
                 self.assertIn("usage:", out)
@@ -540,7 +541,8 @@ class OptionTests(TempRoot):
         before = self.project()
         for main, argv in ((validate.main, ["--bogus"]), (validate.main, ["--check"]), (validate.main, ["--b"]),
                            (validate.main, ["extra"]), (report.main, ["--bogus"]), (report.main, ["--base"]),
-                           (report.main, ["extra"]), (check_links.main, ["--bogus"]), (check_links.main, ["--js"])):
+                           (report.main, ["extra"]), (check_links.main, ["--bogus"]), (check_links.main, ["--js"]),
+                           (retry_scan.main, ["--bogus"]), (retry_scan.main, ["--dry"]), (retry_scan.main, ["extra"])):
             with self.subTest(script=main.__module__, argv=argv):
                 _, err = self.assert_exit(2, main, argv)
                 self.assertIn("error:", err)
@@ -568,12 +570,13 @@ class OptionTests(TempRoot):
 
     def test_scripts_from_the_command_line(self):
         """Run the real scripts in a temp copy of the project: --help and a wrong option change no file."""
-        for name in ("build.py", "countries.py", "validate.py", "report.py", "check_links.py", "settings.md"):
+        for name in ("build.py", "countries.py", "validate.py", "report.py", "check_links.py", "retry_scan.py",
+                     "settings.md"):
             shutil.copy(ROOT / name, self.root)
         self.write_data([record()])
         before = self.files()
         env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONIOENCODING": "utf-8"}
-        for script in ("validate.py", "report.py", "check_links.py"):
+        for script in ("validate.py", "report.py", "check_links.py", "retry_scan.py"):
             for argv, code in ((["--help"], 0), (["--no-such-option"], 2)):
                 with self.subTest(script=script, argv=argv):
                     proc = subprocess.run([sys.executable, "-B", script, *argv], cwd=str(self.root), env=env,

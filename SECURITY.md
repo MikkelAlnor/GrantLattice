@@ -34,6 +34,9 @@ The weekly scan uses AI agents in OpenCode. The agents read web pages from found
 - A web page makes an agent send your local files or settings to an external site.
 - Data from a web page runs as code in `dashboard.html`.
 - A script writes or deletes files outside the GrantLattice folder.
+- A web page makes an agent create or change an automation.
+
+GrantLattice makes two automations in OpenCode: the weekly scan, which sends a prompt to your session, and its retry, which runs the fixed command `python3 retry_scan.py` without an AI model. Each scan checks both automations at the start.
 
 Problems in OpenCode itself or in the AI models are out of scope. Report them to the OpenCode project or to the model provider.
 

@@ -88,6 +88,11 @@
     },
     {
       "action": "shell",
+      "resource": "python3 retry_scan.py --dry-run",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
       "resource": "python3 --version",
       "effect": "allow"
     },
@@ -113,6 +118,11 @@
     },
     {
       "action": "shell",
+      "resource": "python retry_scan.py --dry-run",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
       "resource": "python --version",
       "effect": "allow"
     },
@@ -134,6 +144,11 @@
     {
       "action": "shell",
       "resource": "py build.py *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "py retry_scan.py --dry-run",
       "effect": "allow"
     },
     {
