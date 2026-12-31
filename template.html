@@ -68,6 +68,7 @@ section{margin-top:30px}
 .support .pb img{display:block;width:150px;height:150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
 .support .pb p{margin:0;color:var(--ink2)}
 .support .pb a{color:var(--ink);font-weight:600;text-underline-offset:2px}
+.support .pb .sm{align-self:stretch;margin-top:2px;padding-top:8px;border-top:1px solid var(--line);color:var(--mut)}
 @media(max-width:900px){.hero .top{flex-direction:column;align-items:flex-start;gap:16px}.pills{justify-content:flex-start}}
 @media(max-width:640px){.hero{padding:20px 0 18px}.brand{gap:14px}.brand .logo{width:44px;height:44px}.hero h1{font-size:34px}.pills .pw{display:none}
   .kpis{gap:6px;margin-top:18px}.kpi{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px}.kpi:before{position:absolute;top:12px;right:12px}
@@ -816,7 +817,8 @@ function header(){
    (!ran&&DATA.length&&(TODAY-BUILT)/864e5>8?`<span class="pill pill-wide" style="border-color:rgba(255,255,255,.5)">⚠ Data built ${fmtD(BUILT)}. Run a scan to refresh it.</span>`:"")+
    `<details class="profile" id="profile"></details>`+
    `<details class="profile support" id="support"><summary class="pill" title="Support GrantLattice" aria-label="Support GrantLattice: buy me a coffee"><span aria-hidden="true">☕</span><span class="pw">Support</span></summary>`+
-   `<div class="pb"><img src="${BMC_QR}" width="150" height="150" alt="QR code for buymeacoffee.com/mikkelalnor"><p>GrantLattice is free. If it helps you, you can buy me a coffee.</p><a href="${BMC}" target="_blank" rel="noopener noreferrer">☕ buymeacoffee.com/mikkelalnor</a></div></details>`+
+   `<div class="pb"><img src="${BMC_QR}" width="150" height="150" alt="QR code for buymeacoffee.com/mikkelalnor"><p>GrantLattice is free. If it helps you, you can buy me a coffee.</p><a href="${BMC}" target="_blank" rel="noopener noreferrer">☕ buymeacoffee.com/mikkelalnor</a>`+
+   `<p class="sm">Supported GrantLattice? Email <a href="mailto:Mikkelalnor@gmail.com?subject=GrantLattice%20supporter">Mikkelalnor@gmail.com</a> to get a supporter emblem.</p></div></details>`+
    `<button class="pill themebtn" id="theme" type="button" aria-pressed="false"></button>`;
   applyTheme(THEME);
   const V=NOTICE,shown=DATA.filter(isShown);const n30=shown.filter(r=>r._days!=null&&r._days<=V).length;

@@ -5,7 +5,7 @@ All notable changes to GrantLattice are in this file. The newest version is firs
 ## [Unreleased]
 
 ### Changes
-- **Buy me a coffee.** The dashboard bar has a ☕ *Support* pill. It opens a QR code and a link to buymeacoffee.com/mikkelalnor. `START_HERE.html` shows the QR code and the link at the top, and the README has a badge. The dashboard still works offline: the QR code is in the page.
+- **Buy me a coffee.** The dashboard bar has a ☕ *Support* pill. It opens a QR code, a link to buymeacoffee.com/mikkelalnor and an email address for a supporter emblem. `START_HERE.html` shows the QR code and the link at the top, and the README has a badge. The dashboard still works offline: the QR code is in the page.
 
 ## [1.3.0] - 2026-12-31
 
